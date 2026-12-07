@@ -2,7 +2,10 @@
   "version": 1,
   "assets": [
     "assets/festival.webp",
+    "assets/map-farm.webp",
+    "assets/map-school.webp",
     "assets/map-town.webp",
+    "assets/map.webp",
     "assets/museum.webp",
     "assets/rare-yokai-bell.webp",
     "assets/rare-yokai-kasa.webp",

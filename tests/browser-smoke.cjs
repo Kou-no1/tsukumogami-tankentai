@@ -27,7 +27,9 @@ async function waitFor(page,predicate){await page.waitForFunction(predicate,unde
 async function main(){
  await fs.mkdir(output,{recursive:true});
  const production=JSON.parse(await fs.readFile(path.join(root,"assets","manifest.json"),"utf8"));
- assert.equal(production.version,1);assert(production.assets.length>=55,"at least 55 published artwork files must be present");
+ assert.equal(production.version,1);assert(production.assets.length>=58,"at least 58 published artwork files must be present");
+ const chapterMaps=["assets/map.webp","assets/map-farm.webp","assets/map-school.webp","assets/map-town.webp"];
+ for(const path of chapterMaps)assert(production.assets.includes(path),"chapter map "+path);
  const rareIds=["kasa","tsurube","bell"];
  for(const id of rareIds)assert(production.assets.includes("assets/rare-yokai-"+id+".webp"),"rare artwork "+id);
  const townIds=["phone","tv","gramophone","chabudai","icebox","radio","sewing"];
@@ -153,6 +155,14 @@ async function main(){
    await shot(page,tag+"-town-offline");
    assert.equal((await readState(page)).collected.length,24,"published artwork preserves collection");
    console.log("PASS "+tag+"px: published artwork online and offline, seven town rooms and map");
+   // Verify the actual chapter banner, not only direct image decoding.
+   for(let chapter=1;chapter<=4;chapter++){
+    await click(page,'header button[data-view="map"]');
+    await click(page,'button[data-chapter="'+chapter+'"]');
+    await page.waitForFunction(p=>{const i=document.querySelector('.chapter-banner img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth>0&&i.naturalHeight>0&&!i.src.startsWith("blob:")},chapterMaps[chapter-1]);
+    await shot(page,tag+"-chapter-map-"+chapter);
+   }
+   console.log("PASS "+tag+"px: all four chapter landscapes rendered offline");
    // Exercise each hidden passage in a fully unlocked, offline game.
    for(const id of rareIds){
     const r=await page.evaluate(id=>{const x=rareBy(id);return {chapter:x.chapter,identity:x.options.indexOf(x.tool),usage:x.answer}},id);
