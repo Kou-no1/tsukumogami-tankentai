@@ -256,7 +256,7 @@ ruby{ruby-align:center}rt{font-size:.56em;line-height:1.05;font-weight:normal;le
 .art-pack-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
 .art-pack-counts>div{border:1px solid #9a8666;border-radius:10px;padding:12px;background:#23373b}
 .art-pack-counts strong,.art-pack-counts small{display:block}.art-pack-counts strong{font-size:20px;color:#f0d4a1}
-</style></head><body><div class="shell"><header class="top"><div class="brand">つくもがみ探検隊<small>忘れられた道具たち</small></div><nav aria-label="メニュー"><button data-view="museum">資料館</button><button data-view="map">探索</button><button data-view="book">図鑑</button><button data-view="friends">仲間</button><button data-view="settings">設定</button></nav></header><main id="app"></main><footer>まなびたね · 全四章・終章 v1.0.0-rc.3　妖怪の名前と物語は創作です。</footer></div>
+</style></head><body><div class="shell"><header class="top"><div class="brand">つくもがみ探検隊<small>忘れられた道具たち</small></div><nav aria-label="メニュー"><button data-view="museum">資料館</button><button data-view="map">探索</button><button data-view="book">図鑑</button><button data-view="friends">仲間</button><button data-view="settings">設定</button></nav></header><main id="app"></main><footer>まなびたね · 全四章・終章 v1.0.0-rc.4　妖怪の名前と物語は創作です。</footer></div>
 <script>
 "use strict";
 const DATA=[{"id":"kama","room":"土間","read":"どま","y":"かまじい","tool":"羽釜（はがま）","clues":["かまどの跡には、火をたいたすすが残っている。","丸い釜のまわりには、かまどに乗せるためのつばがある。"],"spots":["かまど","丸いつば"],"voice":"わしは火の上で、ふたをして米をふっくらさせていたぞ。","options":["火鉢（ひばち）","羽釜（はがま）","たらい"],"q":"この道具は何に使った？","uses":["ごはんを炊く","服を洗う","部屋を照らす"],"answer":0,"desc":"羽釜は、かまどなどに乗せて火を使い、ごはんを炊く道具。周囲のつばが釜を支える。","now":"炊飯器（すいはんき）","change":"火加減を見守る手間が減り、電気でごはんを炊けるようになった。","color":"#bd9063"},{"id":"wash","room":"洗い場","read":"あらいば","y":"ゴシゴシ坊","tool":"洗濯板（せんたくいた）","clues":["たらいに水が入っている。服をぬらした跡がある。","板には横向きのギザギザがたくさんある。"],"spots":["たらい","ギザギザの板"],"voice":"水といっしょに使われていたんだ。背中のギザギザが自慢さ。","options":["そろばん","炭火アイロン","洗濯板（せんたくいた）"],"q":"ギザギザの板は何のため？","uses":["米をはかる","服をこすって汚れを落とす","木を切る"],"answer":1,"desc":"洗濯板は水や石けんを使い、衣服を板にこすりつけて洗う道具。人の力で洗濯していた。","now":"全自動洗濯機（ぜんじどうせんたくき）","change":"洗う、すすぐ、脱水する作業を機械が行うようになった。","color":"#9dba9c"},{"id":"hibachi","room":"座敷","read":"ざしき","y":"ひばち丸","tool":"火鉢（ひばち）","clues":["大きな鉢の底に白い灰がたまっている。","火のついた炭の近くは暖かい。"],"spots":["白い灰","炭のかけら"],"voice":"寒い夜には、みんながわしのそばに集まったものじゃ。","options":["火鉢（ひばち）","羽釜（はがま）","行灯（あんどん）"],"q":"この道具の主な使い方は？","uses":["服を乾かす機械","手などを暖める","電話をかける"],"answer":1,"desc":"火鉢は灰を入れ、その上で炭を燃やして暖をとる道具。湯を沸かすこともあった。","now":"電気ストーブなど","change":"炭をおこす手間が少なくなった。今も燃焼器具の換気などは大切。","color":"#b9a3d4"},{"id":"andon","room":"納戸","read":"なんど","y":"あかり童子","tool":"行灯（あんどん）","clues":["木の枠に紙がはってある。","小さな油皿と、火をともす芯がある。"],"spots":["紙の覆い","油皿"],"voice":"夜になると、ぼんやり光って足もとを照らしたんだ。","options":["洗濯板（せんたくいた）","行灯（あんどん）","火鉢（ひばち）"],"q":"紙で囲んだのはなぜ？","uses":["ごはんを炊くため","服の汚れを取るため","明かりをやわらげ、風から火を守るため"],"answer":2,"desc":"行灯は油皿の芯に火をともし、紙で囲んだ照明。電気が広まる前に使われた。","now":"LED照明（しょうめい）","change":"油や火を使わず、スイッチで明かりをつけられるようになった。","color":"#e4bf77"},{"id":"iron","room":"作業部屋","read":"さぎょうべや","y":"スミアツ鬼","tool":"炭火アイロン（すみびアイロン）","clues":["金属の中に炭を入れる場所がある。","底が平らで、服のしわをのばせそうだ。"],"spots":["炭を入れるふた","平らな底"],"voice":"あつい炭をおなかに入れて、服をぴんとのばしたぞ。","options":["炭火アイロン（すみびアイロン）","羽釜（はがま）","黒電話（くろでんわ）"],"q":"炭は何のために入れた？","uses":["底を熱くするため","重さをはかるため","音を出すため"],"answer":0,"desc":"炭火アイロンは内部に熱い炭を入れ、金属の底を熱して衣服のしわをのばす道具。","now":"電気アイロン","change":"電気で温度を調整しやすくなり、炭を準備する必要がなくなった。","color":"#c98f78"}];
@@ -454,6 +454,18 @@ async function verifyArtImage(x){
  if(width!==x.width||height!==x.height)throw Error("dimensions");
  return {path:x.path,blob,width,height,sha256:sum};
 }
+function mergeArtRecords(previous,incoming){
+ if(!previous)return incoming;
+ if(!validStoredArt(previous))throw Error("existing art");
+ const images=new Map(previous.images.map(x=>[x.path,x]));
+ for(const image of incoming.images)images.set(image.path,image);
+ const merged=[...images.values()];
+ if(merged.length>ART_ALLOWLIST.size||merged.reduce((n,x)=>n+x.blob.size,0)>24*1024*1024)throw Error("merged size");
+ const rooms={...previous.manifest.rooms,...incoming.manifest.rooms};
+ const record={format:1,manifest:{version:1,assets:merged.map(x=>x.path),rooms},images:merged};
+ if(!validStoredArt(record))throw Error("merged art");
+ return record;
+}
 async function importArtPack(file){
  if(!file||artBusy)return;
  artBusy=true;artStatus="素材の形式・画像・探索ポイントを検証しています。";if(view==="settings")render();
@@ -461,15 +473,18 @@ async function importArtPack(file){
    if(file.size>ART_PACK_LIMIT)throw Error("size");
    const p=JSON.parse(await file.text()),manifest=validatePackShape(p),images=[];
    for(const x of p.images)images.push(await verifyArtImage(x));
-   const record={format:1,manifest,images};
-   // One transaction: the old pack is not removed until the new pack has been fully validated and stored.
+   if(p.mode!==undefined&&p.mode!=="merge"&&p.mode!=="replace")throw Error("mode");
+   const incoming={format:1,manifest,images};
+   const previous=p.mode==="merge"?await artDbAction("readonly",store=>store.get(artDbKey())):null;
+   const record=p.mode==="merge"?mergeArtRecords(previous,incoming):incoming;
+   // One transaction: the previous pack is unchanged until all new artwork is validated and stored.
    await artDbAction("readwrite",store=>store.put(record,artDbKey()));
-   setLocalArt(record);artStatus="正式イラスト "+images.length+" 枚を端末に保存しました。";
+   setLocalArt(record);artStatus="正式イラスト "+record.images.length+" 枚を端末に保存しました。"+(p.mode==="merge"?"（既存の素材と合体）":"");
  }catch{artStatus="素材を読み込めませんでした。形式・画像の整合性・端末の空き容量を確認してね。以前の素材はそのままです。"}
  finally{artBusy=false;if(view==="settings")render()}
 }
 async function clearLocalArt(){if(artBusy||!localArtRecord||!confirm("この端末に読み込んだイラストだけを削除しますか？ 探検記録は消えません。"))return;artBusy=true;try{await artDbAction("readwrite",store=>store.delete(artDbKey()));setLocalArt(null);artStatus="端末の素材を削除しました。探検記録は残っています。"}catch{artStatus="素材を削除できませんでした。"}finally{artBusy=false;if(view==="settings")render()}}
-function artPackPanel(){return '<section class="settings-section"><h3>正式イラスト・素材パック</h3><p>素材パック（JSON）を1回読み込むと、端末に保存して通信なしでも表示できるよ。探検記録とは別に管理します。</p><div class="art-pack-counts"><div><strong>'+localArtUrls.size+' 枚</strong><small>端末の素材</small></div><div><strong>'+APPROVED_ASSETS.size+' / '+ART_ALLOWLIST.size+'</strong><small>表示対象の正式素材</small></div></div><div class="actions"><button class="primary" data-act="art-pack-select" '+(artBusy?"disabled":"")+'>'+(artBusy?"素材を確認中…":"素材パックを読み込む")+'</button><input type="file" id="art-pack-file" accept=".json,application/json" hidden>'+(localArtRecord?'<button data-act="art-pack-clear" '+(artBusy?"disabled":"")+'>端末の素材を削除する</button>':"")+'</div><p class="status" role="status">'+artStatus+'</p><p class="note">画像がない場所は試作イラストで表示します。素材の読み込みはこのブラウザの中だけで行い、画像や学習記録は外部へ送信しません。</p></section>'}
+function artPackPanel(){return '<section class="settings-section"><h3>正式イラスト・素材パック</h3><p>素材パック（JSON）を読み込むと、端末に保存して通信なしでも表示できるよ。追加用パックは以前の素材と合体し、同じ画像だけを更新します。探検記録とは別に管理します。</p><div class="art-pack-counts"><div><strong>'+localArtUrls.size+' 枚</strong><small>端末の素材</small></div><div><strong>'+APPROVED_ASSETS.size+' / '+ART_ALLOWLIST.size+'</strong><small>表示対象の正式素材</small></div></div><div class="actions"><button class="primary" data-act="art-pack-select" '+(artBusy?"disabled":"")+'>'+(artBusy?"素材を確認中…":"素材パックを読み込む")+'</button><input type="file" id="art-pack-file" accept=".json,application/json" hidden>'+(localArtRecord?'<button data-act="art-pack-clear" '+(artBusy?"disabled":"")+'>端末の素材を削除する</button>':"")+'</div><p class="status" role="status">'+artStatus+'</p><p class="note">画像がない場所は試作イラストで表示します。素材の読み込みはこのブラウザの中だけで行い、画像や学習記録は外部へ送信しません。</p></section>'}
 
 function setAssetManifest(m){
   if(!m||m.version!==1||!Array.isArray(m.assets))return false;
