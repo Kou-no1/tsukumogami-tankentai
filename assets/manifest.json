@@ -1,5 +1,199 @@
 {
   "version": 1,
-  "assets": [],
-  "rooms": {}
+  "assets": [
+    "assets/festival.webp",
+    "assets/museum.webp",
+    "assets/room-andon.webp",
+    "assets/room-basket.webp",
+    "assets/room-hibachi.webp",
+    "assets/room-hoe.webp",
+    "assets/room-iron.webp",
+    "assets/room-kama.webp",
+    "assets/room-mill.webp",
+    "assets/room-senba.webp",
+    "assets/room-thresh.webp",
+    "assets/room-tomi.webp",
+    "assets/room-wash.webp",
+    "assets/title.webp",
+    "assets/yokai-abacus.webp",
+    "assets/yokai-andon.webp",
+    "assets/yokai-basket.webp",
+    "assets/yokai-brush.webp",
+    "assets/yokai-chabudai.webp",
+    "assets/yokai-gramophone.webp",
+    "assets/yokai-hibachi.webp",
+    "assets/yokai-hoe.webp",
+    "assets/yokai-icebox.webp",
+    "assets/yokai-iron.webp",
+    "assets/yokai-kama.webp",
+    "assets/yokai-kendama.webp",
+    "assets/yokai-mill.webp",
+    "assets/yokai-otedama.webp",
+    "assets/yokai-phone.webp",
+    "assets/yokai-radio.webp",
+    "assets/yokai-randoseru.webp",
+    "assets/yokai-senba.webp",
+    "assets/yokai-sewing.webp",
+    "assets/yokai-slate.webp",
+    "assets/yokai-thresh.webp",
+    "assets/yokai-tomi.webp",
+    "assets/yokai-tv.webp",
+    "assets/yokai-wash.webp"
+  ],
+  "rooms": {
+    "kama": {
+      "width": 759,
+      "height": 329,
+      "hotspots": [
+        [
+          23,
+          72
+        ],
+        [
+          74,
+          68
+        ]
+      ]
+    },
+    "wash": {
+      "width": 759,
+      "height": 329,
+      "hotspots": [
+        [
+          31,
+          74
+        ],
+        [
+          72,
+          70
+        ]
+      ]
+    },
+    "hibachi": {
+      "width": 759,
+      "height": 319,
+      "hotspots": [
+        [
+          31,
+          71
+        ],
+        [
+          69,
+          77
+        ]
+      ]
+    },
+    "andon": {
+      "width": 759,
+      "height": 319,
+      "hotspots": [
+        [
+          30,
+          60
+        ],
+        [
+          69,
+          81
+        ]
+      ]
+    },
+    "iron": {
+      "width": 1005,
+      "height": 347,
+      "hotspots": [
+        [
+          20,
+          57
+        ],
+        [
+          78,
+          66
+        ]
+      ]
+    },
+    "senba": {
+      "width": 761,
+      "height": 335,
+      "hotspots": [
+        [
+          28,
+          52
+        ],
+        [
+          83,
+          76
+        ]
+      ]
+    },
+    "tomi": {
+      "width": 760,
+      "height": 335,
+      "hotspots": [
+        [
+          47,
+          64
+        ],
+        [
+          77,
+          85
+        ]
+      ]
+    },
+    "mill": {
+      "width": 761,
+      "height": 328,
+      "hotspots": [
+        [
+          34,
+          49
+        ],
+        [
+          76,
+          69
+        ]
+      ]
+    },
+    "hoe": {
+      "width": 760,
+      "height": 328,
+      "hotspots": [
+        [
+          17,
+          74
+        ],
+        [
+          76,
+          72
+        ]
+      ]
+    },
+    "basket": {
+      "width": 761,
+      "height": 338,
+      "hotspots": [
+        [
+          27,
+          55
+        ],
+        [
+          81,
+          71
+        ]
+      ]
+    },
+    "thresh": {
+      "width": 760,
+      "height": 338,
+      "hotspots": [
+        [
+          32,
+          79
+        ],
+        [
+          44,
+          26
+        ]
+      ]
+    }
+  }
 }
