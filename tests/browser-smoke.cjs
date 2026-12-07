@@ -82,10 +82,21 @@ async function main(){
    await page.locator("#art-pack-file").setInputFiles({name:"fixture-art.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(fixture))});
    await waitFor(page,()=>localArtUrls.size===1&&APPROVED_ASSETS.has("assets/room-senba.webp")&&!artBusy);
    assert((await readState(page)).collected.includes("kama"),"art import preserves progress");
-   const bad=JSON.parse(JSON.stringify(fixture));bad.images[0].sha256="0".repeat(64);
+   // A partial pack must retain existing local assets and metadata.
+   const extra={...fixture,mode:"merge",manifest:{version:1,assets:["assets/room-phone.webp"],rooms:{phone:{width:760,height:335,hotspots:[[54,57],[64,76]]}}},images:[{...fixture.images[0],path:"assets/room-phone.webp"}]};
+   await page.locator("#art-pack-file").setInputFiles({name:"extra-art.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(extra))});
+   await waitFor(page,()=>localArtUrls.size===2&&!artBusy);
+   assert(await page.evaluate(()=>localArtUrls.has("assets/room-senba.webp")&&localArtUrls.has("assets/room-phone.webp")),"partial pack preserves old local image");
+   assert.equal(await page.evaluate(()=>roomMeta(DATA.find(t=>t.id==="phone")).hotspots[0][0]),54,"new room metadata");
+   // Reimporting the same path must replace rather than duplicate it.
+   extra.manifest.rooms.phone.hotspots[0][0]=55;
+   await page.locator("#art-pack-file").setInputFiles({name:"updated-extra-art.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(extra))});
+   await waitFor(page,()=>!artBusy&&roomMeta(DATA.find(t=>t.id==="phone")).hotspots[0][0]===55);
+   assert.equal(await page.evaluate(()=>localArtUrls.size),2,"same path replaces without duplicate");
+   const bad=JSON.parse(JSON.stringify(extra));bad.images[0].sha256="0".repeat(64);
    await page.locator("#art-pack-file").setInputFiles({name:"bad-art.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(bad))});
    await waitFor(page,()=>!artBusy&&artStatus.includes("読み込めません"));
-   assert(await page.evaluate(()=>localArtUrls.size===1),"bad pack preserves previous artwork");
+   assert(await page.evaluate(()=>localArtUrls.size===2),"bad pack preserves previous artwork");
    const data=await page.evaluate(()=>({app:"tsukumogami-tankentai",schema:1,progress:{...empty(),collected:DATA.map(t=>t.id)}}));
    await page.locator("#backup-file").setInputFiles({name:"backup.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(data))});
    await page.locator('[data-act="backup-import"]').waitFor({state:"visible"});
@@ -106,12 +117,15 @@ async function main(){
    await page.reload();
    await waitFor(page,()=>document.querySelector("#app h1"));
    assert((await readState(page)).collected.length===24,"offline progress");
-   await waitFor(page,()=>localArtUrls.size===1&&APPROVED_ASSETS.has("assets/room-senba.webp"));
+   await waitFor(page,()=>localArtUrls.size===2&&APPROVED_ASSETS.has("assets/room-senba.webp")&&APPROVED_ASSETS.has("assets/room-phone.webp"));
    assert.equal(await page.evaluate(()=>roomMeta(DATA.find(t=>t.id==="senba")).hotspots[0][0]),28,"offline restored room metadata");
    await click(page,'header button[data-view="map"]');
    await click(page,'button[data-chapter="2"]');
    await waitFor(page,()=>{const x=document.querySelector('[data-room="senba"] img[data-art-path="assets/room-senba.webp"]');return !!x&&x.complete&&x.naturalWidth===760&&x.src.startsWith("blob:")});
    await shot(page,tag+"-offline-art");
+   await click(page,'button[data-chapter="4"]');
+   await waitFor(page,()=>{const x=document.querySelector('[data-room="phone"] img[data-art-path="assets/room-phone.webp"]');return !!x&&x.complete&&x.naturalWidth===760&&x.src.startsWith("blob:")});
+   assert.equal(await page.evaluate(()=>roomMeta(DATA.find(t=>t.id==="phone")).hotspots[0][0]),55,"merged room metadata restored offline");
    await click(page,'header button[data-view="settings"]');
    await click(page,'button[data-act="art-pack-clear"]');
    await waitFor(page,()=>localArtUrls.size===0&&!artBusy);
