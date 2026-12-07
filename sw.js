@@ -6,15 +6,13 @@ const PREFIX="tsukumogami:"+ROOT.pathname+":";
 const SHELL=PREFIX+"shell:"+RELEASE;
 const ART=PREFIX+"art:"+RELEASE;
 const abs=p=>new URL(p,ROOT).href;
-const CORE=["index.html","manifest.webmanifest","assets/icon.svg","assets/manifest.json"];
+const CORE=["index.html","manifest.webmanifest","assets/icon.svg","assets/icon-192.png","assets/icon-512.png","assets/manifest.json"];
 const isArt=p=>typeof p==="string"&&/^assets\/(?:title|museum|festival|map(?:-[a-z]+)?|(?:room|yokai|restored|tool|rare-yokai)-[a-z0-9-]+)\.webp$/.test(p);
 const safeResponse=(r,type)=>r&&r.ok&&(!type||(r.headers.get("content-type")||"").toLowerCase().includes(type));
 async function requestFresh(url){return fetch(url,{cache:"no-cache",credentials:"same-origin"})}
 async function preload(){
  const shell=await caches.open(SHELL);
- for(const path of CORE){const r=await requestFresh(abs(path));if(!safeResponse(r))throw new Error("shell "+path);await shell.put(abs(path),r)}
- // Icons are optional until their PNG files are registered.
- for(const p of ["assets/icon-192.png","assets/icon-512.png"]){try{const r=await requestFresh(abs(p));if(safeResponse(r,"image/"))await shell.put(abs(p),r)}catch{}}
+ for(const path of CORE){const r=await requestFresh(abs(path));if(!safeResponse(r,path==="index.html"?"text/html":path.endsWith(".json")||path.endsWith(".webmanifest")?"json":path.endsWith(".svg")||path.endsWith(".png")?"image/":null))throw new Error("shell "+path);await shell.put(abs(path),r)}
 }
 self.addEventListener("install",e=>e.waitUntil(preload()));
 self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const k of await caches.keys()){if(k.startsWith(PREFIX)&&k!==SHELL&&k!==ART)await caches.delete(k)}await self.clients.claim()})()));
