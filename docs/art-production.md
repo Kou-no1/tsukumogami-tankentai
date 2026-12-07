@@ -1,4 +1,19 @@
-# 正式アート制作台帳 / v1.0.0-rc.16
+# 正式アート制作台帳 / v1.0.0-rc.17
+
+## Phase 12B-C / 第三章の回復専用イラスト6枚
+- GPT Imagesの水彩組絵から6体を個別化し、低アルファ背景を除去。512×512透過WebP。通常画像の道具・配色・特徴を残した別ポーズの創作絵で、細部の完全一致は保証しない。
+- 全6画像のデコード・寸法・透明領域・周囲余白・SHA-256重複・ZIP整合を確認し、Git blob SHAと照合。既存92画像、探索座標、セーブ仕様を保持。
+- 第一〜第三章の17体の回復前後比較・資料館・仲間・オフライン表示を検証する。第四章は通常画像にフォールバック。前版rc.16 CI成功済み。
+
+| パス | バイト数 | Git blob SHA |
+| --- | ---: | --- |
+| assets/restored-slate.webp | 81992 | 3b1f1ac250e39e19c6ed882e02047d1794517855 |
+| assets/restored-abacus.webp | 72412 | f42619774d7f5bd15d0aab811fa89b7d1ed8ff1d |
+| assets/restored-brush.webp | 74686 | 4d73f7d4cf7fbeba4b64e9094ce09280a0e050ab |
+| assets/restored-randoseru.webp | 90212 | df8382460e6fba65730109884be4592626f47d29 |
+| assets/restored-kendama.webp | 71096 | bd94886a01446a8451697f2ce5e0db5dd5179c56 |
+| assets/restored-otedama.webp | 75606 | adfa1f9e11b379ed313c51dbbe92a78c86fe5f68 |
+
 
 ## Phase 12B-B / 第二章の回復専用イラスト6枚
 - GPT Imagesの水彩組絵を6体に個別化し、低アルファの背景のにじみを除去、512×512透過WebPへ整形。通常画像の道具・配色を参考に、記憶回復の喜びを表す別ポーズを制作。顔や服の完全一致を保証するものではない。
