@@ -127,8 +127,25 @@ async function main(){
    if(viewport.width===390){await page.setViewportSize({width:320,height:720});await shot(page,"320-book-filters");await page.setViewportSize(viewport)}
    await shot(page,tag+"-book-filters");
    await click(page,'.book-grid button[data-exhibit="kama"]');
-   await waitFor(page,()=>document.querySelector('#app button[data-view="book"]'));
-   await click(page,'#app button[data-view="book"]');
+   assert.equal(await page.locator('header button[data-view="book"]').getAttribute("aria-current"),"page");
+   assert.equal(await page.locator(".book-browse button:disabled").count(),2,"single discovered item");
+   const beforeZoom=await readState(page);
+   await click(page,'#app button[data-art-zoom="tool"]');
+   assert(await page.locator("#art-viewer").isVisible());
+   await page.waitForFunction(()=>{const i=document.getElementById("art-viewer-image");return i.complete&&i.naturalWidth===512});
+   assert((await page.locator("#art-viewer-image").getAttribute("src")).endsWith("tool-kama.webp"));
+   await click(page,'#art-viewer [data-art-scale="zoom"]');
+   assert(await page.locator(".art-viewer-stage").evaluate(e=>e.scrollWidth>e.clientWidth),"zoom scrolls inside dialog");
+   await click(page,'#art-viewer [data-art-scale="fit"]');
+   assert.equal(await page.locator('#art-viewer [data-art-scale="fit"]').getAttribute("aria-pressed"),"true");
+   if(viewport.width===390){await page.setViewportSize({width:320,height:720});await shot(page,"320-art-viewer");await page.setViewportSize(viewport)}
+   await shot(page,tag+"-art-viewer");
+   await page.keyboard.press("Escape");
+   assert(!(await page.locator("#art-viewer").isVisible()));
+   assert.equal(await page.evaluate(()=>document.activeElement.dataset.artZoom),"tool","focus returns to zoom opener");
+   assert.deepEqual(await readState(page),beforeZoom,"zoom does not change learning state");
+   await click(page,'#app button[data-view="book"][data-return-item="kama"]');
+   assert.equal(await page.evaluate(()=>document.activeElement.dataset.exhibit),"kama","return focuses original card");
    assert.equal(await page.locator('button[data-book-mode="tools"]').getAttribute("aria-pressed"),"true");
    await click(page,'button[data-book-mode="yokai"]');
    await click(page,'button[data-book-chapter="4"]');
@@ -239,6 +256,37 @@ async function main(){
    }
    assert.equal((await readState(page)).collected.length,24,"tool views preserve collection");
    console.log("PASS "+tag+"px: twenty-three chapter 1–4 tools in exhibits and encyclopedia offline");
+   // Contextual navigation and enlarged artwork work offline.
+   await click(page,'header button[data-view="book"]');
+   await click(page,'button[data-book-chapter="1"]');
+   await click(page,'button[data-book-mode="tools"]');
+   await click(page,'button[data-book-status="found"]');
+   await click(page,'.book-grid button[data-exhibit="kama"]');
+   await click(page,'button[data-book-neighbor="wash"]');
+   assert(await page.locator('.entry img[data-art-path="assets/tool-wash.webp"]').count());
+   await click(page,'button[data-book-neighbor="kama"]');
+   await click(page,'#app button[data-view="book"][data-return-item="kama"]');
+   assert.equal(await page.locator('button[data-book-chapter="1"]').getAttribute("aria-pressed"),"true");
+   assert.equal(await page.locator('button[data-book-status="found"]').getAttribute("aria-pressed"),"true");
+   await click(page,'button[data-book-mode="yokai"]');
+   await click(page,'.book-grid button[data-entry="kama"]');
+   await click(page,'button[data-portrait-choice="original"]');
+   await click(page,'button[data-art-zoom="portrait"]');
+   assert((await page.locator("#art-viewer-image").getAttribute("src")).endsWith("yokai-kama.webp"));
+   await click(page,'button[data-art-viewer-close]');
+   await waitFor(page,()=>!document.getElementById("art-viewer").open);
+   await click(page,'button[data-portrait-choice="restored"]');
+   await click(page,'button[data-art-zoom="portrait"]');
+   await page.waitForFunction(()=>{const i=document.getElementById("art-viewer-image");return i.src.endsWith("restored-kama.webp")&&i.complete&&i.naturalWidth===512});
+   await click(page,'button[data-art-viewer-close]');
+   await waitFor(page,()=>!document.getElementById("art-viewer").open);
+   await click(page,'button[data-book-neighbor="wash"]');
+   assert(await page.locator('.portrait-panel[data-portrait-panel="restored"] img[data-art-path="assets/restored-wash.webp"]').count());
+   await click(page,'#app button[data-view="book"][data-return-item="wash"]');
+   await click(page,'button[data-book-chapter="0"]');
+   await click(page,'button[data-book-status="all"]');
+   assert.equal((await readState(page)).collected.length,24,"viewer and navigation preserve collected records");
+   console.log("PASS "+tag+"px: offline art viewer, contextual return and adjacent entries");
    // Recovered portraits on the encyclopedia, museum and companions, offline.
    await click(page,'header button[data-view="book"]');
    for(const id of restoredIds){
