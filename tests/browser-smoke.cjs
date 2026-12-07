@@ -27,8 +27,8 @@ async function waitFor(page,predicate){await page.waitForFunction(predicate,unde
 async function main(){
  await fs.mkdir(output,{recursive:true});
  const production=JSON.parse(await fs.readFile(path.join(root,"assets","manifest.json"),"utf8"));
- assert.equal(production.version,1);assert(production.assets.length>=75,"at least 75 published artwork files must be present");
- const toolIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","abacus","brush","randoseru","kendama","otedama"];
+ assert.equal(production.version,1);assert(production.assets.length>=80,"at least 80 published artwork files must be present");
+ const toolIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","abacus","brush","randoseru","kendama","otedama","tv","gramophone","chabudai","radio","sewing"];
  for(const id of toolIds)assert(production.assets.includes("assets/tool-"+id+".webp"),"published tool artwork "+id);
  const chapterMaps=["assets/map.webp","assets/map-farm.webp","assets/map-school.webp","assets/map-town.webp"];
  for(const path of chapterMaps)assert(production.assets.includes(path),"chapter map "+path);
@@ -165,7 +165,7 @@ async function main(){
     await shot(page,tag+"-chapter-map-"+chapter);
    }
    console.log("PASS "+tag+"px: all four chapter landscapes rendered offline");
-   // Verify first through third chapter tool art in the actual learning views, offline.
+   // Verify all registered chapter 1–4 tool art in the actual learning views, offline.
    for(const id of toolIds){
     const path="assets/tool-"+id+".webp";
     await click(page,'header button[data-view="museum"]');
@@ -179,7 +179,7 @@ async function main(){
     await page.waitForFunction(p=>{const i=document.querySelector('.object-plate img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512},path);
    }
    assert.equal((await readState(page)).collected.length,24,"tool views preserve collection");
-   console.log("PASS "+tag+"px: seventeen chapter 1–3 tools in exhibits and encyclopedia offline");
+   console.log("PASS "+tag+"px: twenty-two chapter 1–4 tools in exhibits and encyclopedia offline");
    // Exercise each hidden passage in a fully unlocked, offline game.
    for(const id of rareIds){
     const r=await page.evaluate(id=>{const x=rareBy(id);return {chapter:x.chapter,identity:x.options.indexOf(x.tool),usage:x.answer}},id);
