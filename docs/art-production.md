@@ -1,6 +1,21 @@
-# 正式アート制作台帳 / v1.0.0-rc.4
+# 正式アート制作台帳 / v1.0.0-rc.5
 
-## Phase 11C / 昭和の商店街
+## Phase 11C 完了 / 商店街の実ファイル登録
+- 8枚のWebPを元の素材パックから登録。ローカルのデコード・寸法・SHA-256を再確認し、Gitのblob SHAは8枚すべて元バイトと一致。既存44枚の画像は変更しない。マニフェストは52枚、部屋メタデータ24件。通常妖怪24枚、探索背景24枚、タイトル・資料館・終章3枚、章マップ1枚。
+- rc.4の追加パック対応CIは成功済み。rc.5で公開素材チェックを強化。最新CI・実機・本番公開は別途確認する。
+
+| 登録ファイル | バイト数 | Git blob SHA |
+| --- | ---: | --- |
+| assets/room-phone.webp | 60040 | `6c9c0be8f9136ec8bdf042408e523002e29e82c1` |
+| assets/room-tv.webp | 49244 | `3e2dd6a82e942e12cfb09fed6403ce25fa066bd5` |
+| assets/room-gramophone.webp | 56912 | `f9eb2fa2628701a0957647467304149083e09a5f` |
+| assets/room-chabudai.webp | 51714 | `c10964a7f164b893f061895630abc896800ee718` |
+| assets/room-icebox.webp | 55068 | `dc23fd12c59a1b0ea83bcce6d5076987ef3cfa24` |
+| assets/room-radio.webp | 57240 | `113d5dc2253781d6cad0ed31d39a03b4ae1ccca4` |
+| assets/room-sewing.webp | 59590 | `c80988c8d9bd9f35ad491cbfbc4eff1cb0a43037` |
+| assets/map-town.webp | 58210 | `66054537790a6bfadb8488cd5bde64250e3ca35f` |
+
+## 過去の記録：Phase 11C / 昭和の商店街（rc.4）
 - GPT Imagesで第四章の背景7枚と商店街の景観マップ1枚を制作。文字・操作UIのないゲーム素材として採用候補とし、各コマの境界を除いて762×250のWebPに分割した。8枚の実バイト・デコード・SHA-256重複なし・素材JSONの整合・ZIP整合をローカル確認。
 - 手がかりの目視確認に基づく座標（%）：phone (54,57)/(64,76)、tv (55,47)/(72,63)、gramophone (54,65)/(42,31)、chabudai (53,45)/(34,77)、icebox (52,32)/(48,78)、radio (52,49)/(72,38)、sewing (47,36)/(57,88)。地図は商店街の景観イラスト。黒電話妖怪のダイヤル数字の修正は別工程。
 - 追加用素材パック `tsukumogami-art-pack-town-8.json` を作成。追加モード `mode:"merge"` を実装し、既存端末画像は保持・同じパスは更新・不正パックは従来の素材を保持。モード省略時の全置換は維持。旧セーブのキー・学習データは変更しない。

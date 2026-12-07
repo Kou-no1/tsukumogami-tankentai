@@ -2,23 +2,31 @@
   "version": 1,
   "assets": [
     "assets/festival.webp",
+    "assets/map-town.webp",
     "assets/museum.webp",
     "assets/room-abacus.webp",
     "assets/room-andon.webp",
     "assets/room-basket.webp",
     "assets/room-brush.webp",
+    "assets/room-chabudai.webp",
+    "assets/room-gramophone.webp",
     "assets/room-hibachi.webp",
     "assets/room-hoe.webp",
+    "assets/room-icebox.webp",
     "assets/room-iron.webp",
     "assets/room-kama.webp",
     "assets/room-kendama.webp",
     "assets/room-mill.webp",
     "assets/room-otedama.webp",
+    "assets/room-phone.webp",
+    "assets/room-radio.webp",
     "assets/room-randoseru.webp",
     "assets/room-senba.webp",
+    "assets/room-sewing.webp",
     "assets/room-slate.webp",
     "assets/room-thresh.webp",
     "assets/room-tomi.webp",
+    "assets/room-tv.webp",
     "assets/room-wash.webp",
     "assets/title.webp",
     "assets/yokai-abacus.webp",
@@ -282,6 +290,104 @@
         [
           78,
           79
+        ]
+      ]
+    },
+    "phone": {
+      "width": 762,
+      "height": 250,
+      "hotspots": [
+        [
+          54,
+          57
+        ],
+        [
+          64,
+          76
+        ]
+      ]
+    },
+    "tv": {
+      "width": 762,
+      "height": 250,
+      "hotspots": [
+        [
+          55,
+          47
+        ],
+        [
+          72,
+          63
+        ]
+      ]
+    },
+    "gramophone": {
+      "width": 762,
+      "height": 250,
+      "hotspots": [
+        [
+          54,
+          65
+        ],
+        [
+          42,
+          31
+        ]
+      ]
+    },
+    "chabudai": {
+      "width": 762,
+      "height": 250,
+      "hotspots": [
+        [
+          53,
+          45
+        ],
+        [
+          34,
+          77
+        ]
+      ]
+    },
+    "icebox": {
+      "width": 762,
+      "height": 250,
+      "hotspots": [
+        [
+          52,
+          32
+        ],
+        [
+          48,
+          78
+        ]
+      ]
+    },
+    "radio": {
+      "width": 762,
+      "height": 250,
+      "hotspots": [
+        [
+          52,
+          49
+        ],
+        [
+          72,
+          38
+        ]
+      ]
+    },
+    "sewing": {
+      "width": 762,
+      "height": 250,
+      "hotspots": [
+        [
+          47,
+          36
+        ],
+        [
+          57,
+          88
         ]
       ]
     }

@@ -27,7 +27,11 @@ async function waitFor(page,predicate){await page.waitForFunction(predicate,unde
 async function main(){
  await fs.mkdir(output,{recursive:true});
  const production=JSON.parse(await fs.readFile(path.join(root,"assets","manifest.json"),"utf8"));
- assert.equal(production.version,1);assert(production.assets.length>=38,"published artwork must be present");
+ assert.equal(production.version,1);assert(production.assets.length>=52,"at least 52 published artwork files must be present");
+ const townIds=["phone","tv","gramophone","chabudai","icebox","radio","sewing"];
+ assert.equal(Object.keys(production.rooms).length,24,"all 24 exploration rooms have metadata");
+ assert(production.assets.includes("assets/map-town.webp"),"town map must be published");
+ for(const id of townIds){assert(production.assets.includes("assets/room-"+id+".webp"),"town room "+id);const m=production.rooms[id];assert(m&&m.hotspots.length===2,"room hotspots "+id);assert(m.hotspots.every(p=>p.length===2&&p.every(v=>Number.isFinite(v)&&v>=10&&v<=90)),"hotspots bounds "+id)}
  const hashes=new Set();for(const p of production.assets){assert(/^assets\/[a-z0-9-]+\.webp$/.test(p),"art path");const raw=await fs.readFile(path.join(root,p));assert.equal(raw.subarray(0,4).toString(),"RIFF");assert.equal(raw.subarray(8,12).toString(),"WEBP");const hash=createHash("sha256").update(raw).digest("hex");assert(!hashes.has(hash),"duplicate art "+p);hashes.add(hash)}
  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
  const url="http://127.0.0.1:"+server.address().port+prefix;
@@ -136,8 +140,18 @@ async function main(){
    await page.waitForFunction(n=>APPROVED_ASSETS.size===n,production.assets.length,{timeout:15000});
    await waitFor(page,()=>{const i=document.querySelector('img[data-art-path="assets/title.webp"]');return i&&i.complete&&i.naturalWidth>0&&!i.src.startsWith("blob:")});
    if(viewport.width===390){const count=await page.evaluate(async paths=>{let n=0;for(const p of paths){const img=new Image();img.src=p;await img.decode();if(img.naturalWidth)n++}return n},production.assets);assert.equal(count,production.assets.length,"all published art available offline");}
-   console.log("PASS "+tag+"px: published artwork online and offline");
-   await click(page,'#app button[data-view="museum"]');
+   await click(page,'header button[data-view="map"]');
+   await click(page,'button[data-chapter="4"]');
+   await waitFor(page,()=>{const i=document.querySelector('img[data-art-path="assets/map-town.webp"]');return i&&i.complete&&i.naturalWidth>0&&!i.src.startsWith("blob:")});
+   for(const id of townIds){
+    const path="assets/room-"+id+".webp";
+    await page.waitForFunction(({id,path})=>{const i=document.querySelector('[data-room="'+id+'"] img[data-art-path="'+path+'"]');return i&&i.complete&&i.naturalWidth>0&&!i.src.startsWith("blob:")},{id,path});
+    assert.deepEqual(await page.evaluate(id=>roomMeta(DATA.find(t=>t.id===id)),id),production.rooms[id],"published room metadata "+id);
+   }
+   await shot(page,tag+"-town-offline");
+   assert.equal((await readState(page)).collected.length,24,"published artwork preserves collection");
+   await click(page,'header button[data-view="museum"]');
+   console.log("PASS "+tag+"px: published artwork online and offline, seven town rooms and map");
    await click(page,'button[data-act="festival-open"]');
    for(const i of [0,1,2,0])await click(page,'button[data-festival-answer="'+i+'"]');
    await click(page,'button[data-act="festival-finish"]');
