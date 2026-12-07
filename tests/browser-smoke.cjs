@@ -27,7 +27,9 @@ async function waitFor(page,predicate){await page.waitForFunction(predicate,unde
 async function main(){
  await fs.mkdir(output,{recursive:true});
  const production=JSON.parse(await fs.readFile(path.join(root,"assets","manifest.json"),"utf8"));
- assert.equal(production.version,1);assert(production.assets.length>=52,"at least 52 published artwork files must be present");
+ assert.equal(production.version,1);assert(production.assets.length>=55,"at least 55 published artwork files must be present");
+ const rareIds=["kasa","tsurube","bell"];
+ for(const id of rareIds)assert(production.assets.includes("assets/rare-yokai-"+id+".webp"),"rare artwork "+id);
  const townIds=["phone","tv","gramophone","chabudai","icebox","radio","sewing"];
  assert.equal(Object.keys(production.rooms).length,24,"all 24 exploration rooms have metadata");
  assert(production.assets.includes("assets/map-town.webp"),"town map must be published");
@@ -152,7 +154,7 @@ async function main(){
    assert.equal((await readState(page)).collected.length,24,"published artwork preserves collection");
    console.log("PASS "+tag+"px: published artwork online and offline, seven town rooms and map");
    // Exercise each hidden passage in a fully unlocked, offline game.
-   for(const id of ["kasa","tsurube","bell"]){
+   for(const id of rareIds){
     const r=await page.evaluate(id=>{const x=rareBy(id);return {chapter:x.chapter,identity:x.options.indexOf(x.tool),usage:x.answer}},id);
     await click(page,'header button[data-view="map"]');
     await click(page,'button[data-chapter="'+r.chapter+'"]');
@@ -169,10 +171,12 @@ async function main(){
     assert.equal(await page.locator(".rare-reveal--new").count(),1,"first discovery celebration");
     assert.equal(await page.locator(".rare-portrait").evaluate(e=>getComputedStyle(e).animationName),"none","reduced motion");
     const artPath="assets/rare-yokai-"+id+".webp";
-    if(production.assets.includes(artPath))await page.waitForFunction(p=>{const i=document.querySelector('.rare-portrait img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512},artPath);
+    await page.waitForFunction(p=>{const i=document.querySelector('.rare-portrait img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512&&!i.src.startsWith("blob:")},artPath);
     await shot(page,tag+"-rare-"+id);
     await click(page,'button[data-view="bonus"]');
     assert.equal(await page.locator(".rare-card.is-found").count(),(await readState(page)).rareFound.length);
+    await page.waitForFunction(p=>{const i=document.querySelector('.rare-card.is-found img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512},artPath);
+    assert.equal(await page.locator(".rare-card:not(.is-found) img[data-art-path^='assets/rare-yokai-']").count(),0,"unfound portraits stay hidden");
     await click(page,'button[data-passage="'+id+'"]');
     assert.equal(await page.locator(".rare-reveal--new").count(),0,"revisit does not replay celebration");
    }
@@ -188,6 +192,7 @@ async function main(){
    await click(page,'button[data-act="festival-finish"]');
    assert((await readState(page)).festivalComplete,"offline finale");
    assert.equal(await page.locator(".parade-person.rare").count(),3,"rare yokai join the festival");
+   for(const id of rareIds)await page.waitForFunction(p=>{const i=document.querySelector('.parade-person.rare img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512},"assets/rare-yokai-"+id+".webp");
    await waitFor(page,()=>{const i=document.querySelector('img[data-art-path="assets/festival.webp"]');return i&&i.complete&&i.naturalWidth>0});
    await shot(page,tag+"-festival");
    await click(page,'button[data-act="certificate-open"]');
