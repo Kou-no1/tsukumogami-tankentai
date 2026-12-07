@@ -27,8 +27,8 @@ async function waitFor(page,predicate){await page.waitForFunction(predicate,unde
 async function main(){
  await fs.mkdir(output,{recursive:true});
  const production=JSON.parse(await fs.readFile(path.join(root,"assets","manifest.json"),"utf8"));
- assert.equal(production.version,1);assert(production.assets.length>=86,"at least 86 published artwork files must be present");
- const restoredIds=["kama","wash","hibachi","andon","iron"];
+ assert.equal(production.version,1);assert(production.assets.length>=92,"at least 92 published artwork files must be present");
+ const restoredIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh"];
  for(const id of restoredIds)assert(production.assets.includes("assets/restored-"+id+".webp"),"recovered portrait "+id);
  const toolIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","abacus","brush","randoseru","kendama","otedama","tv","gramophone","chabudai","icebox","radio","sewing"];
  for(const id of toolIds)assert(production.assets.includes("assets/tool-"+id+".webp"),"published tool artwork "+id);
@@ -213,15 +213,18 @@ async function main(){
     await shot(page,tag+"-restored-"+id);
     await click(page,'header button[data-view="book"]');
    }
-   await click(page,'button[data-entry="senba"]');
+   await click(page,'button[data-entry="slate"]');
    assert.equal(await page.locator("[data-portrait-choice]").count(),0,"unproduced recovered portrait uses normal art");
    await click(page,'header button[data-view="museum"]');
-   await click(page,'button[data-wing="1"]');
-   for(const id of restoredIds)await page.waitForFunction(p=>{const i=document.querySelector('.museum-stage img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512},"assets/restored-"+id+".webp");
+   for(const chapter of [1,2]){
+    await click(page,'button[data-wing="'+chapter+'"]');
+    const ids=await page.evaluate(({chapter,ids})=>DATA.filter(t=>t.chapter===chapter&&ids.includes(t.id)).map(t=>t.id),{chapter,ids:restoredIds});
+    for(const id of ids)await page.waitForFunction(p=>{const i=document.querySelector('.museum-stage img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512},"assets/restored-"+id+".webp");
+   }
    await click(page,'header button[data-view="friends"]');
    for(const id of restoredIds)await page.waitForFunction(p=>{const i=document.querySelector('.friend-grid img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512},"assets/restored-"+id+".webp");
    assert.equal((await readState(page)).collected.length,24,"recovered portraits preserve all collection");
-   console.log("PASS "+tag+"px: original/recovered portrait comparison and all five recovered portraits offline");
+   console.log("PASS "+tag+"px: original/recovered portrait comparison and all eleven recovered portraits offline");
    // Verify offline dial learning, without changing saved learning data.
    await click(page,'header button[data-view="museum"]');
    await click(page,'button[data-wing="4"]');
