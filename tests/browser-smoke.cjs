@@ -78,7 +78,13 @@ async function main(){
    await click(page,'button[data-answer="'+answer.usage+'"]');
    assert((await readState(page)).collected.includes("kama"));
    await waitFor(page,()=>[...document.querySelectorAll('img[data-art-path="assets/yokai-kama.webp"]')].some(i=>i.complete&&i.naturalWidth>0));
+   assert.equal(await page.locator(".recovery-summary").count(),1,"first regular discovery card");
+   assert((await page.locator(".recovery-summary").innerText()).includes("1 / 24"),"first discovery count");
    await shot(page,tag+"-discovery");
+   await click(page,'header button[data-view="map"]');
+   await click(page,'button[data-room="kama"]');
+   assert.equal(await page.locator(".recovery-summary").count(),0,"regular revisit does not replay first discovery");
+   assert.equal((await readState(page)).collected.filter(id=>id==="kama").length,1);
    await click(page,'header button[data-view="settings"]');
    await waitFor(page,()=>document.querySelector("#app [data-setting=ruby]"));
    assert(await page.locator("#app ruby").count()>0,"ruby is rendered");
@@ -180,6 +186,29 @@ async function main(){
    }
    assert.equal((await readState(page)).collected.length,24,"tool views preserve collection");
    console.log("PASS "+tag+"px: twenty-three chapter 1–4 tools in exhibits and encyclopedia offline");
+   // Verify offline dial learning, without changing saved learning data.
+   await click(page,'header button[data-view="museum"]');
+   await click(page,'button[data-wing="4"]');
+   await click(page,'button[data-exhibit="phone"]');
+   const dialBefore=await readState(page);
+   assert.deepEqual(await page.locator("[data-phone-digit]").evaluateAll(xs=>xs.map(x=>x.dataset.phoneDigit)),["1","2","3","4","5","6","7","8","9","0"]);
+   assert.equal(await page.locator(".phone-hole").count(),10);
+   assert.equal(await page.locator(".phone-source").getAttribute("href"),"https://online.bunka.go.jp/heritages/detail/274016");
+   for(const n of [1,2,3])await click(page,'button[data-phone-digit="'+n+'"]');
+   assert.equal(await page.locator("[data-phone-output]").textContent(),"123");
+   assert((await page.locator("[data-phone-status]").textContent()).includes("できた"));
+   assert(await page.locator('[data-phone-digit="0"]').isDisabled());
+   assert.equal(await page.locator(".phone-wheel").evaluate(e=>e.getAnimations().length),0,"reduced-motion dial");
+   assert.deepEqual(await readState(page),dialBefore,"practice does not persist numbers");
+   await shot(page,tag+"-phone-dial");
+   await click(page,'button[data-act="phone-reset"]');
+   assert.equal(await page.locator("[data-phone-output]").textContent(),"―");
+   await click(page,'button[data-phone-digit="0"]');
+   assert.equal(await page.locator("[data-phone-output]").textContent(),"0","zero usable");
+   await click(page,'#app button[data-entry="phone"]');
+   assert.equal(await page.locator("[data-phone-output]").textContent(),"―","fresh practice in encyclopedia");
+   assert.equal(await page.locator("[data-phone-digit]").count(),10);
+   console.log("PASS "+tag+"px: offline rotary dial practice and collection preservation");
    // Exercise each hidden passage in a fully unlocked, offline game.
    for(const id of rareIds){
     const r=await page.evaluate(id=>{const x=rareBy(id);return {chapter:x.chapter,identity:x.options.indexOf(x.tool),usage:x.answer}},id);
