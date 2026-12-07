@@ -26,6 +26,9 @@ async function shot(page,name){await fit(page,name);await page.screenshot({path:
 async function waitFor(page,predicate){await page.waitForFunction(predicate,undefined,{timeout:15000})}
 async function main(){
  await fs.mkdir(output,{recursive:true});
+ const production=JSON.parse(await fs.readFile(path.join(root,"assets","manifest.json"),"utf8"));
+ assert.equal(production.version,1);assert(production.assets.length>=38,"published artwork must be present");
+ const hashes=new Set();for(const p of production.assets){assert(/^assets\/[a-z0-9-]+\.webp$/.test(p),"art path");const raw=await fs.readFile(path.join(root,p));assert.equal(raw.subarray(0,4).toString(),"RIFF");assert.equal(raw.subarray(8,12).toString(),"WEBP");const hash=createHash("sha256").update(raw).digest("hex");assert(!hashes.has(hash),"duplicate art "+p);hashes.add(hash)}
  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
  const url="http://127.0.0.1:"+server.address().port+prefix;
  const browser=await chromium.launch({headless:true});
@@ -38,8 +41,17 @@ async function main(){
    page.on("dialog",d=>d.accept());
    await page.goto(url);
    await waitFor(page,()=>document.querySelector("#app h1"));
+   await page.waitForFunction(n=>APPROVED_ASSETS.size===n,production.assets.length,{timeout:15000});
+   await waitFor(page,()=>{const i=document.querySelector('img[data-art-path="assets/title.webp"]');return i&&i.complete&&i.naturalWidth>0&&i.closest(".asset-frame").classList.contains("loaded")});
+   if(viewport.width===390){
+    const decoded=await page.evaluate(async m=>{const results=[];for(const p of m.assets){const i=new Image();i.src=p;await i.decode();results.push({path:p,width:i.naturalWidth,height:i.naturalHeight})}return results},production);
+    assert.equal(decoded.length,production.assets.length);
+    for(const x of decoded){assert(x.width>0&&x.height>0);if(x.path.startsWith("assets/room-")){const id=x.path.slice(12,-5);assert.equal(x.width,production.rooms[id].width);assert.equal(x.height,production.rooms[id].height)}}
+    console.log("PASS decoded every published WebP: "+decoded.length);
+   }
    await shot(page,tag+"-title");
    await click(page,'#app button[data-view="museum"]');
+   await waitFor(page,()=>{const i=document.querySelector('img[data-art-path="assets/museum.webp"]');return i&&i.complete&&i.naturalWidth>0});
    await shot(page,tag+"-museum");
    await click(page,'header button[data-view="map"]');
    assert(await page.locator('button[data-chapter="2"]').isDisabled());
@@ -47,6 +59,7 @@ async function main(){
    assert(await page.locator('button[data-act="encounter"]').isDisabled());
    await click(page,'button[data-clue="0"][data-place="tray"]');
    await click(page,'button[data-clue="1"][data-place="tray"]');
+   await waitFor(page,()=>{const i=document.querySelector('img[data-art-path="assets/room-kama.webp"]');return i&&i.complete&&i.naturalWidth>0});
    await shot(page,tag+"-explore");
    await click(page,'button[data-act="encounter"]');
    const answer=await page.evaluate(()=>({identity:DATA[0].options.indexOf(DATA[0].tool),usage:DATA[0].answer}));
@@ -54,6 +67,7 @@ async function main(){
    await click(page,'button[data-answer="'+answer.identity+'"]');
    await click(page,'button[data-answer="'+answer.usage+'"]');
    assert((await readState(page)).collected.includes("kama"));
+   await waitFor(page,()=>[...document.querySelectorAll('img[data-art-path="assets/yokai-kama.webp"]')].some(i=>i.complete&&i.naturalWidth>0));
    await shot(page,tag+"-discovery");
    await click(page,'header button[data-view="settings"]');
    await waitFor(page,()=>document.querySelector("#app [data-setting=ruby]"));
@@ -105,11 +119,16 @@ async function main(){
    await page.reload();
    await waitFor(page,()=>artStatus!=="端末に保存した素材を確認しています。");
    assert.equal(await page.evaluate(()=>localArtUrls.size),0,"clear persists");
+   await page.waitForFunction(n=>APPROVED_ASSETS.size===n,production.assets.length,{timeout:15000});
+   await waitFor(page,()=>{const i=document.querySelector('img[data-art-path="assets/title.webp"]');return i&&i.complete&&i.naturalWidth>0&&!i.src.startsWith("blob:")});
+   if(viewport.width===390){const count=await page.evaluate(async paths=>{let n=0;for(const p of paths){const img=new Image();img.src=p;await img.decode();if(img.naturalWidth)n++}return n},production.assets);assert.equal(count,production.assets.length,"all published art available offline");}
+   console.log("PASS "+tag+"px: published artwork online and offline");
    await click(page,'#app button[data-view="museum"]');
    await click(page,'button[data-act="festival-open"]');
    for(const i of [0,1,2,0])await click(page,'button[data-festival-answer="'+i+'"]');
    await click(page,'button[data-act="festival-finish"]');
    assert((await readState(page)).festivalComplete,"offline finale");
+   await waitFor(page,()=>{const i=document.querySelector('img[data-art-path="assets/festival.webp"]');return i&&i.complete&&i.naturalWidth>0});
    await shot(page,tag+"-festival");
    await click(page,'button[data-act="certificate-open"]');
    await shot(page,tag+"-certificate");
