@@ -27,7 +27,9 @@ async function waitFor(page,predicate){await page.waitForFunction(predicate,unde
 async function main(){
  await fs.mkdir(output,{recursive:true});
  const production=JSON.parse(await fs.readFile(path.join(root,"assets","manifest.json"),"utf8"));
- assert.equal(production.version,1);assert(production.assets.length>=81,"at least 81 published artwork files must be present");
+ assert.equal(production.version,1);assert(production.assets.length>=86,"at least 86 published artwork files must be present");
+ const restoredIds=["kama","wash","hibachi","andon","iron"];
+ for(const id of restoredIds)assert(production.assets.includes("assets/restored-"+id+".webp"),"recovered portrait "+id);
  const toolIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","abacus","brush","randoseru","kendama","otedama","tv","gramophone","chabudai","icebox","radio","sewing"];
  for(const id of toolIds)assert(production.assets.includes("assets/tool-"+id+".webp"),"published tool artwork "+id);
  const chapterMaps=["assets/map.webp","assets/map-farm.webp","assets/map-school.webp","assets/map-town.webp"];
@@ -72,12 +74,15 @@ async function main(){
    await waitFor(page,()=>{const i=document.querySelector('img[data-art-path="assets/room-kama.webp"]');return i&&i.complete&&i.naturalWidth>0});
    await shot(page,tag+"-explore");
    await click(page,'button[data-act="encounter"]');
+   await page.waitForFunction(()=>{const i=document.querySelector('.scene .spirit img[data-art-path="assets/yokai-kama.webp"]');return i&&i.complete&&i.naturalWidth===512});
+   assert.equal(await page.locator('.scene .spirit img[data-art-path="assets/restored-kama.webp"]').count(),0,"encounter does not reveal recovered art");
    const answer=await page.evaluate(()=>({identity:DATA[0].options.indexOf(DATA[0].tool),usage:DATA[0].answer}));
    await click(page,'button[data-answer="'+((answer.identity+1)%3)+'"]');
    await click(page,'button[data-answer="'+answer.identity+'"]');
    await click(page,'button[data-answer="'+answer.usage+'"]');
    assert((await readState(page)).collected.includes("kama"));
-   await waitFor(page,()=>[...document.querySelectorAll('img[data-art-path="assets/yokai-kama.webp"]')].some(i=>i.complete&&i.naturalWidth>0));
+   await page.waitForFunction(()=>{const i=document.querySelector('.portrait-panel[data-portrait-panel="restored"]:not([hidden]) img[data-art-path="assets/restored-kama.webp"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512});
+   assert.equal(await page.locator('[data-portrait-choice="restored"]').getAttribute("aria-pressed"),"true");
    assert.equal(await page.locator(".recovery-summary").count(),1,"first regular discovery card");
    assert((await page.locator(".recovery-summary").innerText()).includes("1 / 24"),"first discovery count");
    await shot(page,tag+"-discovery");
@@ -85,6 +90,14 @@ async function main(){
    await click(page,'button[data-room="kama"]');
    assert.equal(await page.locator(".recovery-summary").count(),0,"regular revisit does not replay first discovery");
    assert.equal((await readState(page)).collected.filter(id=>id==="kama").length,1);
+   const beforePortrait=await readState(page);
+   await click(page,'button[data-portrait-choice="original"]');
+   assert(await page.locator('[data-portrait-panel="original"]').isVisible());
+   assert.equal(await page.locator('[data-portrait-choice="original"]').getAttribute("aria-pressed"),"true");
+   assert(!(await page.locator('[data-portrait-panel="restored"]').isVisible()));
+   await click(page,'button[data-portrait-choice="restored"]');
+   assert(await page.locator('[data-portrait-panel="restored"]').isVisible());
+   assert.deepEqual(await readState(page),beforePortrait,"portrait choices do not change collection or settings");
    await click(page,'header button[data-view="settings"]');
    await waitFor(page,()=>document.querySelector("#app [data-setting=ruby]"));
    assert(await page.locator("#app ruby").count()>0,"ruby is rendered");
@@ -186,6 +199,29 @@ async function main(){
    }
    assert.equal((await readState(page)).collected.length,24,"tool views preserve collection");
    console.log("PASS "+tag+"px: twenty-three chapter 1–4 tools in exhibits and encyclopedia offline");
+   // Recovered portraits on the encyclopedia, museum and companions, offline.
+   await click(page,'header button[data-view="book"]');
+   for(const id of restoredIds){
+    const path="assets/restored-"+id+".webp";
+    await page.waitForFunction(({id,path})=>{const i=document.querySelector('button[data-entry="'+id+'"] img[data-art-path="'+path+'"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512&&!i.src.startsWith("blob:")},{id,path});
+    await click(page,'button[data-entry="'+id+'"]');
+    await page.waitForFunction(p=>{const i=document.querySelector('[data-portrait-panel="restored"]:not([hidden]) img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512},path);
+    await click(page,'button[data-portrait-choice="original"]');
+    assert(await page.locator('[data-portrait-panel="original"]').isVisible());
+    await click(page,'button[data-portrait-choice="restored"]');
+    assert(await page.locator('[data-portrait-panel="restored"]').isVisible());
+    await shot(page,tag+"-restored-"+id);
+    await click(page,'header button[data-view="book"]');
+   }
+   await click(page,'button[data-entry="senba"]');
+   assert.equal(await page.locator("[data-portrait-choice]").count(),0,"unproduced recovered portrait uses normal art");
+   await click(page,'header button[data-view="museum"]');
+   await click(page,'button[data-wing="1"]');
+   for(const id of restoredIds)await page.waitForFunction(p=>{const i=document.querySelector('.museum-stage img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512},"assets/restored-"+id+".webp");
+   await click(page,'header button[data-view="friends"]');
+   for(const id of restoredIds)await page.waitForFunction(p=>{const i=document.querySelector('.friend-grid img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512},"assets/restored-"+id+".webp");
+   assert.equal((await readState(page)).collected.length,24,"recovered portraits preserve all collection");
+   console.log("PASS "+tag+"px: original/recovered portrait comparison and all five recovered portraits offline");
    // Verify offline dial learning, without changing saved learning data.
    await click(page,'header button[data-view="museum"]');
    await click(page,'button[data-wing="4"]');

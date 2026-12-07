@@ -1,4 +1,18 @@
-# 正式アート制作台帳 / v1.0.0-rc.14
+# 正式アート制作台帳 / v1.0.0-rc.15
+
+## Phase 12B-A / 第一章の回復専用イラスト5枚
+- GPT Imagesの水彩組絵を個別化。薄い背景のにじみをアルファ調整して512×512透過WebPに加工。道具の形・配色・表情を目視確認。回復後の創作ポーズであり、通常の顔や服の細部の完全一致を保証するものではない。
+- 旧81画像は変更しない。新規5画像のデコード・寸法・透明画素・SHA-256重複・ZIP整合を検証。Git blob SHAはローカルと一致。通常と回復姿の比較ボタンは既存セーブに影響しない。
+- 現行登録86枚。前版rc.14 CI成功済み。rc.15 CI・実機・本番確認は別途。
+
+| パス | バイト数 | Git blob SHA |
+| --- | ---: | --- |
+| assets/restored-kama.webp | 103742 | 6b6d44fac145686501f2cfb29754a7dfb7867571 |
+| assets/restored-wash.webp | 97676 | a8029adfd359bff0a7521ecd5a2172b43320cc80 |
+| assets/restored-hibachi.webp | 78102 | 14daf30e22ed7e0b12710fe82a49496f78f1c8e1 |
+| assets/restored-andon.webp | 92616 | 864e701f59537ce3214189dc3a5f0cdd2454fcbc |
+| assets/restored-iron.webp | 103492 | e32c4f7fec5e2bc0a3c96512a333ca64d679b671 |
+
 
 ## Phase 12A / 黒電話の教材補完と回復演出
 - 黒電話の単体水彩候補は指穴が9個だったため不採用。別候補は進捗ポスターであり不採用。正確な画像の新規登録はない。
