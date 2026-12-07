@@ -1,4 +1,21 @@
-# 正式アート制作台帳 / v1.0.0-rc.17
+# 正式アート制作台帳 / v1.0.0-rc.18
+
+## Phase 12B-D / 第四章の回復専用イラスト7枚
+- GPT Imagesの水彩組絵を個別化し、低アルファの背景と小さな孤立ノイズを除去。512×512透過WebP。元の道具・配色を参考に回復後の創作ポーズとした。顔や衣装の完全一致は保証しない。
+- 全7画像のデコード、寸法、透明領域、余白、SHA-256重複、ZIP整合を確認し、Git blob SHAを照合。既存98画像・探索座標・保存キーを保持。
+- 黒電話妖怪のダイヤルは数字を描かない創作デザイン。穴の数も実物と異なるため、実物の学習用単体画像には使用しない。正しい数字の並びは既存体験模型で扱う。
+- 正式画像105/106枠、通常妖怪の回復専用24/24体。全24体の図鑑比較・資料館・仲間・オフライン表示を検証対象とする。前版rc.17 CI成功済み。
+
+| パス | バイト数 | Git blob SHA |
+| --- | ---: | --- |
+| assets/restored-phone.webp | 85240 | f1fb03a03baa0759a5fc96947d6252d735431d91 |
+| assets/restored-tv.webp | 78974 | 0062649315923d39c642de79a37698f79433cd59 |
+| assets/restored-gramophone.webp | 77000 | b91edcab91d1745784524581bb9aca3bbdad954b |
+| assets/restored-chabudai.webp | 80592 | 39e37f19ae389f49b23b89ba6a56568aeeea4de5 |
+| assets/restored-icebox.webp | 81134 | 8e8c70d49b2e22a6338fd1d8e0e59b27ef499500 |
+| assets/restored-radio.webp | 69886 | ffe7d77dd4fcbd0d6b49118cc0d81da187e089ec |
+| assets/restored-sewing.webp | 95438 | 705a13b2686be562b96130e1cce1fba522521c50 |
+
 
 ## Phase 12B-C / 第三章の回復専用イラスト6枚
 - GPT Imagesの水彩組絵から6体を個別化し、低アルファ背景を除去。512×512透過WebP。通常画像の道具・配色・特徴を残した別ポーズの創作絵で、細部の完全一致は保証しない。
