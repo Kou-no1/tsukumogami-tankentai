@@ -3,14 +3,20 @@
   "assets": [
     "assets/festival.webp",
     "assets/museum.webp",
+    "assets/room-abacus.webp",
     "assets/room-andon.webp",
     "assets/room-basket.webp",
+    "assets/room-brush.webp",
     "assets/room-hibachi.webp",
     "assets/room-hoe.webp",
     "assets/room-iron.webp",
     "assets/room-kama.webp",
+    "assets/room-kendama.webp",
     "assets/room-mill.webp",
+    "assets/room-otedama.webp",
+    "assets/room-randoseru.webp",
     "assets/room-senba.webp",
+    "assets/room-slate.webp",
     "assets/room-thresh.webp",
     "assets/room-tomi.webp",
     "assets/room-wash.webp",
@@ -192,6 +198,90 @@
         [
           44,
           26
+        ]
+      ]
+    },
+    "slate": {
+      "width": 756,
+      "height": 330,
+      "hotspots": [
+        [
+          27,
+          77
+        ],
+        [
+          81,
+          81
+        ]
+      ]
+    },
+    "abacus": {
+      "width": 755,
+      "height": 330,
+      "hotspots": [
+        [
+          27,
+          58
+        ],
+        [
+          77,
+          65
+        ]
+      ]
+    },
+    "brush": {
+      "width": 756,
+      "height": 330,
+      "hotspots": [
+        [
+          26,
+          61
+        ],
+        [
+          74,
+          63
+        ]
+      ]
+    },
+    "randoseru": {
+      "width": 755,
+      "height": 330,
+      "hotspots": [
+        [
+          76,
+          52
+        ],
+        [
+          90,
+          79
+        ]
+      ]
+    },
+    "kendama": {
+      "width": 756,
+      "height": 335,
+      "hotspots": [
+        [
+          23,
+          39
+        ],
+        [
+          48,
+          69
+        ]
+      ]
+    },
+    "otedama": {
+      "width": 755,
+      "height": 335,
+      "hotspots": [
+        [
+          27,
+          59
+        ],
+        [
+          78,
+          79
         ]
       ]
     }
