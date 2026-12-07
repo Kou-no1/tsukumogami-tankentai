@@ -55,6 +55,8 @@ async function main(){
    await waitFor(page,()=>document.querySelector("#app h1"));
    await page.waitForFunction(n=>APPROVED_ASSETS.size===n,production.assets.length,{timeout:15000});
    await waitFor(page,()=>{const i=document.querySelector('img[data-art-path="assets/title.webp"]');return i&&i.complete&&i.naturalWidth>0&&i.closest(".asset-frame").classList.contains("loaded")});
+   assert.equal(await page.locator('img[data-art-path="assets/title.webp"]').getAttribute("fetchpriority"),"high","title artwork priority");
+   assert.equal(await page.locator('img[data-art-path="assets/title.webp"]').getAttribute("loading"),"eager");
    if(viewport.width===390){
     const decoded=await page.evaluate(async m=>{const results=[];for(const p of m.assets){const i=new Image();i.src=p;await i.decode();results.push({path:p,width:i.naturalWidth,height:i.naturalHeight})}return results},production);
     assert.equal(decoded.length,production.assets.length);
@@ -122,7 +124,9 @@ async function main(){
    await click(page,'button[data-book-status="found"]');
    assert.equal(await page.locator(".book-grid .book-card").count(),1);
    await click(page,'button[data-book-mode="tools"]');
+   await page.locator('.book-grid button[data-exhibit="kama"]').scrollIntoViewIfNeeded();
    await page.waitForFunction(()=>{const i=document.querySelector('.book-grid button[data-exhibit="kama"] img[data-art-path="assets/tool-kama.webp"]');return i&&i.complete&&i.naturalWidth>0});
+   assert.equal(await page.locator('.book-grid img[data-art-path="assets/tool-kama.webp"]').getAttribute("loading"),"lazy","catalog thumbnail deferred");
    assert.deepEqual(await readState(page),beforeFilters,"filters do not change saved state");
    if(viewport.width===390){await page.setViewportSize({width:320,height:720});await shot(page,"320-book-filters");await page.setViewportSize(viewport)}
    await shot(page,tag+"-book-filters");
@@ -198,8 +202,37 @@ async function main(){
    await page.evaluate(()=>navigator.serviceWorker.ready);
    await waitFor(page,()=>!!navigator.serviceWorker.controller);
    await click(page,'button[data-act="pwa-prepare"]');
-   await waitFor(page,()=>[...document.querySelectorAll("#app .status")].some(e=>/保存しました|準備完了|一部の画像/.test(e.textContent)));
+   await page.waitForFunction(n=>!pwaBusy&&document.getElementById("pwa-status")?.textContent.includes("画像 "+n+" / "+n+" 枚を保存しました"),production.assets.length,{timeout:120000});
+   assert.equal(await page.locator('#pwa-progress').isVisible(),false,"progress hidden when done");
+   const prepared=await page.evaluate(async()=>{const updates=[];const result=await swRequest("PREPARE_OFFLINE",null,p=>updates.push(p));return {result,updates}});
+   assert.equal(prepared.result.ok,true);
+   assert.equal(prepared.result.total,production.assets.length);
+   assert.equal(prepared.result.reused,production.assets.length,"second prepare reuses all images");
+   assert.equal(prepared.result.downloaded,0,"second prepare downloads no images");
+   assert(prepared.updates.length>=2,"progress events delivered");
+   assert.equal(prepared.updates.at(-1).checked,production.assets.length);
+   assert(prepared.updates.every((p,i)=>p.checked>=0&&p.cached<=p.checked&&p.checked<=p.total&&(i===0||p.checked>=prepared.updates[i-1].checked)),"monotonic cache progress");
+   const cacheStatus=await page.evaluate(()=>swRequest("STATUS"));
+   assert.equal(cacheStatus.cached,production.assets.length,"accurate cache status");
+   if(viewport.width===390){
+    const missing="assets/tool-sewing.webp";
+    assert(await page.evaluate(async p=>{const key=(await caches.keys()).find(k=>k.endsWith(":art:1.0.0-rc.21"));if(!key)return false;return (await caches.open(key)).delete(new URL(p,location.href).href)},missing));
+    await context.setOffline(true);
+    const partial=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));
+    assert.equal(partial.ok,false,"incomplete offline cache is not called complete");
+    assert.equal(partial.cached,production.assets.length-1);
+    assert.equal(partial.downloaded,0);
+    await context.setOffline(false);
+    const repaired=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));
+    assert.equal(repaired.ok,true);
+    assert.equal(repaired.reused,production.assets.length-1);
+    assert.equal(repaired.downloaded,1,"retry saves only missing image");
+   }
    await context.setOffline(true);
+   const offlineRetry=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));
+   assert.equal(offlineRetry.ok,true,"fully cached prep works without network");
+   assert.equal(offlineRetry.downloaded,0);
+   console.log("PASS "+tag+"px: cache reuse, progress and offline preparation");
    await page.reload();
    await waitFor(page,()=>document.querySelector("#app h1"));
    assert((await readState(page)).collected.length===24,"offline progress");
@@ -291,6 +324,7 @@ async function main(){
    await click(page,'header button[data-view="book"]');
    for(const id of restoredIds){
     const path="assets/restored-"+id+".webp";
+    await page.locator('button[data-entry="'+id+'"]').scrollIntoViewIfNeeded();
     await page.waitForFunction(({id,path})=>{const i=document.querySelector('button[data-entry="'+id+'"] img[data-art-path="'+path+'"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512&&!i.src.startsWith("blob:")},{id,path});
     await click(page,'button[data-entry="'+id+'"]');
     await page.waitForFunction(p=>{const i=document.querySelector('[data-portrait-panel="restored"]:not([hidden]) img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512},path);
