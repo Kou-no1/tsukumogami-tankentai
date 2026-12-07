@@ -252,7 +252,11 @@ body{background:radial-gradient(ellipse at 12% 0,#293d39 0,transparent 40%),radi
 @media(max-width:540px){.settings-section .actions button{flex:1 1 160px}}
 ruby{ruby-align:center}rt{font-size:.56em;line-height:1.05;font-weight:normal;letter-spacing:0}button ruby{line-height:1.45}.clue-card ruby{line-height:1.5}.museum-name ruby{line-height:1.2}
 @media(max-width:540px){.chapter-tabs button{min-height:82px}.museum-name{display:none}.choices button{min-height:56px;line-height:1.7}}
-</style></head><body><div class="shell"><header class="top"><div class="brand">つくもがみ探検隊<small>忘れられた道具たち</small></div><nav aria-label="メニュー"><button data-view="museum">資料館</button><button data-view="map">探索</button><button data-view="book">図鑑</button><button data-view="friends">仲間</button><button data-view="settings">設定</button></nav></header><main id="app"></main><footer>まなびたね · 全四章・終章 v1.0.0-rc.1　妖怪の名前と物語は創作です。</footer></div>
+
+.art-pack-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.art-pack-counts>div{border:1px solid #9a8666;border-radius:10px;padding:12px;background:#23373b}
+.art-pack-counts strong,.art-pack-counts small{display:block}.art-pack-counts strong{font-size:20px;color:#f0d4a1}
+</style></head><body><div class="shell"><header class="top"><div class="brand">つくもがみ探検隊<small>忘れられた道具たち</small></div><nav aria-label="メニュー"><button data-view="museum">資料館</button><button data-view="map">探索</button><button data-view="book">図鑑</button><button data-view="friends">仲間</button><button data-view="settings">設定</button></nav></header><main id="app"></main><footer>まなびたね · 全四章・終章 v1.0.0-rc.2　妖怪の名前と物語は創作です。</footer></div>
 <script>
 "use strict";
 const DATA=[{"id":"kama","room":"土間","read":"どま","y":"かまじい","tool":"羽釜（はがま）","clues":["かまどの跡には、火をたいたすすが残っている。","丸い釜のまわりには、かまどに乗せるためのつばがある。"],"spots":["かまど","丸いつば"],"voice":"わしは火の上で、ふたをして米をふっくらさせていたぞ。","options":["火鉢（ひばち）","羽釜（はがま）","たらい"],"q":"この道具は何に使った？","uses":["ごはんを炊く","服を洗う","部屋を照らす"],"answer":0,"desc":"羽釜は、かまどなどに乗せて火を使い、ごはんを炊く道具。周囲のつばが釜を支える。","now":"炊飯器（すいはんき）","change":"火加減を見守る手間が減り、電気でごはんを炊けるようになった。","color":"#bd9063"},{"id":"wash","room":"洗い場","read":"あらいば","y":"ゴシゴシ坊","tool":"洗濯板（せんたくいた）","clues":["たらいに水が入っている。服をぬらした跡がある。","板には横向きのギザギザがたくさんある。"],"spots":["たらい","ギザギザの板"],"voice":"水といっしょに使われていたんだ。背中のギザギザが自慢さ。","options":["そろばん","炭火アイロン","洗濯板（せんたくいた）"],"q":"ギザギザの板は何のため？","uses":["米をはかる","服をこすって汚れを落とす","木を切る"],"answer":1,"desc":"洗濯板は水や石けんを使い、衣服を板にこすりつけて洗う道具。人の力で洗濯していた。","now":"全自動洗濯機（ぜんじどうせんたくき）","change":"洗う、すすぐ、脱水する作業を機械が行うようになった。","color":"#9dba9c"},{"id":"hibachi","room":"座敷","read":"ざしき","y":"ひばち丸","tool":"火鉢（ひばち）","clues":["大きな鉢の底に白い灰がたまっている。","火のついた炭の近くは暖かい。"],"spots":["白い灰","炭のかけら"],"voice":"寒い夜には、みんながわしのそばに集まったものじゃ。","options":["火鉢（ひばち）","羽釜（はがま）","行灯（あんどん）"],"q":"この道具の主な使い方は？","uses":["服を乾かす機械","手などを暖める","電話をかける"],"answer":1,"desc":"火鉢は灰を入れ、その上で炭を燃やして暖をとる道具。湯を沸かすこともあった。","now":"電気ストーブなど","change":"炭をおこす手間が少なくなった。今も燃焼器具の換気などは大切。","color":"#b9a3d4"},{"id":"andon","room":"納戸","read":"なんど","y":"あかり童子","tool":"行灯（あんどん）","clues":["木の枠に紙がはってある。","小さな油皿と、火をともす芯がある。"],"spots":["紙の覆い","油皿"],"voice":"夜になると、ぼんやり光って足もとを照らしたんだ。","options":["洗濯板（せんたくいた）","行灯（あんどん）","火鉢（ひばち）"],"q":"紙で囲んだのはなぜ？","uses":["ごはんを炊くため","服の汚れを取るため","明かりをやわらげ、風から火を守るため"],"answer":2,"desc":"行灯は油皿の芯に火をともし、紙で囲んだ照明。電気が広まる前に使われた。","now":"LED照明（しょうめい）","change":"油や火を使わず、スイッチで明かりをつけられるようになった。","color":"#e4bf77"},{"id":"iron","room":"作業部屋","read":"さぎょうべや","y":"スミアツ鬼","tool":"炭火アイロン（すみびアイロン）","clues":["金属の中に炭を入れる場所がある。","底が平らで、服のしわをのばせそうだ。"],"spots":["炭を入れるふた","平らな底"],"voice":"あつい炭をおなかに入れて、服をぴんとのばしたぞ。","options":["炭火アイロン（すみびアイロン）","羽釜（はがま）","黒電話（くろでんわ）"],"q":"炭は何のために入れた？","uses":["底を熱くするため","重さをはかるため","音を出すため"],"answer":0,"desc":"炭火アイロンは内部に熱い炭を入れ、金属の底を熱して衣服のしわをのばす道具。","now":"電気アイロン","change":"電気で温度を調整しやすくなり、炭を準備する必要がなくなった。","color":"#c98f78"}];
@@ -417,6 +421,56 @@ const APPROVED_ASSETS=new Set();
 const ROOM_ART_META=new Map();
 const ART_ALLOWLIST=new Set([ART_SLOTS.title,ART_SLOTS.museum,ART_SLOTS.map,ART_SLOTS.mapFarm,ART_SLOTS.mapSchool,ART_SLOTS.mapTown,ART_SLOTS.festival,...Object.values(ART_SLOTS.rare),...["rooms","spirits","restored","tools"].flatMap(k=>Object.values(ART_SLOTS[k]))]);
 const FALLBACK_POINTS=[[28,75],[72,83]];
+
+/* Local art packs are independent from progress and from published assets. */
+const ART_DB="tsukumogami-art-v1",ART_STORE="packs",ART_PACK_LIMIT=32*1024*1024,ART_IMAGE_LIMIT=3*1024*1024;
+let remoteArtManifest=null,localArtRecord=null,localArtUrls=new Map(),artBusy=false,artStatus="端末に保存した素材を確認しています。";
+const roomMetaValid=r=>!!r&&Number.isInteger(r.width)&&Number.isInteger(r.height)&&r.width>=1&&r.height>=1&&r.width<=4096&&r.height<=4096&&r.width/r.height>=1.25&&r.width/r.height<=4&&Array.isArray(r.hotspots)&&r.hotspots.length===2&&r.hotspots.every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>typeof v==="number"&&Number.isFinite(v)&&v>=10&&v<=90));
+function artDbKey(){return typeof location==="undefined"?"./":new URL("./",location.href).pathname}
+function openArtDb(){return new Promise((resolve,reject)=>{if(typeof indexedDB==="undefined"){reject(Error("storage"));return}const r=indexedDB.open(ART_DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(ART_STORE))r.result.createObjectStore(ART_STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error||Error("storage"));r.onblocked=()=>reject(Error("blocked"))})}
+async function artDbAction(mode,action){const db=await openArtDb();try{return await new Promise((resolve,reject)=>{const tx=db.transaction(ART_STORE,mode),store=tx.objectStore(ART_STORE);let result,request;try{request=action(store)}catch(e){tx.abort();reject(e);return}request.onsuccess=()=>{result=request.result};tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error||Error("storage"));tx.onabort=()=>reject(tx.error||Error("storage"))})}finally{db.close()}}
+function combineArtManifest(remote,local){const assets=[...new Set([...(Array.isArray(remote?.assets)?remote.assets:[]),...(Array.isArray(local?.assets)?local.assets:[])])];const rooms={...(remote?.rooms||{}),...(local?.rooms||{})};return {version:1,assets,rooms}}
+function refreshArt(){setAssetManifest(combineArtManifest(remoteArtManifest,localArtRecord?.manifest));render()}
+function setLocalArt(record){const next=new Map();try{if(record)for(const x of record.images)next.set(x.path,URL.createObjectURL(x.blob))}catch(e){for(const u of next.values())URL.revokeObjectURL(u);throw e}const old=localArtUrls;localArtRecord=record;localArtUrls=next;refreshArt();for(const u of old.values())URL.revokeObjectURL(u)}
+function validStoredArt(record){if(!record||record.format!==1||record.manifest?.version!==1||!Array.isArray(record.images)||!Array.isArray(record.manifest.assets)||record.images.length===0||record.images.length>ART_ALLOWLIST.size||record.manifest.assets.length!==record.images.length)return false;const paths=new Set(record.images.map(x=>x.path));return paths.size===record.images.length&&record.manifest.assets.every(p=>paths.has(p)&&ART_ALLOWLIST.has(p))&&record.images.every(x=>ART_ALLOWLIST.has(x.path)&&x.blob instanceof Blob&&x.blob.type==="image/webp"&&x.blob.size>0&&x.blob.size<=ART_IMAGE_LIMIT&&(!x.path.startsWith("assets/room-")||roomMetaValid(record.manifest.rooms?.[x.path.slice(12,-5)])))}
+async function initLocalArt(){try{const saved=await artDbAction("readonly",store=>store.get(artDbKey()));if(saved&&validStoredArt(saved)){setLocalArt(saved);artStatus="端末に保存したイラスト "+saved.images.length+" 枚を読み込みました。"}else artStatus="素材パックは未登録です。"}catch{artStatus="このブラウザでは端末への素材保存を利用できません。"}if(view==="settings")render()}
+function validatePackShape(p){
+ if(!p||p.app!=="tsukumogami-tankentai"||p.format!==1||p.manifest?.version!==1||!Array.isArray(p.manifest.assets)||!Array.isArray(p.images)||!p.images.length||p.images.length>ART_ALLOWLIST.size||p.images.length!==p.manifest.assets.length)throw Error("format");
+ const paths=new Set(p.manifest.assets);if(paths.size!==p.images.length||[...paths].some(x=>!ART_ALLOWLIST.has(x)))throw Error("paths");
+ const used=new Set();let total=0;const rooms={};
+ for(const x of p.images){
+   if(!x||!paths.has(x.path)||used.has(x.path)||!Number.isInteger(x.bytes)||x.bytes<12||x.bytes>ART_IMAGE_LIMIT||!Number.isInteger(x.width)||!Number.isInteger(x.height)||x.width<1||x.height<1||x.width>4096||x.height>4096||typeof x.sha256!=="string"||!/^[a-f0-9]{64}$/.test(x.sha256)||typeof x.base64!=="string"||x.base64.length!==4*Math.ceil(x.bytes/3)||!/^[A-Za-z0-9+/]+={0,2}$/.test(x.base64))throw Error("image");
+   used.add(x.path);total+=x.bytes;if(total>24*1024*1024)throw Error("size");
+   if(x.path.startsWith("assets/room-")){const id=x.path.slice(12,-5),r=p.manifest.rooms?.[id];if(!roomMetaValid(r)||r.width!==x.width||r.height!==x.height)throw Error("hotspots");rooms[id]={width:r.width,height:r.height,hotspots:r.hotspots.map(a=>[...a])}}
+ }
+ return {version:1,assets:[...paths],rooms};
+}
+async function verifyArtImage(x){
+ const decoded=atob(x.base64),bytes=Uint8Array.from(decoded,c=>c.charCodeAt(0));if(bytes.length!==x.bytes||String.fromCharCode(...bytes.slice(0,4))!=="RIFF"||String.fromCharCode(...bytes.slice(8,12))!=="WEBP")throw Error("webp");
+ if(typeof crypto==="undefined"||!crypto.subtle)throw Error("secure context");
+ const sum=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");if(sum!==x.sha256)throw Error("checksum");
+ const blob=new Blob([bytes],{type:"image/webp"});let width,height;
+ if(typeof createImageBitmap==="function"){const bm=await createImageBitmap(blob);width=bm.width;height=bm.height;bm.close()}else{const u=URL.createObjectURL(blob);try{const img=new Image();img.src=u;await img.decode();width=img.naturalWidth;height=img.naturalHeight}finally{URL.revokeObjectURL(u)}}
+ if(width!==x.width||height!==x.height)throw Error("dimensions");
+ return {path:x.path,blob,width,height,sha256:sum};
+}
+async function importArtPack(file){
+ if(!file||artBusy)return;
+ artBusy=true;artStatus="素材の形式・画像・探索ポイントを検証しています。";if(view==="settings")render();
+ try{
+   if(file.size>ART_PACK_LIMIT)throw Error("size");
+   const p=JSON.parse(await file.text()),manifest=validatePackShape(p),images=[];
+   for(const x of p.images)images.push(await verifyArtImage(x));
+   const record={format:1,manifest,images};
+   // One transaction: the old pack is not removed until the new pack has been fully validated and stored.
+   await artDbAction("readwrite",store=>store.put(record,artDbKey()));
+   setLocalArt(record);artStatus="正式イラスト "+images.length+" 枚を端末に保存しました。";
+ }catch{artStatus="素材を読み込めませんでした。形式・画像の整合性・端末の空き容量を確認してね。以前の素材はそのままです。"}
+ finally{artBusy=false;if(view==="settings")render()}
+}
+async function clearLocalArt(){if(artBusy||!localArtRecord||!confirm("この端末に読み込んだイラストだけを削除しますか？ 探検記録は消えません。"))return;artBusy=true;try{await artDbAction("readwrite",store=>store.delete(artDbKey()));setLocalArt(null);artStatus="端末の素材を削除しました。探検記録は残っています。"}catch{artStatus="素材を削除できませんでした。"}finally{artBusy=false;if(view==="settings")render()}}
+function artPackPanel(){return '<section class="settings-section"><h3>正式イラスト・素材パック</h3><p>素材パック（JSON）を1回読み込むと、端末に保存して通信なしでも表示できるよ。探検記録とは別に管理します。</p><div class="art-pack-counts"><div><strong>'+localArtUrls.size+' 枚</strong><small>端末の素材</small></div><div><strong>'+APPROVED_ASSETS.size+' / '+ART_ALLOWLIST.size+'</strong><small>表示対象の正式素材</small></div></div><div class="actions"><button class="primary" data-act="art-pack-select" '+(artBusy?"disabled":"")+'>'+(artBusy?"素材を確認中…":"素材パックを読み込む")+'</button><input type="file" id="art-pack-file" accept=".json,application/json" hidden>'+(localArtRecord?'<button data-act="art-pack-clear" '+(artBusy?"disabled":"")+'>端末の素材を削除する</button>':"")+'</div><p class="status" role="status">'+artStatus+'</p><p class="note">画像がない場所は試作イラストで表示します。素材の読み込みはこのブラウザの中だけで行い、画像や学習記録は外部へ送信しません。</p></section>'}
+
 function setAssetManifest(m){
   if(!m||m.version!==1||!Array.isArray(m.assets))return false;
   APPROVED_ASSETS.clear();ROOM_ART_META.clear();
@@ -444,10 +498,10 @@ async function loadAssetManifest(){
     const r=await fetch("assets/manifest.json",{cache:"no-cache"});
     if(!r.ok)return;
     const data=await r.json();
-    if(setAssetManifest(data)&&APPROVED_ASSETS.size){render()}
+    if(data?.version===1&&Array.isArray(data.assets)){remoteArtManifest=data;refreshArt()}
   }catch(e){/* no manifest / offline: original SVGs remain playable */}
 }
-function overlayAsset(path,alt,fallback,kind){return APPROVED_ASSETS.has(path)?'<div class="asset-frame '+kind+'"><div class="asset-fallback" aria-hidden="true">'+fallback+'</div><img data-art-path="'+path+'" src="'+path+'" alt="'+alt+'" decoding="async" draggable="false"></div>':fallback}
+function overlayAsset(path,alt,fallback,kind){return APPROVED_ASSETS.has(path)?'<div class="asset-frame '+kind+'"><div class="asset-fallback" aria-hidden="true">'+fallback+'</div><img data-art-path="'+path+'" src="'+(localArtUrls.get(path)||path)+'" alt="'+alt+'" decoding="async" draggable="false"></div>':fallback}
 function art(t,spirit=true,restored=false){const key=spirit?(restored&&APPROVED_ASSETS.has(ART_SLOTS.restored[t.id])?"restored":"spirits"):"tools";return overlayAsset(ART_SLOTS[key][t.id],spirit?t.y:t.tool,vectorArt(t,spirit),"object-asset")}
 function scene(t,house=false){return overlayAsset(house?ART_SLOTS.title:ART_SLOTS.rooms[t.id],"",vectorScene(t,house),"scene-asset")}
 function motes(){return '<div class="motes" aria-hidden="true">'+Array.from({length:12},(_,i)=>'<i style="--x:'+((i*37+13)%97)+'%;--y:'+((i*23+19)%89)+'%;--delay:'+(-i*.63)+'s;--size:'+(2+(i%4))+'px"></i>').join("")+'</div>'}
@@ -599,9 +653,11 @@ async function prepareOfflineUI(){if(pwaBusy)return;pwaBusy=true;pwaMessage="ゲ
 async function installPWA(){if(!installEvent)return;const e=installEvent;installEvent=null;try{await e.prompt();const r=await e.userChoice;pwaMessage=r.outcome==="accepted"?"アプリの追加を受け付けました。":"アプリの追加を取り消しました。"}catch{pwaMessage="ブラウザのメニューから追加してください。"}if(view==="settings")render()}
 async function activatePWA(){if(!pwaRegistration?.waiting||!confirm("保存済みの記録を残して、最新版を読み込みますか？"))return;if(!save()){pwaMessage="記録を保存できないため更新を中止しました。";render();return}try{const waiting=pwaRegistration.waiting;const onChange=()=>window.location.reload();navigator.serviceWorker.addEventListener("controllerchange",onChange,{once:true});const ch=new MessageChannel();waiting.postMessage({type:"ACTIVATE_UPDATE"},[ch.port2]);ch.port1.close();pwaMessage="更新を適用しています。";render()}catch{pwaMessage="更新できませんでした。ブラウザを閉じて開き直してください。";render()}}
 
-function settings(){return '<section class="panel pad settings"><h2>設定</h2><label><input type="checkbox" data-setting="bright" '+(state.bright?"checked":"")+'>明るい画面（こわさをやわらげる）</label><label><input type="checkbox" data-setting="calm" '+(state.calm?"checked":"")+'>動きを少なくする</label><label><input type="checkbox" data-setting="sound" '+(state.sound?"checked":"")+'>効果音を鳴らす（初期設定はオフ）</label><label><input type="checkbox" data-setting="ruby" '+(state.ruby?"checked":"")+'>主要なことばにふりがなをつける</label><p>効果音は小さな電子音です。記録はこの端末に保存されます。名前や個人情報は必要ありません。</p><p class="note">正式イラスト '+APPROVED_ASSETS.size+' / '+ART_ALLOWLIST.size+' 枚を読み込み対象に設定しています。未登録の素材は試作イラストで表示されます。</p>'+backupPanel()+pwaPanel()+'<section class="settings-section"><h3>記録の初期化</h3><p>消去の前に、記録ファイルを保存しておくことをおすすめします。</p><button data-act="reset">記録を初期化する</button></section></section>'}
+function settings(){return '<section class="panel pad settings"><h2>設定</h2><label><input type="checkbox" data-setting="bright" '+(state.bright?"checked":"")+'>明るい画面（こわさをやわらげる）</label><label><input type="checkbox" data-setting="calm" '+(state.calm?"checked":"")+'>動きを少なくする</label><label><input type="checkbox" data-setting="sound" '+(state.sound?"checked":"")+'>効果音を鳴らす（初期設定はオフ）</label><label><input type="checkbox" data-setting="ruby" '+(state.ruby?"checked":"")+'>主要なことばにふりがなをつける</label><p>効果音は小さな電子音です。記録はこの端末に保存されます。名前や個人情報は必要ありません。</p><p class="note">正式イラスト '+APPROVED_ASSETS.size+' / '+ART_ALLOWLIST.size+' 枚を読み込み対象に設定しています。未登録の素材は試作イラストで表示されます。</p>'+artPackPanel()+backupPanel()+pwaPanel()+'<section class="settings-section"><h3>記録の初期化</h3><p>消去の前に、記録ファイルを保存しておくことをおすすめします。</p><button data-act="reset">記録を初期化する</button></section></section>'}
 function render(focus=false){document.body.classList.toggle("bright",state.bright);document.body.classList.toggle("calm",state.calm);app.innerHTML=({home:title,museum,map,room,book,friends,memories,settings,museumTalk,exhibit,rice:riceScene,rare:rareView,bonus:bonusView,evolution:evolutionView,festival:festivalView,certificate:certificateView,detail:()=>'<section class="panel pad">'+entry(current)+'<div class="actions"><button data-view="book">図鑑に戻る</button></div></section>'})[view]()+(!saveOk?'<p role="status" class="note">端末に記録を保存できません。画面を閉じる前に設定から記録ファイルを保存してね。</p>':'')+(saveWarning?'<p role="status" class="note">'+saveWarning+'</p>':'');applyRuby();if(focus){const h=app.querySelector("h1,h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}window.scrollTo(0,0)}}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;if(d.view){newlyFound=false;view=d.view;render(true);return}
+if(d.act==="art-pack-select"){if(view==="settings"&&!artBusy)document.getElementById("art-pack-file")?.click();return}
+if(d.act==="art-pack-clear"){if(view==="settings")clearLocalArt();return}
 if(d.act==="backup-export"){if(view!=="settings")return;exportBackup();render();return}
 if(d.act==="backup-select"){if(view!=="settings")return;document.getElementById("backup-file")?.click();return}
 if(d.act==="backup-import"){if(view==="settings")importBackup();return}
@@ -635,18 +691,19 @@ if(d.secretFriend){if(view!=="room"||step!=="success"||SECRETS[current.id].frien
 if(d.act==="secret-open"){const s=SECRETS[current.id];if(view!=="room"||step!=="success"||!state.collected.includes(current.id)||!state.collected.includes(s.friend)||state.companion!==s.friend||state.secrets.includes(current.id))return;step="secret";secretWrong.clear();secretMessage="";newlyFound=false;chime("encounter");render(true);return}
 if(d.act==="secret-back"){if(view!=="room"||step!=="secret")return;step="success";render(true);return}
 if(d.secretAnswer!==undefined){if(view!=="room"||step!=="secret")return;const s=SECRETS[current.id],i=Number(d.secretAnswer);if(!Number.isInteger(i)||i<0||i>=s.options.length||state.companion!==s.friend||!state.collected.includes(s.friend)||!state.collected.includes(current.id))return;if(i!==s.answer){secretWrong.add(i);secretMessage="もう一度、道具の使い方を思い出してみよう。";render();app.querySelector(".choices button:not(:disabled)")?.focus();return}if(!state.secrets.includes(current.id))state.secrets.push(current.id);save();chime("restore");step="success";render(true);return}if(d.room){const t=DATA.find(t=>t.id===d.room);if(!t||!chapterUnlocked(t.chapter))return;newlyFound=false;current=t;state.activeChapter=t.chapter;save();step=state.collected.includes(current.id)?"success":"search";wrong.clear();message="";view="room";render(true);return}if(d.entry){const t=DATA.find(t=>t.id===d.entry);if(!t)return;current=t;if(state.collected.includes(current.id)){view="detail";render(true)}return}if(d.clue!==undefined){if(view!=="room"||step!=="search")return;const i=Number(d.clue);if(i!==0&&i!==1)return;if(!(state.clues[current.id]||[]).includes(i))chime("clue");state.clues[current.id]=[...new Set([...(state.clues[current.id]||[]),i])];message=current.clues[i];save();render();(app.querySelector('[data-clue="'+i+'"][data-place="'+(d.place==="tray"?"tray":"marker")+'"]')||app.querySelector('[data-clue="'+i+'"]'))?.focus({preventScroll:true});return}if(d.act==="encounter"){if(view!=="room"||step!=="search"||(state.clues[current.id]||[]).length!==2)return;step="identity";message="";wrong.clear();chime("encounter");render(true);return}if(d.answer!==undefined){if(view!=="room"||(step!=="identity"&&step!=="usage"))return;const i=Number(d.answer);if(!Number.isInteger(i)||i<0||i>2)return;const correct=step==="usage"?current.answer:current.options.indexOf(current.tool);if(i!==correct){wrong.add(i);message="ちがうみたい。手がかりを思い出して、もう一度考えてみよう。";render();app.querySelector(".choices button:not(:disabled)")?.focus();return}wrong.clear();message="";if(step==="identity"){step="usage";chime("correct");render(true)}else if(step==="usage"){if(!state.collected.includes(current.id))state.collected.push(current.id);if(!state.companion)state.companion=current.id;save();step="success";newlyFound=true;chime("restore");render(true)}return}if(d.act==="reset"&&view==="settings"&&confirm("すべての探索記録を消しますか？ 記録ファイルがないと元に戻せません。")){const prev=state;state=empty();if(!save()){state=prev;backupStatus="初期化できませんでした。"}else{pendingBackup=null;backupStatus="記録を初期化しました。"}render(true)}});
-document.addEventListener("change",e=>{if(e.target.id==="backup-file"){inspectBackup(e.target.files?.[0]);return}const k=e.target.dataset.setting;if(k==="bright"||k==="calm"||k==="sound"||k==="ruby"){state[k]=e.target.checked;save();if(k==="sound"&&state.sound)chime("clue");render();app.querySelector('[data-setting="'+k+'"]')?.focus()}});
+document.addEventListener("change",e=>{if(e.target.id==="art-pack-file"){importArtPack(e.target.files?.[0]);return}if(e.target.id==="backup-file"){inspectBackup(e.target.files?.[0]);return}const k=e.target.dataset.setting;if(k==="bright"||k==="calm"||k==="sound"||k==="ruby"){state[k]=e.target.checked;save();if(k==="sound"&&state.sound)chime("clue");render();app.querySelector('[data-setting="'+k+'"]')?.focus()}});
 document.addEventListener("load",e=>{if(e.target?.tagName==="IMG"&&e.target.dataset.artPath)e.target.closest(".asset-frame")?.classList.add("loaded")},true);
 let artRefreshQueued=false;
 document.addEventListener("error",e=>{
   const p=e.target?.dataset?.artPath;
-  if(e.target?.tagName!=="IMG"||!p)return;
+  if(e.target?.tagName!=="IMG"||!p||e.target.isConnected===false)return;
   if(!APPROVED_ASSETS.delete(p))return;
   e.target.remove();
   if(!artRefreshQueued){artRefreshQueued=true;queueMicrotask(()=>{artRefreshQueued=false;render()})}
 },true);
 render();
 loadAssetManifest();
+initLocalArt();
 if(typeof window.addEventListener==="function"){window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvent=e;if(view==="settings")render()});window.addEventListener("appinstalled",()=>{installEvent=null;if(view==="settings")render()})}
 initPWA();
 </script></body></html>
