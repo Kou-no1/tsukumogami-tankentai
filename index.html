@@ -371,7 +371,59 @@ body:has(#art-viewer[open]){overflow:hidden}
 .pwa-progress{margin:12px 0 4px}.pwa-progress[hidden]{display:none!important}
 .pwa-progress progress{display:block;width:100%;height:15px;accent-color:#dcb277}
 .pwa-progress small{display:block;margin-top:5px;color:var(--paper);font-size:13px}
-</style></head><body><div class="shell"><header class="top"><button type="button" class="brand" data-view="home" aria-label="タイトルへ戻る">つくもがみ探検隊<small>忘れられた道具たち</small></button><nav aria-label="メニュー"><button data-view="museum">資料館</button><button data-view="map">探索</button><button data-view="book">図鑑</button><button data-view="friends">仲間</button><button data-view="settings">設定</button></nav></header><main id="app"></main><dialog id="art-viewer" aria-labelledby="art-viewer-title"><div class="art-viewer-head"><h2 id="art-viewer-title">イラストを大きく見る</h2><button type="button" data-art-viewer-close autofocus>閉じる</button></div><div class="art-viewer-stage" tabindex="0" aria-label="イラスト表示領域"><img id="art-viewer-image" alt=""></div><div class="art-viewer-actions" role="group" aria-label="表示倍率"><button type="button" data-art-scale="fit" aria-pressed="true">全体を見る</button><button type="button" data-art-scale="zoom" aria-pressed="false">拡大して見る</button></div><p class="note">拡大すると画像を上下左右に動かせるよ。学習用のイラストです。</p><p id="art-viewer-status" role="status"></p></dialog><footer>まなびたね · 全四章・終章 v1.0.0-rc.24　妖怪の名前と物語は創作です。</footer></div>
+
+/* Master v2.3 — illustrated action cards, quiet lantern/wood visual hierarchy. */
+.home-hero{min-height:clamp(185px,24vw,290px);align-items:center}
+.home-hero .hero-text{max-width:100%;padding:20px clamp(18px,4vw,42px)}
+.home-hero h1{font-size:clamp(27px,5.3vw,49px);letter-spacing:.055em;line-height:1.3;margin:4px 0}
+.home-hero .eyebrow{border:0;padding:0;margin:0 0 4px;letter-spacing:.06em}
+.home-hero .subtitle{font-size:clamp(15px,2.4vw,19px);margin:0 0 5px;letter-spacing:.04em}
+.home-hero .hero-text>p:last-child{font-size:16px;line-height:1.55;margin:0}
+.home-hero::before{inset:7px}
+.home-hero:after{background:linear-gradient(90deg,#101b21f5 0%,#101b21de 46%,#101b2155 100%)}
+.home-entries{display:grid;gap:12px;margin:12px 0}
+.home-entries>h2{font-size:clamp(20px,3vw,26px);margin:0;letter-spacing:.04em}
+.home-entries .home-guide{display:block;padding:0;margin:0;border:0;background:none;min-width:0}
+.home-action-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+button.action-card{position:relative;display:grid;grid-template-columns:minmax(70px,34%) minmax(0,1fr) 18px;align-items:center;gap:10px;width:100%;min-width:0;min-height:104px;text-align:left;padding:8px 12px 8px 8px;border:2px solid #bca17b;border-radius:12px;background:#263b3d;color:#f8ead1;box-shadow:0 3px 0 #101d21;line-height:1.45}
+button.action-card.primary{background:#d8af73;color:#222822;border-color:#f1d6a5;box-shadow:0 4px 0 #785b39;min-height:112px;grid-template-columns:minmax(90px,26%) minmax(0,1fr) 23px}
+button.action-card:hover:not(:disabled){background:#405653;color:#fff2d8;border-color:#f3d0a0}
+button.action-card.primary:hover:not(:disabled){background:#f1cc8f;color:#222822}
+button.action-card:active:not(:disabled){box-shadow:none;transform:translateY(2px)}
+.action-card .action-art{display:block;height:86px;overflow:hidden;border-radius:7px;background:#19292b;border:1px solid #aa9267;pointer-events:none}
+.action-card.primary .action-art{height:94px}
+.action-art>.asset-frame,.action-art>svg,.action-art img{width:100%;height:100%;display:block}
+.action-art>.asset-frame{aspect-ratio:auto}
+.action-art .object-asset>img{object-fit:contain}
+.action-art>svg{object-fit:contain}
+.action-card .action-copy{display:block;min-width:0}
+.action-card .action-copy strong{display:block;font-size:18px;line-height:1.45;overflow-wrap:anywhere}
+.action-card.primary .action-copy strong{font-size:clamp(20px,3vw,26px)}
+.action-card .action-copy small{display:block;font-size:16px;color:#f4e7cc;line-height:1.5;margin:4px 0 0;overflow-wrap:anywhere}
+.action-card.primary .action-copy small{color:#352b20}
+.action-card .action-arrow{font-size:24px;font-weight:900;line-height:1;text-align:center}
+.home-progress{margin:12px 0 0;padding:0 4px}
+.home-progress .progress{margin:0}
+nav{gap:8px}nav button{min-height:48px;font-size:16px}
+.clue-tray .clue-card{min-height:64px;font-size:16px}
+.scene .spot{min-width:48px;min-height:48px;width:48px;height:48px}
+.room-next button,.choices button{min-height:58px;font-size:18px}
+@media(max-width:760px){
+ .home-hero{min-height:156px}.home-hero .hero-text{padding:14px 16px}
+ .home-hero h1{font-size:clamp(25px,6.3vw,37px)}
+ .home-hero:after{background:linear-gradient(90deg,#101b21f7 0%,#101b21c4 64%,#101b2144 100%)}
+ .home-action-grid{grid-template-columns:1fr;gap:10px}
+ button.action-card{grid-template-columns:84px minmax(0,1fr) 16px;min-height:86px}
+ button.action-card.primary{grid-template-columns:86px minmax(0,1fr) 18px;min-height:98px}
+ .action-card .action-art{height:68px}.action-card.primary .action-art{height:78px}
+ .action-card .action-copy strong{font-size:18px}.action-card .action-copy small{font-size:16px}
+ .top{margin-bottom:10px}nav button{padding:7px 4px;font-size:15px}
+ .clue-tray .clue-card{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){button.action-card:active:not(:disabled){transform:none}}
+.calm button.action-card:active:not(:disabled){transform:none}
+
+</style></head><body><div class="shell"><header class="top"><button type="button" class="brand" data-view="home" aria-label="タイトルへ戻る">つくもがみ探検隊<small>忘れられた道具たち</small></button><nav aria-label="メニュー"><button data-view="museum">資料館</button><button data-view="map">探索</button><button data-view="book">図鑑</button><button data-view="friends">仲間</button><button data-view="settings">設定</button></nav></header><main id="app"></main><dialog id="art-viewer" aria-labelledby="art-viewer-title"><div class="art-viewer-head"><h2 id="art-viewer-title">イラストを大きく見る</h2><button type="button" data-art-viewer-close autofocus>閉じる</button></div><div class="art-viewer-stage" tabindex="0" aria-label="イラスト表示領域"><img id="art-viewer-image" alt=""></div><div class="art-viewer-actions" role="group" aria-label="表示倍率"><button type="button" data-art-scale="fit" aria-pressed="true">全体を見る</button><button type="button" data-art-scale="zoom" aria-pressed="false">拡大して見る</button></div><p class="note">拡大すると画像を上下左右に動かせるよ。学習用のイラストです。</p><p id="art-viewer-status" role="status"></p></dialog><footer>まなびたね · 全四章・終章 v1.0.0-rc.25　妖怪の名前と物語は創作です。</footer></div>
 <script>
 "use strict";
 // An app-level recovery link, not a replacement for server-side HTTPS enforcement.
@@ -865,7 +917,21 @@ function roomSteps(stage){
  const active=stage==="search"?0:stage==="identity"?1:2;
  return '<ol class="room-steps" aria-label="探索の手順">'+labels.map((label,i)=>'<li class="'+(i<active?"is-done":"")+'" '+(i===active?'aria-current="step"':"")+'><b aria-hidden="true">'+(i<active?"✓":i+1)+'</b><span>'+label+'</span></li>').join("")+'</ol>';
 }
-function title(){return '<div class="panel hero">'+scene(null,true)+motes()+'<div class="hero-text"><p class="eyebrow">昔のくらし × 妖怪探索</p><h1>つくもがみ<br>探検隊</h1><p class="subtitle">― 忘れられた道具たち ―</p><p>夕暮れの資料館から、ふしぎな物音が聞こえる。<br>昔の道具たちの、なくした記憶を取りもどそう。</p><div class="actions"><button class="primary" data-view="museum">'+(state.collected.length?"冒険をつづける":"冒険をはじめる")+'</button><button data-view="book">妖怪図鑑を見る</button></div>'+progress()+'</div></div>'+adventureGuide()+'<div class="note">妖怪を倒すのではなく、手がかりを集めて正体を見つける冒険です。</div>'}
+// All home CTA destinations use the existing navigation and save handlers.
+function actionCard(attr,label,detail,picture,primary=false){
+ return '<button type="button" class="action-card '+(primary?"primary":"")+'" '+attr+'><span class="action-art" aria-hidden="true">'+picture+'</span><span class="action-copy"><strong>'+label+'</strong><small>'+detail+'</small></span><span class="action-arrow" aria-hidden="true">›</span></button>';
+}
+function title(){
+ const t=nextAdventure(),count=t?(state.clues[t.id]||[]).length:0;
+ const chapter=chapterOf(chapterUnlocked(state.activeChapter)?state.activeChapter:1);
+ const mapArt=overlayAsset(chapter.asset,"",chapter.id===1?vectorScene(null,true):chapter.id===2?farmScene(FARM_DATA[3]):chapter.id===3?schoolScene(SCHOOL_DATA[0]):townBanner(),"scene-asset");
+ const museumArt=overlayAsset(ART_SLOTS.museum,"",museumVector(),"scene-asset");
+ // A tool sample previews the learning mode, without revealing undiscovered yokai.
+ const sample=DATA.find(x=>state.collected.includes(x.id)&&APPROVED_ASSETS.has(ART_SLOTS.tools[x.id]))||DATA.find(x=>x.id==="abacus");
+ const bookArt=art(sample,false,false,"lazy");
+ const main=t?actionCard('data-resume-room="'+t.id+'"',count?"冒険のつづきから":"妖怪をさがしにいく",'<ruby>'+t.room+'<rt>'+t.read+'</rt></ruby> ・ '+(count===2?"妖怪に会いにいこう":count===1?"あと1つの手がかりをさがそう":"2つの手がかりをさがそう"),scene(t),true):actionCard(state.festivalComplete?'data-view="bonus"':'data-act="festival-open"',state.festivalComplete?"ひみつの記憶をさがす":"記憶の祭りへいく",state.festivalComplete?"レア妖怪や道具の変化を調べよう":"集めた24体の記憶をふり返ろう",mapArt,true);
+ return '<div class="panel hero home-hero">'+scene(null,true)+motes()+'<div class="hero-text"><p class="eyebrow">昔のくらし × 妖怪探索</p><h1>つくもがみ探検隊</h1><p class="subtitle">忘れられた道具たち</p><p>昔の道具のひみつを見つけよう。</p></div></div><section class="home-entries" aria-label="冒険の入口"><h2>なにをしよう？</h2><div class="adventure-guide home-guide">'+main+'</div><div class="home-action-grid">'+actionCard('data-view="map"',"探索する場所をえらぶ","章と部屋をえらんで探検する",mapArt)+actionCard('data-view="museum"',"資料館を訪ねる","昔の道具や仲間の展示を見る",museumArt)+actionCard('data-view="book"',"道具と妖怪を調べる","発見した記憶を図鑑で見る",bookArt)+'</div></section><div class="home-progress">'+progress()+'</div><p class="note">妖怪を倒すのではなく、手がかりを集めて正体を見つける冒険です。</p>';
+}
 function map(){const c=chapterOf(chapterUnlocked(state.activeChapter)?state.activeChapter:1),items=chapterTools(c.id);
  return '<section class="panel pad">'+chapterTabs("chapter")+chapterBanner(c)+'<p>'+c.intro+'</p><p class="eyebrow">この章の発見数 '+chapterCount(c.id)+' / '+items.length+'</p>'+progress()+adventureGuide()+'<div class="map-rooms-title"><h3>探索する場所</h3><p>絵を選んで、手がかりを探そう。</p></div><div class="cards">'+items.map(t=>{const ok=state.collected.includes(t.id),count=(state.clues[t.id]||[]).length;return '<button class="room '+(ok?"complete":count?"in-progress":"")+'" data-room="'+t.id+'">'+scene(t)+'<small class="room-tag">'+(ok?"記憶回復":count?"探索中":"探索場所")+'</small><strong><ruby>'+t.room+'<rt>'+t.read+'</rt></ruby></strong><small>'+(ok?(state.secrets.includes(t.id)?"✓ ひみつも発見！":"✓ 記憶を回復した"):count+" / 2 手がかり")+'</small></button>'}).join("")+'</div>'+chapterMilestone(c)+companionBar()+secretProgress()+'<div class="actions"><button data-view="memories">ひみつの記憶</button></div>'+passageCard(c.id)+(c.id===2?riceCard():"")+(c.id===3?schoolMysteries():"")+bonusSummary()+finaleCard()+'</section>'}
 
