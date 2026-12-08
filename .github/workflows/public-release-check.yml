@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
     paths:
+      - 'index.html'
+      - 'sw.js'
+      - 'manifest.webmanifest'
+      - 'assets/**'
       - 'tests/public-release.cjs'
       - '.github/workflows/public-release-check.yml'
 permissions:

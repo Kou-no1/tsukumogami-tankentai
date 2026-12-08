@@ -48,6 +48,36 @@ async function main(){
  const url="http://127.0.0.1:"+server.address().port+prefix;
  const browser=await chromium.launch({headless:true});
  try{
+
+  // Isolated route simulation: no actual HTTP requests to the production site.
+  {
+   const guardContext=await browser.newContext({serviceWorkers:"block"});
+   const httpURL="http://manabitane.jp/tsukumogami-tankentai/",httpsURL="https://manabitane.jp/tsukumogami-tankentai/";
+   const oldRecord=JSON.stringify({collected:["kama"],clues:{kama:[0,1]}});
+   const appSource=await fs.readFile(path.join(root,"index.html"),"utf8");
+   let httpServed=false,httpsReached=false;
+   await guardContext.addInitScript(({httpURL,oldRecord})=>{if(location.href===httpURL)localStorage.setItem("tsukumogami:v1",oldRecord)},{httpURL,oldRecord});
+   await guardContext.route("**/*",async route=>{
+    const target=route.request().url();
+    if(target===httpURL&&route.request().isNavigationRequest()){
+     httpServed=true;await route.fulfill({status:200,contentType:"text/html; charset=utf-8",body:appSource});
+    }else if(target===httpsURL&&route.request().isNavigationRequest()){
+     httpsReached=true;await route.fulfill({status:200,contentType:"text/html; charset=utf-8",body:'<!doctype html><title>HTTPS destination</title><main id="guard-destination">OK</main>'});
+    }else await route.abort();
+   });
+   const guardPage=await guardContext.newPage();
+   try{
+    await guardPage.goto(httpURL,{waitUntil:"commit"});
+    await guardPage.waitForURL(httpsURL,{waitUntil:"domcontentloaded",timeout:15000});
+    assert(httpServed&&httpsReached,"HTTP document redirected to canonical HTTPS");
+    assert(await guardPage.locator("#guard-destination").isVisible());
+    const stored=await guardContext.storageState();
+    const old=stored.origins.find(o=>o.origin==="http://manabitane.jp")?.localStorage.find(x=>x.name==="tsukumogami:v1");
+    assert.equal(old?.value,oldRecord,"HTTP learning record is not modified or deleted");
+    console.log("PASS application HTTP entry recovery (not server enforcement)");
+   }finally{await guardContext.close()}
+  }
+
   for(const viewport of [{width:390,height:844},{width:768,height:1024},{width:1366,height:768}]){
    const tag=String(viewport.width);
    const context=await browser.newContext({viewport,locale:"ja-JP",reducedMotion:"reduce",acceptDownloads:true});
@@ -392,6 +422,9 @@ async function main(){
    assert.deepEqual(await page.locator("[data-phone-digit]").evaluateAll(xs=>xs.map(x=>x.dataset.phoneDigit)),["1","2","3","4","5","6","7","8","9","0"]);
    assert.equal(await page.locator(".phone-hole").count(),10);
    assert.equal(await page.locator(".phone-source").getAttribute("href"),"https://online.bunka.go.jp/heritages/detail/274016");
+   assert((await page.locator("[data-phone-source-note]").textContent()).includes("1975"));
+   assert((await page.locator(".phone-lab").textContent()).includes("正確に再現したものではありません"));
+   assert((await page.locator("#app").textContent()).includes("簡略図"));
    for(const n of [1,2,3])await click(page,'button[data-phone-digit="'+n+'"]');
    assert.equal(await page.locator("[data-phone-output]").textContent(),"123");
    assert((await page.locator("[data-phone-status]").textContent()).includes("できた"));

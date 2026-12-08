@@ -57,6 +57,22 @@ async function get(relative,mime){
  assert(type.includes(mime),"public MIME "+relative+": "+type);
  return Buffer.from(await res.arrayBuffer());
 }
+// Pages deployment may lag a push. Confirm the two release files first, bounded retries.
+async function waitForRelease(){
+ const names=["index.html","sw.js"];
+ const local=await Promise.all(names.map(p=>fs.readFile(path.join(root,p))));
+ for(let attempt=1;attempt<=6;attempt++){
+  try{
+   const remote=await Promise.all(names.map(p=>get(p,core[p])));
+   assert(remote.every((b,i)=>hash(b)===hash(local[i])),"published shell is not yet the checked-out release");
+   return;
+  }catch(e){
+   console.log("Deployment probe "+attempt+"/6: "+e.message);
+   if(attempt===6)throw e;
+   await new Promise(resolve=>setTimeout(resolve,12000));
+  }
+ }
+}
 async function checkFiles(){
  const expected=JSON.parse(await fs.readFile(path.join(root,"assets/manifest.json"),"utf8"));
  assert.equal(expected.version,1);assert.equal(expected.assets.length,105);
@@ -150,6 +166,7 @@ async function main(){
  try{
   const canonicalOk=await checkRoutes();
   assert(canonicalOk,"canonical HTTPS route unavailable; see routes in result.json");
+  await waitForRelease();
   const expected=await checkFiles();
   await checkBrowser(expected);
   report.contentAndPwa="pass";

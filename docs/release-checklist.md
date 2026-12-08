@@ -1,5 +1,5 @@
 # 正式リリース判定表 — つくもがみ探検隊
-対象: v1.0.0-rc.23 / Phase 12D-F
+対象: v1.0.0-rc.24 / Phase 12D-G
 
 実際に確認した結果だけを記録する。CIのブラウザは物理端末と区別し、公開URLの疎通だけでアプリ動作を合格としない。
 
@@ -10,6 +10,8 @@
 | WebKit | モバイル幅、探索・比較・図鑑・拡大・ルビ・バックアップ・全画像・PWAオフライン | CI成功 |
 | Firefox | タブレット幅で同等の基本操作・オフライン検証 | CI成功 |
 | 狭い画面 | 320pxで図鑑と拡大表示がはみ出さない | 3ブラウザでCI成功 |
+
+rc.24の変更後は再検証が必要。下記はrc.23の確認結果。
 
 根拠: [CI 47972658778](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/47972658778) / commit `6b20229a420f551788bce9674264a0da1d1e978b`（本体rc.23）。
 
@@ -34,7 +36,8 @@ iPhone/iPad Safari、Android Chrome、学校のChromebookそれぞれで記録�
 - [x] [公開先CI 47981568172](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/47981568172) の初回試行で正規HTTPSの200応答、全コアファイルと105枚の画像の配信内容・MIMEの一致、探索・PWA・オフライン再開・学習記録保持を確認。旧URLとHTTP入口の転送のみ不合格。
 - [x] 管理者から親サイトのEnforce HTTPSを有効化したとの連絡あり。同CIの失敗ジョブを再実行済み。
 - [x] 再実行job 147314230871（2026-12-08 17:22 JST）で旧HTTPS URLから正規HTTPSへの301転送を確認。全コア・105画像・公開ブラウザ/PWAも再度合格。
-- [ ] HTTP直アクセスが正規HTTPSへ転送されること。再実行時点ではHTTP 200のため未合格。
+- [ ] HTTP直アクセスがサーバーから正規HTTPSへ転送されること。再実行時点ではHTTP 200のため未合格。rc.24では補助的なアプリ内案内を追加するが、この判定を置き換えない。
+- [ ] rc.24のHTTP入口模擬テスト・黒電話の教材表示・3ブラウザCI・公開先CIの再合格。
 - [ ] 対象プロジェクト自身の [Pages設定](https://github.com/Kou-no1/tsukumogami-tankentai/settings/pages) のEnforce HTTPSを確認。親サイトで有効化したとの連絡は受領済み。ドメインやDNSの変更は行わない。
 - [x] 新規プロファイルでの公開URL、HTTPS、アプリのサブパス、Service Workerのスコープ、オフライン復帰。
 - [x] index.html、sw.js、manifest.webmanifest、assets/manifest.json、アイコン、全105画像のHTTP配信とMIME、内容の一致。
@@ -42,4 +45,4 @@ iPhone/iPad Safari、Android Chrome、学校のChromebookそれぞれで記録�
 - [ ] GitHub Pages等の実際の公開先を確認し、テスト済みコミットをリリース対象にする。
 - [ ] 別アプリのキャッシュ・学習記録を変更しない。
 
-正規HTTPS経路のゲーム本体・素材・PWAは初回試行で確認済み。旧HTTPS URLの転送は再検証で合格。HTTP直アクセスの転送、物理端末、教材レビューは残る。黒電話の単体WebPは未採用のままとし、既存の簡略模型と[実物資料（高岡市立博物館蔵）](https://online.bunka.go.jp/heritages/detail/274016)を使用する方針。正式版宣言前に残課題を確認する。
+正規HTTPS経路のrc.23のゲーム本体・素材・PWAは確認済み。rc.24の公開反映と再検証は結果待ち。旧HTTPS URLの転送は再検証で合格。HTTP直アクセスの転送、物理端末、教材レビューは残る。黒電話の単体WebPは未採用のままとし、既存の簡略模型と[実物資料（高岡市立博物館蔵）](https://online.bunka.go.jp/heritages/detail/274016)を使用する方針。正式版宣言前に残課題を確認する。
