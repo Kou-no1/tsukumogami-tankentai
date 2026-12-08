@@ -150,6 +150,10 @@ async function main(){
     await click(page,'header button[data-view="home"]');
    }
    await checkActionCards(page,".home-entries button.action-card",4,"home CTA");
+   assert.equal(await page.locator(".journal-chapter").count(),4);
+   assert.equal(await page.locator(".journal-lamps span").count(),24);
+   assert.equal(await page.locator(".journal-lamps .lit").count(),0);
+   assert.equal(await page.locator(".chapter-journal img").count(),0,"journal does not spoil undiscovered portraits");
    await shot(page,tag+"-title");
    await click(page,'#app button[data-view="museum"]');
    await waitFor(page,()=>{const i=document.querySelector('img[data-art-path="assets/museum.webp"]');return i&&i.complete&&i.naturalWidth>0});
@@ -227,6 +231,13 @@ async function main(){
    assert.equal(await page.locator('[data-portrait-choice="restored"]').getAttribute("aria-pressed"),"true");
    assert.equal(await page.locator(".recovery-summary").count(),1,"first regular discovery card");
    assert((await page.locator(".recovery-summary").innerText()).includes("1 / 24"),"first discovery count");
+   assert((await page.locator(".discovery-chapter").innerText()).includes("1 / 5"),"chapter-specific discovery count");
+   assert.equal(await page.locator(".discovery-stamp").evaluate(e=>getComputedStyle(e).animationName),"none","system reduced motion is respected");
+   const beforeRender=await readState(page);
+   await page.evaluate(()=>render());
+   assert.equal(await page.locator(".discovery-motion,.entry.reveal").count(),0,"re-render does not replay discovery");
+   assert.equal(await page.locator(".recovery-summary").count(),1,"first discovery information remains");
+   assert.deepEqual(await readState(page),beforeRender,"visual rendering does not award more discoveries");
    assert.equal(await page.locator(".adventure-guide button.primary").count(),1,"recommended next adventure");
    assert.equal(await page.locator(".adventure-guide [data-resume-room]").getAttribute("data-resume-room"),"wash");
    assert.equal(await page.locator(".result-actions button.primary").count(),0,"optional navigation is secondary");
@@ -247,6 +258,8 @@ async function main(){
    await click(page,'header button[data-view="book"]');
    assert.equal(await page.locator('header button[data-view="book"]').getAttribute("aria-current"),"page");
    assert.equal(await page.locator(".book-grid .book-card").count(),24);
+   assert.equal(await page.locator(".journal-lamps .lit").count(),1);
+   assert((await page.locator('[data-journal-chapter="1"] strong').innerText()).includes("1 / 5"));
    await checkActionCards(page,".book-mode-cards button.action-card",2,"book mode cards");
    assert.equal(await page.locator('.book-mode-cards [aria-pressed="true"]').count(),1);
    assert.equal(await page.locator('.book-mode-cards [data-book-mode="yokai"]').getAttribute("aria-pressed"),"true");
@@ -562,6 +575,9 @@ async function main(){
     const artPath="assets/rare-yokai-"+id+".webp";
     await page.waitForFunction(p=>{const i=document.querySelector('.rare-portrait img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512&&!i.src.startsWith("blob:")},artPath);
     await shot(page,tag+"-rare-"+id);
+    await page.evaluate(()=>render());
+    assert.equal(await page.locator(".rare-reveal--motion").count(),0,"rare motion does not replay on redraw");
+    assert.equal(await page.locator(".rare-reveal--new").count(),1,"rare discovery information remains");
     await click(page,'button[data-view="bonus"]');
     assert.equal(await page.locator(".rare-card.is-found").count(),(await readState(page)).rareFound.length);
     await page.waitForFunction(p=>{const i=document.querySelector('.rare-card.is-found img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512},artPath);
@@ -574,6 +590,9 @@ async function main(){
    const rareSave=await readState(page);
    assert.equal(rareSave.rareFound.length,3,"all rare records persist offline");
    assert.equal(rareSave.collected.length,24,"normal collection unchanged");
+   assert.equal(await page.locator(".journal-lamps .lit").count(),24);
+   assert.equal(await page.locator(".journal-chapter.is-complete").count(),4);
+   assert((await page.locator(".journal-extras").innerText()).includes("3 / 3"),"rare progress is separate from regular collection");
    await click(page,'header button[data-view="museum"]');
    console.log("PASS "+tag+"px: three rare discoveries, reduced motion, revisits and persistence");
    await click(page,'button[data-act="festival-open"]');
@@ -590,6 +609,37 @@ async function main(){
    assert.deepEqual(errors,[],tag+" browser JS errors");
    await context.close();
    console.log("PASS "+tag+"px: touch layout, explore, ruby, backup, offline, finale and print");
+  }
+
+  // Test a chapter milestone, motion enabled, and redraw in an isolated test profile.
+  {
+   const milestoneContext=await browser.newContext({viewport:{width:390,height:844},locale:"ja-JP",reducedMotion:"no-preference"});
+   const milestonePage=await milestoneContext.newPage();
+   try{
+    await milestonePage.goto(url);
+    await milestonePage.waitForFunction(n=>APPROVED_ASSETS.size===n,production.assets.length);
+    await milestonePage.evaluate(()=>{state=normalize({collected:["kama","wash","hibachi","andon"],clues:{},ruby:true});save();render()});
+    assert.equal(await milestonePage.locator(".journal-lamps .lit").count(),4);
+    await click(milestonePage,'.home-guide [data-resume-room="iron"]');
+    await click(milestonePage,'button[data-clue="0"][data-place="tray"]');
+    await click(milestonePage,'button[data-clue="1"][data-place="tray"]');
+    await click(milestonePage,'button[data-act="encounter"]');
+    assert((await milestonePage.locator(".scene .spirit").evaluate(e=>getComputedStyle(e).animationName)).includes("lantern-arrival"),"encounter motion enabled");
+    const a=await milestonePage.evaluate(()=>({identity:current.options.indexOf(current.tool),usage:current.answer}));
+    await click(milestonePage,'button[data-answer="'+a.identity+'"]');
+    await click(milestonePage,'button[data-answer="'+a.usage+'"]');
+    assert((await milestonePage.locator(".chapter-unlock").innerText()).includes("第二章"));
+    assert.equal(await milestonePage.locator(".discovery-stamp").evaluate(e=>getComputedStyle(e).animationName),"lantern-stamp");
+    assert.equal((await readState(milestonePage)).collected.length,5);
+    await shot(milestonePage,"chapter-milestone");
+    await milestonePage.evaluate(()=>{state.calm=true;render()});
+    assert.equal(await milestonePage.locator(".discovery-motion,.entry.reveal").count(),0);
+    await click(milestonePage,'header button[data-view="home"]');
+    assert.equal(await milestonePage.locator('[data-journal-chapter="1"].is-complete').count(),1);
+    assert((await milestonePage.locator('[data-journal-chapter="2"] small').innerText()).includes("探索できる"));
+    assert.equal(await milestonePage.locator(".journal-lamps .lit").count(),5);
+    console.log("PASS chapter milestone, lantern journal, optional motion and no repeat awards");
+   }finally{await milestoneContext.close()}
   }
 
   // Exercise a real worker installation and activation without publishing a dummy release.
