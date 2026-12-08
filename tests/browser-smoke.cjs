@@ -40,8 +40,9 @@ async function checkActionCards(page,selector,n,label){
 async function main(){
  await fs.mkdir(output,{recursive:true});
  const production=JSON.parse(await fs.readFile(path.join(root,"assets","manifest.json"),"utf8"));
- assert.equal(production.version,1);assert.equal(production.assets.length,116,"105 existing and 11 modern images");
- const modernIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh"];for(const id of modernIds)assert(production.assets.includes("assets/modern-"+id+".webp"),"modern artwork "+id);
+ assert.equal(production.version,1);assert.equal(production.assets.length,121,"105 original and 16 modern images");
+ const modernIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","brush","randoseru","kendama","otedama"];for(const id of modernIds)assert(production.assets.includes("assets/modern-"+id+".webp"),"modern artwork "+id);
+ assert(!production.assets.includes("assets/modern-abacus.webp"),"unapproved calculator illustration must not be published");
  const restoredIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","abacus","brush","randoseru","kendama","otedama","phone","tv","gramophone","chabudai","icebox","radio","sewing"];
  for(const id of restoredIds)assert(production.assets.includes("assets/restored-"+id+".webp"),"recovered portrait "+id);
  const toolIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","abacus","brush","randoseru","kendama","otedama","tv","gramophone","chabudai","icebox","radio","sewing"];
@@ -493,7 +494,10 @@ async function main(){
      assert.equal(await page.locator(".life-pair.has-pair-art .modern-example").count(),1,"explicit modern example "+id);
      const image=page.locator('.life-artwork[data-compare-era="now"] img[data-art-path="assets/modern-'+id+'.webp"]');await image.scrollIntoViewIfNeeded();
      await page.waitForFunction(p=>{const img=document.querySelector('.life-artwork img[data-art-path="'+p+'"]');return img?.complete&&img.naturalWidth===512&&img.naturalHeight===512&&!img.src.startsWith("blob:")},"assets/modern-"+id+".webp");
-    }else assert.equal(await page.locator(".life-pair.has-pair-art").count(),0,"text comparison stays available");
+    }else{
+     assert.equal(await page.locator(".life-pair.has-pair-art").count(),0,"text comparison stays available");
+     if(id==="abacus"){assert.equal(await page.locator(".life-comparison .life-pair article").count(),2);assert.equal(await page.locator(".life-comparison .compare-task").count(),2,"calculator text practice remains available");}
+    }
 
     if(viewport.width===390){
      const answerKinds=await page.locator(".compare-task").evaluateAll(els=>els.map(el=>el.dataset.compareKind));

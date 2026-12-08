@@ -75,7 +75,7 @@ async function waitForRelease(){
 }
 async function checkFiles(){
  const expected=JSON.parse(await fs.readFile(path.join(root,"assets/manifest.json"),"utf8"));
- assert.equal(expected.version,1);assert.equal(expected.assets.length,116);for(const id of ["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh"])assert(expected.assets.includes("assets/modern-"+id+".webp"),"published modern artwork "+id);
+ assert.equal(expected.version,1);assert.equal(expected.assets.length,121);for(const id of ["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","brush","randoseru","kendama","otedama"])assert(expected.assets.includes("assets/modern-"+id+".webp"),"published modern artwork "+id);
  const homepage=await get("./","text/html");
  for(const [relative,mime] of Object.entries(core)){
   const actual=relative==="index.html"?homepage:await get(relative,mime);
