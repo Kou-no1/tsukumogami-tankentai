@@ -40,12 +40,12 @@ async function checkActionCards(page,selector,n,label){
 async function main(){
  await fs.mkdir(output,{recursive:true});
  const production=JSON.parse(await fs.readFile(path.join(root,"assets","manifest.json"),"utf8"));
- assert.equal(production.version,1);assert.equal(production.assets.length,121,"105 original and 16 modern images");
- const modernIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","brush","randoseru","kendama","otedama"];for(const id of modernIds)assert(production.assets.includes("assets/modern-"+id+".webp"),"modern artwork "+id);
+ assert.equal(production.version,1);assert.equal(production.assets.length,129,"106 classic assets and 23 modern images");
+ const modernIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","brush","randoseru","kendama","otedama","phone","tv","gramophone","chabudai","icebox","radio","sewing"];for(const id of modernIds)assert(production.assets.includes("assets/modern-"+id+".webp"),"modern artwork "+id);
  assert(!production.assets.includes("assets/modern-abacus.webp"),"unapproved calculator illustration must not be published");
  const restoredIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","abacus","brush","randoseru","kendama","otedama","phone","tv","gramophone","chabudai","icebox","radio","sewing"];
  for(const id of restoredIds)assert(production.assets.includes("assets/restored-"+id+".webp"),"recovered portrait "+id);
- const toolIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","abacus","brush","randoseru","kendama","otedama","tv","gramophone","chabudai","icebox","radio","sewing"];
+ const toolIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","abacus","brush","randoseru","kendama","otedama","phone","tv","gramophone","chabudai","icebox","radio","sewing"];
  for(const id of toolIds)assert(production.assets.includes("assets/tool-"+id+".webp"),"published tool artwork "+id);
  const chapterMaps=["assets/map.webp","assets/map-farm.webp","assets/map-school.webp","assets/map-town.webp"];
  for(const path of chapterMaps)assert(production.assets.includes(path),"chapter map "+path);
@@ -517,7 +517,7 @@ async function main(){
     }
    }
    assert.equal((await readState(page)).collected.length,24,"tool views preserve collection");
-   console.log("PASS "+tag+"px: twenty-three chapter 1–4 tools in exhibits and encyclopedia offline");
+   console.log("PASS "+tag+"px: twenty-four chapter 1–4 tools in exhibits and encyclopedia offline");
    // Contextual navigation and enlarged artwork work offline.
    await click(page,'header button[data-view="book"]');
    await click(page,'button[data-book-chapter="1"]');
@@ -601,6 +601,11 @@ async function main(){
    assert.equal(await page.locator("[data-phone-output]").textContent(),"―","fresh practice in encyclopedia");
    assert.equal(await page.locator("[data-phone-digit]").count(),10);
    assert.equal(await page.locator('.life-comparison[data-compare-tool="phone"] .compare-task').count(),2);
+   assert((await page.locator('.life-comparison .life-art-note').textContent()).includes("数字は省略"));
+   for(const asset of ["tool-phone","modern-phone"]){
+    const img=page.locator('.life-artwork img[data-art-path="assets/'+asset+'.webp"]');await img.scrollIntoViewIfNeeded();
+    await page.waitForFunction(p=>{const i=document.querySelector('.life-artwork img[data-art-path="'+p+'"]');return i?.complete&&i.naturalWidth===512&&i.naturalHeight===512},"assets/"+asset+".webp");
+   }
    const phoneCompareBefore=await readState(page);
    for(const task of [0,1]){const kind=await page.locator('[data-compare-task="'+task+'"]').getAttribute("data-compare-kind");await click(page,'[data-compare-task="'+task+'"] button[data-compare-choice="'+kind+'"]')}
    assert.equal(await page.locator(".compare-task.is-correct").count(),2);
