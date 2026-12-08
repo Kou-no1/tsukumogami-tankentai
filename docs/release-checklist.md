@@ -1,5 +1,5 @@
 # 正式リリース判定表 — つくもがみ探検隊
-対象: v1.0.0-rc.23 / Phase 12D-E
+対象: v1.0.0-rc.23 / Phase 12D-F
 
 実際に確認した結果だけを記録する。CIのブラウザは物理端末と区別し、公開URLの疎通だけでアプリ動作を合格としない。
 
@@ -29,13 +29,15 @@ iPhone/iPad Safari、Android Chrome、学校のChromebookそれぞれで記録�
 
 ## 公開環境
 - [公開先CI 47973763179](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/47973763179): 標準GitHub Pages URLからhttp://manabitane.jpへの転送により不合格。本体配信・PWA検証には未到達。
-- 親サイト [CNAME](https://github.com/Kou-no1/kou-no1.github.io/blob/main/CNAME) はmanabitane.jp。直接HTTPSの候補: https://manabitane.jp/tsukumogami-tankentai/ （実動作未確認）。
-- 正規HTTPS・旧URL・HTTP入口を個別確認するよう公開先CIを修正。HTTPS降格を拒否し、安全な正規経路があれば全ファイルとPWAを検証する。新CI結果待ち。ドメイン、DNS、Pagesの設定は変更しない。
-- [ ] 親サイトの Settings → Pages → Enforce HTTPS が有効であること、証明書が有効であること、正規URLへの転送経路を確認する。
-- [ ] 公開URL、HTTPS、アプリのサブパス、Service Workerのスコープ。
-- [ ] index.html、sw.js、manifest.webmanifest、assets/manifest.json、全素材のHTTP配信とMIME。
-- [ ] 新規プロファイルと旧版キャッシュのあるプロファイルの双方で最新版表示・更新・オフライン復帰。
+- 親サイト [CNAME](https://github.com/Kou-no1/kou-no1.github.io/blob/main/CNAME) はmanabitane.jp。直接HTTPSの候補: https://manabitane.jp/tsukumogami-tankentai/ （初回公開先CIで直接HTTPSの実動作を確認済み）。
+- 正規HTTPS・旧URL・HTTP入口を個別確認するよう公開先CIを修正。HTTPS降格を拒否し、安全な正規経路があれば全ファイルとPWAを検証する。初回試行の正規HTTPS・本体配信・PWAは合格、転送は不合格。管理者のHTTPS設定変更後の再検証中。こちらからドメイン・DNS・Pages設定は変更していない。
+- [x] [公開先CI 47981568172](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/47981568172) の初回試行で正規HTTPSの200応答、全コアファイルと105枚の画像の配信内容・MIMEの一致、探索・PWA・オフライン再開・学習記録保持を確認。旧URLとHTTP入口の転送のみ不合格。
+- [x] 管理者から親サイトのEnforce HTTPSを有効化したとの連絡あり。同CIの失敗ジョブを再実行済み。
+- [ ] HTTPSの旧URL・HTTP入口が安全に正規HTTPSへ転送されることを再実行結果で確認。
+- [x] 新規プロファイルでの公開URL、HTTPS、アプリのサブパス、Service Workerのスコープ、オフライン復帰。
+- [x] index.html、sw.js、manifest.webmanifest、assets/manifest.json、アイコン、全105画像のHTTP配信とMIME、内容の一致。
+- [ ] 旧版キャッシュのある実際の公開環境で更新・オフライン復帰（ローカルCIで更新検証済み）。
 - [ ] GitHub Pages等の実際の公開先を確認し、テスト済みコミットをリリース対象にする。
 - [ ] 別アプリのキャッシュ・学習記録を変更しない。
 
-公開環境、物理端末、黒電話単体の正式絵は現時点では未確認または未完了。正式版の宣言前に残課題の扱いを確定する。
+正規HTTPS経路のゲーム本体・素材・PWAは初回試行で確認済み。転送の再検証、物理端末、教材レビューは残る。黒電話の単体WebPは未採用のままとし、既存の簡略模型と[実物資料（高岡市立博物館蔵）](https://online.bunka.go.jp/heritages/detail/274016)を使用する方針。正式版宣言前に残課題を確認する。
