@@ -8,11 +8,14 @@ const {chromium} = require("playwright");
 const root = path.resolve(__dirname, ".."), prefix="/tsukumogami-tankentai/";
 const output=path.join(root,"artifacts","browser-smoke");
 const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".json":"application/json",".webmanifest":"application/manifest+json",".svg":"image/svg+xml",".png":"image/png",".webp":"image/webp"};
+// Explicit origin fault injection: Chromium's page offline emulation need not block worker-owned fetches.
+const blockedPaths=new Set(),blockedHits=new Map();
 const server=http.createServer(async(req,res)=>{
  try{
   const u=new URL(req.url,"http://localhost");
   if(!u.pathname.startsWith(prefix)){res.writeHead(404).end();return}
   const rel=decodeURIComponent(u.pathname.slice(prefix.length))||"index.html";
+  if(blockedPaths.has(rel)){blockedHits.set(rel,(blockedHits.get(rel)||0)+1);res.writeHead(503,{"content-type":"text/plain","cache-control":"no-store"}).end("simulated network failure");return}
   const file=path.resolve(root,rel);
   if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}
   const buf=await fs.readFile(file);
@@ -215,18 +218,43 @@ async function main(){
    const cacheStatus=await page.evaluate(()=>swRequest("STATUS"));
    assert.equal(cacheStatus.cached,production.assets.length,"accurate cache status");
    if(viewport.width===390){
-    const missing="assets/tool-sewing.webp";
-    assert(await page.evaluate(async p=>{const key=(await caches.keys()).find(k=>k.endsWith(":art:1.0.0-rc.21"));if(!key)return false;return (await caches.open(key)).delete(new URL(p,location.href).href)},missing));
-    await context.setOffline(true);
-    const partial=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));
-    assert.equal(partial.ok,false,"incomplete offline cache is not called complete");
-    assert.equal(partial.cached,production.assets.length-1);
-    assert.equal(partial.downloaded,0);
-    await context.setOffline(false);
+    const missing="assets/tool-sewing.webp",manifestPath="assets/manifest.json",coreMissing="assets/icon-192.png";
+    const release=cacheStatus.release;
+    assert.equal(cacheStatus.ok,true);assert.equal(cacheStatus.shellReady,true);
+    const dropCache=async(kind,p)=>page.evaluate(async({kind,p,release})=>{const key=(await caches.keys()).find(k=>k.endsWith(":"+kind+":"+release));return !!key&&await (await caches.open(key)).delete(new URL(p,location.href).href)},{kind,p,release});
+    // Use deterministic origin failures, not browser-page offline emulation, to exercise worker fetch failures.
+    blockedPaths.add(missing);blockedPaths.add(manifestPath);
+    try{
+     assert(await dropCache("art",missing),"remove exactly one stored image");
+     const before=await page.evaluate(()=>swRequest("STATUS"));
+     assert.equal(before.shellReady,true);assert.equal(before.ok,false);assert.equal(before.cached,production.assets.length-1);
+     const partial=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));
+     assert.equal(partial.ok,false,"incomplete offline cache is not called complete");
+     assert.equal(partial.shellReady,true,"cached manifest and game shell remain usable");
+     assert.equal(partial.total,production.assets.length);assert.equal(partial.cached,production.assets.length-1);assert.equal(partial.downloaded,0);
+     assert((blockedHits.get(missing)||0)>0,"worker really encountered image failure");
+     assert((blockedHits.get(manifestPath)||0)>0,"manifest fetch failure really exercised");
+     await click(page,'button[data-act="pwa-prepare"]');
+     await page.waitForFunction(()=>!pwaBusy&&document.getElementById("pwa-status")?.textContent.includes("一部の画像を保存できませんでした"));
+     assert(!(await page.locator("#pwa-status").textContent()).includes("オフライン準備完了"));
+    }finally{blockedPaths.delete(missing);blockedPaths.delete(manifestPath)}
     const repaired=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));
-    assert.equal(repaired.ok,true);
+    assert.equal(repaired.ok,true);assert.equal(repaired.shellReady,true);
     assert.equal(repaired.reused,production.assets.length-1);
     assert.equal(repaired.downloaded,1,"retry saves only missing image");
+    // A full artwork cache is not sufficient if a core file is missing.
+    blockedPaths.add(coreMissing);
+    try{
+     assert(await dropCache("shell",coreMissing));
+     const status=await page.evaluate(()=>swRequest("STATUS"));
+     assert.equal(status.cached,production.assets.length);assert.equal(status.shellReady,false);assert.equal(status.ok,false);
+     const partialShell=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));
+     assert.equal(partialShell.ok,false);assert.equal(partialShell.shellReady,false);assert.equal(partialShell.downloaded,0);
+     assert((blockedHits.get(coreMissing)||0)>0,"worker really encountered core failure");
+    }finally{blockedPaths.delete(coreMissing)}
+    const fixedShell=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));
+    assert.equal(fixedShell.ok,true);assert.equal(fixedShell.shellReady,true);assert.equal(fixedShell.downloaded,0,"repair core without downloading art");
+    assert.equal((await readState(page)).collected.length,24,"cache repairs preserve collection");
    }
    await context.setOffline(true);
    const offlineRetry=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));
