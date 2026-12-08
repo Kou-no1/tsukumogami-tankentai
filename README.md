@@ -2,7 +2,7 @@
 
 **[HTTPSで遊ぶ（公開候補版 rc.23）](https://manabitane.jp/tsukumogami-tankentai/)**
 
-公開先CIの初回試行で、このHTTPSのURLからゲーム本体・全105画像の配信一致、探索、学習記録の保持、PWAのオフライン再開を確認済み。旧URLとHTTP入口の転送は初回不合格だったため、管理者によるEnforce HTTPS有効化の連絡を受けて同じテストを再実行した。正式版宣言前の判定は [正式公開チェックリスト](docs/release-checklist.md) を参照。
+公開先CIの初回試行で、このHTTPSのURLからゲーム本体・全105画像の配信一致、探索、学習記録の保持、PWAのオフライン再開を確認済み。Enforce HTTPS有効化後の再実行で旧GitHub Pages HTTPS URLから正規HTTPSへの301転送も成功。HTTP直アクセスのみ未解決。正式版宣言前の判定は [正式公開チェックリスト](docs/release-checklist.md) を参照。
 
 小学校3年生を中心にした、昔のくらしと道具の探索型学習ゲーム。既存の [むかしの道具教材](https://manamaru.net/mukashi_dougu#find) とは独立して提供する。
 
@@ -96,9 +96,9 @@
 
 ## Phase 12D-F — 正規HTTPS公開先の確認と転送再検証
 - [公開先CI 47981568172](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/47981568172) の初回試行: 正規HTTPSは200、全コアファイルと105画像の内容一致、ブラウザ探索・スコープ・オフライン再開・学習記録保持に成功。旧URLはHTTPへ301転送、HTTP入口は200のため全体不合格。
-- 管理者からEnforce HTTPSを有効にしたとの連絡を受け、同CIの失敗ジョブを再実行（job 147314230871）。判定基準は変更しない。転送の改善は再実行結果で確認する。
+- 管理者からEnforce HTTPSを有効にしたとの連絡を受け、同CIの失敗ジョブを再実行（job 147314230871）。判定基準は変更しない。再実行では正規HTTPSが200、旧GitHub Pages HTTPS URLが正規HTTPSに301転送し、全コア・105画像・公開ブラウザ/PWAも再度合格。HTTP直アクセスは200のままで全体不合格（2026-12-08 17:22 JST）。
 - 黒電話は文化遺産オンラインの高岡市立博物館蔵「600形A2自動式卓上電話機」（1975年）の資料リンクを再確認済み。正確性の確認できない単体WebPは追加せず、既存の簡略模型と実物資料へのリンクを教材として使用する。未登録の1枠を制作済みとは扱わない。
-- ゲーム本体rc.23、105画像、保存キーは変更なし。物理端末・教員レビュー・転送再検証の合格確認は引き続き必要。
+- ゲーム本体rc.23、105画像、保存キーは変更なし。対象プロジェクト自身のSettings → Pages → Enforce HTTPSも確認対象。親サイト設定は変更済みとの連絡あり。物理端末・教員レビュー・HTTP直アクセスの安全な転送確認は引き続き必要。
 
 ## Phase 12D-E — 独自ドメインの公開経路確認
 - [公開先CI 47973763179](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/47973763179) は標準GitHub Pages URLがHTTPのmanabitane.jpに転送されるため不合格。[3ブラウザCI 47973763021](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/47973763021) は全件成功。

@@ -30,14 +30,16 @@ iPhone/iPad Safari、Android Chrome、学校のChromebookそれぞれで記録�
 ## 公開環境
 - [公開先CI 47973763179](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/47973763179): 標準GitHub Pages URLからhttp://manabitane.jpへの転送により不合格。本体配信・PWA検証には未到達。
 - 親サイト [CNAME](https://github.com/Kou-no1/kou-no1.github.io/blob/main/CNAME) はmanabitane.jp。直接HTTPSの候補: https://manabitane.jp/tsukumogami-tankentai/ （初回公開先CIで直接HTTPSの実動作を確認済み）。
-- 正規HTTPS・旧URL・HTTP入口を個別確認するよう公開先CIを修正。HTTPS降格を拒否し、安全な正規経路があれば全ファイルとPWAを検証する。初回試行の正規HTTPS・本体配信・PWAは合格、転送は不合格。管理者のHTTPS設定変更後の再検証中。こちらからドメイン・DNS・Pages設定は変更していない。
+- 正規HTTPS・旧URL・HTTP入口を個別確認するよう公開先CIを修正。HTTPS降格を拒否し、安全な正規経路があれば全ファイルとPWAを検証する。初回試行の正規HTTPS・本体配信・PWAは合格、転送は不合格。管理者のHTTPS設定変更後の再検証でも正規HTTPS・本体配信・PWA・旧HTTPS URLの転送は合格。HTTP直アクセスのみ不合格。こちらからドメイン・DNS・Pages設定は変更していない。
 - [x] [公開先CI 47981568172](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/47981568172) の初回試行で正規HTTPSの200応答、全コアファイルと105枚の画像の配信内容・MIMEの一致、探索・PWA・オフライン再開・学習記録保持を確認。旧URLとHTTP入口の転送のみ不合格。
 - [x] 管理者から親サイトのEnforce HTTPSを有効化したとの連絡あり。同CIの失敗ジョブを再実行済み。
-- [ ] HTTPSの旧URL・HTTP入口が安全に正規HTTPSへ転送されることを再実行結果で確認。
+- [x] 再実行job 147314230871（2026-12-08 17:22 JST）で旧HTTPS URLから正規HTTPSへの301転送を確認。全コア・105画像・公開ブラウザ/PWAも再度合格。
+- [ ] HTTP直アクセスが正規HTTPSへ転送されること。再実行時点ではHTTP 200のため未合格。
+- [ ] 対象プロジェクト自身の [Pages設定](https://github.com/Kou-no1/tsukumogami-tankentai/settings/pages) のEnforce HTTPSを確認。親サイトで有効化したとの連絡は受領済み。ドメインやDNSの変更は行わない。
 - [x] 新規プロファイルでの公開URL、HTTPS、アプリのサブパス、Service Workerのスコープ、オフライン復帰。
 - [x] index.html、sw.js、manifest.webmanifest、assets/manifest.json、アイコン、全105画像のHTTP配信とMIME、内容の一致。
 - [ ] 旧版キャッシュのある実際の公開環境で更新・オフライン復帰（ローカルCIで更新検証済み）。
 - [ ] GitHub Pages等の実際の公開先を確認し、テスト済みコミットをリリース対象にする。
 - [ ] 別アプリのキャッシュ・学習記録を変更しない。
 
-正規HTTPS経路のゲーム本体・素材・PWAは初回試行で確認済み。転送の再検証、物理端末、教材レビューは残る。黒電話の単体WebPは未採用のままとし、既存の簡略模型と[実物資料（高岡市立博物館蔵）](https://online.bunka.go.jp/heritages/detail/274016)を使用する方針。正式版宣言前に残課題を確認する。
+正規HTTPS経路のゲーム本体・素材・PWAは初回試行で確認済み。旧HTTPS URLの転送は再検証で合格。HTTP直アクセスの転送、物理端末、教材レビューは残る。黒電話の単体WebPは未採用のままとし、既存の簡略模型と[実物資料（高岡市立博物館蔵）](https://online.bunka.go.jp/heritages/detail/274016)を使用する方針。正式版宣言前に残課題を確認する。
