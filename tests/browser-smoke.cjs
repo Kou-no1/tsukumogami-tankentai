@@ -27,6 +27,16 @@ async function readState(page){return page.evaluate(()=>JSON.parse(localStorage.
 async function fit(page,label){const size=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth}));assert(size.scroll<=size.width+2,label+" horizontal overflow: "+JSON.stringify(size))}
 async function shot(page,name){await fit(page,name);await page.screenshot({path:path.join(output,name+".png"),fullPage:true,animations:"disabled"})}
 async function waitFor(page,predicate){await page.waitForFunction(predicate,undefined,{timeout:15000})}
+async function checkActionCards(page,selector,n,label){
+ const metrics=await page.locator(selector).evaluateAll(cards=>{
+  const luminance=css=>{const nums=css.match(/[\d.]+/g)?.slice(0,3).map(Number);if(!nums||nums.length!==3)return null;const linear=nums.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*linear[0]+.7152*linear[1]+.0722*linear[2]};
+  const ratio=(a,b)=>{const x=luminance(a),y=luminance(b);return x===null||y===null?0:(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+  return cards.map(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el),copy=el.querySelector(".action-copy,.chapter-copy"),strong=copy?.querySelector("strong"),small=copy?.querySelector("small");return {w:r.width,h:r.height,overflow:copy&&copy.scrollWidth>copy.clientWidth+2,font:strong?parseFloat(getComputedStyle(strong).fontSize):0,contrast:strong?ratio(getComputedStyle(strong).color,s.backgroundColor):0,descContrast:small?ratio(getComputedStyle(small).color,s.backgroundColor):0,art:!!el.querySelector(".action-art,.chapter-preview"),disabled:el.disabled,label:copy?.innerText||""}});
+ });
+ assert.equal(metrics.length,n,label+" number");
+ assert(metrics.every(m=>m.w>=48&&m.h>=56&&!m.overflow&&m.font>=16&&m.art&&m.label.trim()),label+" geometry and labels "+JSON.stringify(metrics));
+ assert(metrics.filter(m=>!m.disabled).every(m=>m.contrast>=4.5&&m.descContrast>=4.5),label+" readable contrast "+JSON.stringify(metrics));
+}
 async function main(){
  await fs.mkdir(output,{recursive:true});
  const production=JSON.parse(await fs.readFile(path.join(root,"assets","manifest.json"),"utf8"));
@@ -139,12 +149,31 @@ async function main(){
     assert(await page.locator(".museum-stage").isVisible(),"museum CTA survives absent artwork");
     await click(page,'header button[data-view="home"]');
    }
+   await checkActionCards(page,".home-entries button.action-card",4,"home CTA");
    await shot(page,tag+"-title");
    await click(page,'#app button[data-view="museum"]');
    await waitFor(page,()=>{const i=document.querySelector('img[data-art-path="assets/museum.webp"]');return i&&i.complete&&i.naturalWidth>0});
+   await checkActionCards(page,".museum-actions.illustrated-actions button.action-card",4,"museum action cards");
+   await checkActionCards(page,".museum .chapter-card",4,"museum chapter cards");
+   assert.equal(await page.locator(".museum .chapter-card:disabled").count(),3);
+   assert((await page.locator('.museum .chapter-card[data-wing="2"]').innerText()).includes("未解放"));
+   assert.equal(await page.locator('.museum .adventure-guide button.primary').count(),1);
+   if(viewport.width===390){
+    for(const [dest,marker] of [["book",".book-controls"],["friends",".friend-grid"],["memories",".memory-grid"]]){
+     await click(page,'.museum-actions button[data-view="'+dest+'"]');
+     if(dest==="memories"){assert(await page.locator("#app h2").isVisible());assert.equal(await page.evaluate(()=>view),"memories");}
+     else assert(await page.locator(marker).isVisible(),dest+" museum destination");
+     await click(page,'header button[data-view="museum"]');
+    }
+   }
    await shot(page,tag+"-museum");
    await click(page,'header button[data-view="map"]');
    assert(await page.locator('button[data-chapter="2"]').isDisabled());
+   await checkActionCards(page,".chapter-tabs.illustrated-chapters button.chapter-card",4,"map chapter cards");
+   assert.equal(await page.locator('.chapter-card[aria-pressed="true"]').count(),1,"selected chapter");
+   assert((await page.locator('button[data-chapter="2"]').innerText()).includes("未解放"));
+   assert((await page.locator('button[data-room="kama"] .room-action').innerText()).includes("ここを調べる"));
+   await shot(page,tag+"-map-cta");
    await click(page,'button[data-room="kama"]');
    assert(await page.locator('button[data-act="encounter"]').isDisabled());
    assert.equal(await page.locator('.room-steps [aria-current="step"]').count(),1);
@@ -173,6 +202,10 @@ async function main(){
    assert.equal(await page.locator('[data-portrait-choice="restored"]').getAttribute("aria-pressed"),"true");
    assert.equal(await page.locator(".recovery-summary").count(),1,"first regular discovery card");
    assert((await page.locator(".recovery-summary").innerText()).includes("1 / 24"),"first discovery count");
+   assert.equal(await page.locator(".adventure-guide button.primary").count(),1,"recommended next adventure");
+   assert.equal(await page.locator(".adventure-guide [data-resume-room]").getAttribute("data-resume-room"),"wash");
+   assert.equal(await page.locator(".result-actions button.primary").count(),0,"optional navigation is secondary");
+   assert.equal(await page.locator(".result-actions button").count(),3);
    await shot(page,tag+"-discovery");
    await click(page,'header button[data-view="map"]');
    await click(page,'button[data-room="kama"]');
@@ -189,6 +222,9 @@ async function main(){
    await click(page,'header button[data-view="book"]');
    assert.equal(await page.locator('header button[data-view="book"]').getAttribute("aria-current"),"page");
    assert.equal(await page.locator(".book-grid .book-card").count(),24);
+   await checkActionCards(page,".book-mode-cards button.action-card",2,"book mode cards");
+   assert.equal(await page.locator('.book-mode-cards [aria-pressed="true"]').count(),1);
+   assert.equal(await page.locator('.book-mode-cards [data-book-mode="yokai"]').getAttribute("aria-pressed"),"true");
    const beforeFilters=await readState(page);
    await click(page,'button[data-book-chapter="1"]');
    assert.equal(await page.locator(".book-grid .book-card").count(),5);
