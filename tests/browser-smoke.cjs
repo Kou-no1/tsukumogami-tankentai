@@ -40,8 +40,8 @@ async function checkActionCards(page,selector,n,label){
 async function main(){
  await fs.mkdir(output,{recursive:true});
  const production=JSON.parse(await fs.readFile(path.join(root,"assets","manifest.json"),"utf8"));
- assert.equal(production.version,1);assert.equal(production.assets.length,110,"105 existing and 5 modern images");
- const modernIds=["kama","wash","hibachi","andon","iron"];for(const id of modernIds)assert(production.assets.includes("assets/modern-"+id+".webp"),"modern artwork "+id);
+ assert.equal(production.version,1);assert.equal(production.assets.length,116,"105 existing and 11 modern images");
+ const modernIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh"];for(const id of modernIds)assert(production.assets.includes("assets/modern-"+id+".webp"),"modern artwork "+id);
  const restoredIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","abacus","brush","randoseru","kendama","otedama","phone","tv","gramophone","chabudai","icebox","radio","sewing"];
  for(const id of restoredIds)assert(production.assets.includes("assets/restored-"+id+".webp"),"recovered portrait "+id);
  const toolIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","abacus","brush","randoseru","kendama","otedama","tv","gramophone","chabudai","icebox","radio","sewing"];
@@ -490,6 +490,7 @@ async function main(){
     await page.waitForFunction(p=>{const i=document.querySelector('.entry .art img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512},path);
     assert.equal(await page.locator('.life-comparison[data-compare-tool="'+id+'"] .compare-task').count(),2,"offline comparison exhibit "+id);
     if(modernIds.includes(id)){
+     assert.equal(await page.locator(".life-pair.has-pair-art .modern-example").count(),1,"explicit modern example "+id);
      const image=page.locator('.life-artwork[data-compare-era="now"] img[data-art-path="assets/modern-'+id+'.webp"]');await image.scrollIntoViewIfNeeded();
      await page.waitForFunction(p=>{const img=document.querySelector('.life-artwork img[data-art-path="'+p+'"]');return img?.complete&&img.naturalWidth===512&&img.naturalHeight===512&&!img.src.startsWith("blob:")},"assets/modern-"+id+".webp");
     }else assert.equal(await page.locator(".life-pair.has-pair-art").count(),0,"text comparison stays available");
@@ -506,6 +507,10 @@ async function main(){
     await click(page,'#app button[data-entry="'+id+'"]');
     await page.waitForFunction(p=>{const i=document.querySelector('.object-plate img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512},path);
     assert.equal(await page.locator('.life-comparison[data-compare-tool="'+id+'"] .compare-task').count(),2,"offline comparison encyclopedia "+id);
+    if(modernIds.includes(id)){
+     const picture=page.locator('.life-artwork[data-compare-era="now"] img[data-art-path="assets/modern-'+id+'.webp"]');await picture.scrollIntoViewIfNeeded();
+     await page.waitForFunction(p=>{const img=document.querySelector('.life-artwork img[data-art-path="'+p+'"]');return img?.complete&&img.naturalWidth===512&&img.naturalHeight===512},"assets/modern-"+id+".webp");
+    }
    }
    assert.equal((await readState(page)).collected.length,24,"tool views preserve collection");
    console.log("PASS "+tag+"px: twenty-three chapter 1–4 tools in exhibits and encyclopedia offline");
