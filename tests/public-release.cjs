@@ -161,6 +161,43 @@ async function checkBrowser(expected){
   console.log("PASS public browser exploration, scoped PWA and offline collection");
  }finally{await context.close();await browser.close()}
 }
+// A real public HTTP navigation is checked separately from the strict raw HTTP
+// redirect requirement. This exercises the application's recovery guard when
+// the hosting layer still returns an HTTP document. No existing learner data
+// or browser profile is used, and a client redirect never counts as enforcement.
+async function checkPublicHttpRecovery(){
+ const httpBase=new URL(base);httpBase.protocol="http:";
+ const browser=await chromium.launch({headless:true});
+ const context=await browser.newContext({viewport:{width:390,height:844},locale:"ja-JP",serviceWorkers:"block"});
+ const page=await context.newPage(),responses=[],errors=[];
+ const result={status:"running",responses};
+ report.browser.httpRecovery=result;
+ page.on("pageerror",e=>errors.push(String(e)));
+ page.on("response",res=>{
+  const req=res.request();
+  if(req.isNavigationRequest()&&req.frame()===page.mainFrame()){
+   responses.push({url:res.url(),status:res.status()});
+  }
+ });
+ try{
+  // An immediate location.replace may abort the original navigation after the
+  // initial document commits. The canonical URL and secure context are still
+  // required below; unrelated navigation errors must not be ignored.
+  try{await page.goto(httpBase.href,{waitUntil:"commit",timeout:30000})}
+  catch(e){if(!String(e).includes("net::ERR_ABORTED"))throw e}
+  await page.waitForURL(base.href,{waitUntil:"domcontentloaded",timeout:30000});
+  assert.equal(page.url(),base.href,"HTTP browser destination");
+  assert.equal(await page.evaluate(()=>window.isSecureContext),true,"HTTP browser secure context");
+  await wait(page,()=>{const i=document.querySelector('img[data-art-path="assets/title.webp"]');return i?.complete&&i.naturalWidth>0});
+  assert.deepEqual(errors,[],"HTTP entry browser errors");
+  result.final=page.url();
+  result.httpDocumentObserved=responses.some(r=>r.url===httpBase.href&&r.status===200);
+  result.status="pass";
+  console.log("PASS public HTTP browser recovery (does not replace server enforcement) "+JSON.stringify(result));
+ }catch(error){result.status="fail";result.error=String(error.stack||error);throw error}
+ finally{await context.close();await browser.close()}
+}
+
 async function main(){
  await fs.mkdir(output,{recursive:true});
  try{
@@ -170,6 +207,7 @@ async function main(){
   const expected=await checkFiles();
   await checkBrowser(expected);
   report.contentAndPwa="pass";
+  await checkPublicHttpRecovery();
   // Do not mark an insecure legacy or HTTP entrance as release-ready,
   // even when direct HTTPS access is working.
   assert(report.routes.alias.ok,"legacy GitHub Pages link does not safely reach canonical HTTPS");
