@@ -1,0 +1,128 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs/promises");
+const path=require("node:path");
+const {createHash}=require("node:crypto");
+const {chromium}=require("playwright");
+const root=path.resolve(__dirname,"..");
+const output=path.join(root,"artifacts","public-release");
+const base=new URL(process.env.PUBLIC_BASE_URL||"https://kou-no1.github.io/tsukumogami-tankentai/");
+assert.equal(base.protocol,"https:");
+assert(base.pathname.endsWith("/")&&!base.username&&!base.password&&!base.search&&!base.hash,"base URL must be an HTTPS directory");
+const core={
+ "index.html":"text/html","sw.js":"javascript",
+ "manifest.webmanifest":"json","assets/manifest.json":"json",
+ "assets/icon.svg":"image/svg+xml","assets/icon-192.png":"image/png","assets/icon-512.png":"image/png"
+};
+const hash=(data)=>createHash("sha256").update(data).digest("hex");
+const blobHash=(data)=>createHash("sha1").update("blob "+data.length+"\0").update(data).digest("hex");
+const report={base:base.href,checkedAt:new Date().toISOString(),core:[],images:[],browser:{},result:"running"};
+async function get(relative,mime){
+ const url=new URL(relative,base);
+ const res=await fetch(url,{redirect:"follow",signal:AbortSignal.timeout(20000),cache:"no-store"});
+ const actual=new URL(res.url);
+ assert.equal(actual.origin,base.origin,"unexpected redirect origin "+relative);
+ assert(actual.pathname.startsWith(base.pathname),"unexpected redirect path "+relative);
+ assert.equal(res.status,200,"public status "+relative);
+ const type=(res.headers.get("content-type")||"").toLowerCase();
+ assert(type.includes(mime),"public MIME "+relative+": "+type);
+ return Buffer.from(await res.arrayBuffer());
+}
+async function checkFiles(){
+ const expected=JSON.parse(await fs.readFile(path.join(root,"assets/manifest.json"),"utf8"));
+ assert.equal(expected.version,1);assert.equal(expected.assets.length,105);
+ const homepage=await get("./","text/html");
+ for(const [relative,mime] of Object.entries(core)){
+  const actual=relative==="index.html"?homepage:await get(relative,mime);
+  const local=await fs.readFile(path.join(root,relative));
+  assert.equal(hash(actual),hash(local),"public file differs from checked-out release: "+relative);
+  report.core.push({path:relative,bytes:actual.length,sha256:hash(actual)});
+ }
+ const directIndex=await get("index.html","text/html");
+ assert.equal(hash(directIndex),hash(homepage),"directory index and direct HTML differ");
+ let next=0;
+ async function worker(){
+  while(next<expected.assets.length){
+   const relative=expected.assets[next++];
+   assert(/^assets\/[a-z0-9-]+\.webp$/.test(relative),"asset path");
+   const data=await get(relative,"image/webp");
+   assert.equal(blobHash(data),expected.revisions[relative],"published artwork mismatch: "+relative);
+   report.images.push({path:relative,bytes:data.length,revision:blobHash(data)});
+  }
+ }
+ await Promise.all(Array.from({length:4},()=>worker()));
+ assert.equal(report.images.length,expected.assets.length);
+ console.log("PASS public HTTPS/MIME/core bytes and all "+report.images.length+" artwork revisions");
+ return expected;
+}
+async function click(page,selector){await page.locator(selector).first().click()}
+async function wait(page,predicate,arg,timeout=30000){await page.waitForFunction(predicate,arg,{timeout})}
+async function saved(page){return page.evaluate(()=>JSON.parse(localStorage.getItem("tsukumogami:v1")||"null"))}
+async function screenshot(page,name){
+ const width=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
+ assert(width.scroll<=width.client+2,name+" horizontal overflow");
+ await page.screenshot({path:path.join(output,name+".png"),fullPage:true,animations:"disabled"});
+}
+async function checkBrowser(expected){
+ const browser=await chromium.launch({headless:true});
+ const context=await browser.newContext({viewport:{width:390,height:844},locale:"ja-JP",hasTouch:true,reducedMotion:"reduce"});
+ const page=await context.newPage(),errors=[];
+ page.on("pageerror",e=>errors.push(String(e)));
+ try{
+  await page.goto(base.href,{waitUntil:"load"});
+  assert.equal(new URL(page.url()).origin,base.origin);
+  await wait(page,n=>APPROVED_ASSETS.size===n,expected.assets.length);
+  await wait(page,()=>{const i=document.querySelector('img[data-art-path="assets/title.webp"]');return i?.complete&&i.naturalWidth>0});
+  await wait(page,()=>!!navigator.serviceWorker?.controller&&!!pwaRegistration?.active,undefined,60000);
+  const scope=await page.evaluate(()=>pwaRegistration.scope);
+  assert.equal(scope,base.href,"worker scope");
+  assert.equal(await page.evaluate(()=>window.isSecureContext),true);
+  report.browser.scope=scope;
+  await screenshot(page,"public-title");
+  await click(page,'header button[data-view="map"]');
+  assert(await page.locator('button[data-chapter="2"]').isDisabled());
+  await click(page,'button[data-room="kama"]');
+  await click(page,'button[data-clue="0"][data-place="tray"]');
+  await click(page,'button[data-clue="1"][data-place="tray"]');
+  await click(page,'button[data-act="encounter"]');
+  const answer=await page.evaluate(()=>({identity:DATA[0].options.indexOf(DATA[0].tool),usage:DATA[0].answer}));
+  await click(page,'button[data-answer="'+answer.identity+'"]');
+  await click(page,'button[data-answer="'+answer.usage+'"]');
+  const record=await saved(page);
+  assert.deepEqual(record.collected,["kama"]);
+  await screenshot(page,"public-discovery");
+  await click(page,'header button[data-view="settings"]');
+  await click(page,'button[data-act="pwa-prepare"]');
+  await wait(page,n=>!pwaBusy&&document.getElementById("pwa-status")?.textContent.includes("画像 "+n+" / "+n+" 枚を保存しました"),expected.assets.length,180000);
+  const status=await page.evaluate(()=>swRequest("STATUS"));
+  assert.equal(status.ok,true);assert.equal(status.shellReady,true);assert.equal(status.cached,expected.assets.length);
+  report.browser.offlinePrepared=status;
+  // This is a fresh isolated browser's simulated network disconnection,
+  // not a change to the public server or any learner's data.
+  await context.setOffline(true);
+  await page.reload();
+  await wait(page,n=>APPROVED_ASSETS.size===n,expected.assets.length);
+  assert.deepEqual(await saved(page),record,"saved progress after public offline reload");
+  await click(page,'header button[data-view="book"]');
+  const card=page.locator('button[data-entry="kama"]');await card.scrollIntoViewIfNeeded();
+  await wait(page,()=>{const i=document.querySelector('button[data-entry="kama"] img[data-art-path="assets/restored-kama.webp"]');return i?.complete&&i.naturalWidth===512});
+  await card.click();
+  await click(page,'button[data-portrait-choice="original"]');
+  await wait(page,()=>{const i=document.querySelector('[data-portrait-panel="original"] img[data-art-path="assets/yokai-kama.webp"]');return i?.complete&&i.naturalWidth===512});
+  await screenshot(page,"public-offline-collection");
+  assert.deepEqual(errors,[],"public browser JavaScript errors");
+  report.browser.offlineRecordPreserved=true;
+  report.browser.errors=errors;
+  console.log("PASS public browser exploration, scoped PWA and offline collection");
+ }finally{await context.close();await browser.close()}
+}
+async function main(){
+ await fs.mkdir(output,{recursive:true});
+ try{
+  const expected=await checkFiles();
+  await checkBrowser(expected);
+  report.result="pass";
+ }catch(error){report.result="fail";report.error=String(error.stack||error);throw error}
+ finally{await fs.writeFile(path.join(output,"result.json"),JSON.stringify(report,null,2)+"\n")}
+}
+main().catch(e=>{console.error(e);process.exitCode=1});

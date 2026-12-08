@@ -1,0 +1,30 @@
+name: Public release checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/public-release.cjs'
+      - '.github/workflows/public-release-check.yml'
+permissions:
+  contents: read
+jobs:
+  public-site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PUBLIC_BASE_URL: https://kou-no1.github.io/tsukumogami-tankentai/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/public-release.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-release-checks
+          path: artifacts/public-release
+          if-no-files-found: ignore
