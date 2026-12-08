@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, ".."), prefix="/tsukumogami-tankentai/";
 const output=path.join(root,"artifacts","browser-smoke");
 const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".json":"application/json",".webmanifest":"application/manifest+json",".svg":"image/svg+xml",".png":"image/png",".webp":"image/webp"};
 // Explicit origin fault injection: Chromium's page offline emulation need not block worker-owned fetches.
-const blockedPaths=new Set(),blockedHits=new Map();
+const blockedPaths=new Set(),blockedHits=new Map();let servedWorker=null;
 const server=http.createServer(async(req,res)=>{
  try{
   const u=new URL(req.url,"http://localhost");
@@ -18,7 +18,7 @@ const server=http.createServer(async(req,res)=>{
   if(blockedPaths.has(rel)){blockedHits.set(rel,(blockedHits.get(rel)||0)+1);res.writeHead(503,{"content-type":"text/plain","cache-control":"no-store"}).end("simulated network failure");return}
   const file=path.resolve(root,rel);
   if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}
-  const buf=await fs.readFile(file);
+  const buf=rel==="sw.js"&&servedWorker!==null?Buffer.from(servedWorker):await fs.readFile(file);
   res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream","cache-control":"no-cache"}).end(buf);
  }catch{res.writeHead(404).end("not found")}
 });
@@ -43,7 +43,7 @@ async function main(){
  assert.equal(Object.keys(production.rooms).length,24,"all 24 exploration rooms have metadata");
  assert(production.assets.includes("assets/map-town.webp"),"town map must be published");
  for(const id of townIds){assert(production.assets.includes("assets/room-"+id+".webp"),"town room "+id);const m=production.rooms[id];assert(m&&m.hotspots.length===2,"room hotspots "+id);assert(m.hotspots.every(p=>p.length===2&&p.every(v=>Number.isFinite(v)&&v>=10&&v<=90)),"hotspots bounds "+id)}
- const hashes=new Set();for(const p of production.assets){assert(/^assets\/[a-z0-9-]+\.webp$/.test(p),"art path");const raw=await fs.readFile(path.join(root,p));assert.equal(raw.subarray(0,4).toString(),"RIFF");assert.equal(raw.subarray(8,12).toString(),"WEBP");const hash=createHash("sha256").update(raw).digest("hex");assert(!hashes.has(hash),"duplicate art "+p);hashes.add(hash)}
+ const hashes=new Set();for(const p of production.assets){assert(/^assets\/[a-z0-9-]+\.webp$/.test(p),"art path");const raw=await fs.readFile(path.join(root,p));assert.equal(raw.subarray(0,4).toString(),"RIFF");assert.equal(raw.subarray(8,12).toString(),"WEBP");const hash=createHash("sha256").update(raw).digest("hex");assert(!hashes.has(hash),"duplicate art "+p);hashes.add(hash);assert.equal(production.revisions?.[p],createHash("sha1").update("blob "+raw.length+"\0").update(raw).digest("hex"),"asset revision "+p)}
  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
  const url="http://127.0.0.1:"+server.address().port+prefix;
  const browser=await chromium.launch({headless:true});
@@ -233,7 +233,7 @@ async function main(){
      assert.equal(partial.shellReady,true,"cached manifest and game shell remain usable");
      assert.equal(partial.total,production.assets.length);assert.equal(partial.cached,production.assets.length-1);assert.equal(partial.downloaded,0);
      assert((blockedHits.get(missing)||0)>0,"worker really encountered image failure");
-     assert((blockedHits.get(manifestPath)||0)>0,"manifest fetch failure really exercised");
+     assert.equal(blockedHits.get(manifestPath)||0,0,"installed manifest is reused without a network request");
      await click(page,'button[data-act="pwa-prepare"]');
      await page.waitForFunction(()=>!pwaBusy&&document.getElementById("pwa-status")?.textContent.includes("一部の画像を保存できませんでした"));
      assert(!(await page.locator("#pwa-status").textContent()).includes("オフライン準備完了"));
@@ -242,6 +242,16 @@ async function main(){
     assert.equal(repaired.ok,true);assert.equal(repaired.shellReady,true);
     assert.equal(repaired.reused,production.assets.length-1);
     assert.equal(repaired.downloaded,1,"retry saves only missing image");
+    // A missing manifest must be detected independently of a complete image cache.
+    blockedPaths.add(manifestPath);
+    try{
+     assert(await dropCache("shell",manifestPath));
+     const noManifest=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));
+     assert.equal(noManifest.ok,false);assert.equal(noManifest.shellReady,false);
+     assert((blockedHits.get(manifestPath)||0)>0,"missing manifest failure really exercised");
+    }finally{blockedPaths.delete(manifestPath)}
+    const fixedManifest=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));
+    assert.equal(fixedManifest.ok,true);assert.equal(fixedManifest.downloaded,0);
     // A full artwork cache is not sufficient if a core file is missing.
     blockedPaths.add(coreMissing);
     try{
@@ -446,6 +456,64 @@ async function main(){
    await context.close();
    console.log("PASS "+tag+"px: touch layout, explore, ruby, backup, offline, finale and print");
   }
+
+  // Exercise a real worker installation and activation without publishing a dummy release.
+  const context=await browser.newContext({viewport:{width:390,height:844},locale:"ja-JP",reducedMotion:"reduce"});
+  const page=await context.newPage(),errors=[];page.on("pageerror",err=>errors.push(String(err)));page.on("dialog",d=>d.accept());
+  try{
+   await page.goto(url);
+   await waitFor(page,()=>!!navigator.serviceWorker.controller&&!!pwaRegistration?.active);
+   await page.waitForFunction(n=>APPROVED_ASSETS.size===n,production.assets.length);
+   await click(page,'header button[data-view="map"]');
+   await click(page,'button[data-room="kama"]');
+   await click(page,'button[data-clue="0"][data-place="tray"]');
+   await click(page,'button[data-clue="1"][data-place="tray"]');
+   await click(page,'button[data-act="encounter"]');
+   const answer=await page.evaluate(()=>({identity:DATA[0].options.indexOf(DATA[0].tool),usage:DATA[0].answer}));
+   await click(page,'button[data-answer="'+answer.identity+'"]');await click(page,'button[data-answer="'+answer.usage+'"]');
+   await click(page,'header button[data-view="settings"]');
+   const originalState=await readState(page);
+   assert(originalState.collected.includes("kama"));
+   const prepared=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));
+   assert.equal(prepared.ok,true);assert.equal(prepared.cached,production.assets.length);
+   const original=await page.evaluate(()=>swRequest("STATUS"));
+   const wrong="assets/tool-sewing.webp",missing="assets/tool-radio.webp",source="assets/tool-kama.webp";
+   await page.evaluate(async({release,wrong,missing,source})=>{
+    const key=(await caches.keys()).find(k=>k.endsWith(":art:"+release)),cache=await caches.open(key);
+    const response=await cache.match(new URL(source,location.href).href);
+    await cache.put(new URL(wrong,location.href).href,response);
+    await cache.delete(new URL(missing,location.href).href);
+   },{release:original.release,wrong,missing,source});
+   const simulatedRelease=original.release+"-update-test";
+   const workerSource=await fs.readFile(path.join(root,"sw.js"),"utf8");
+   servedWorker=workerSource.replace('const RELEASE="'+original.release+'";','const RELEASE="'+simulatedRelease+'";');
+   assert.notEqual(servedWorker,workerSource);
+   for(const p of production.assets)blockedPaths.add(p);
+   await page.evaluate(()=>pwaRegistration.update());
+   await page.waitForFunction(()=>!!pwaRegistration?.waiting&&updateAvailable,undefined,{timeout:90000});
+   const migrated=await page.evaluate(()=>swRequest("STATUS",pwaRegistration.waiting));
+   assert.equal(migrated.release,simulatedRelease);assert.equal(migrated.shellReady,true);
+   assert.equal(migrated.cached,production.assets.length-2,"only byte-identical images migrate");
+   assert.equal(migrated.ok,false);
+   assert(await page.evaluate(release=>caches.keys().then(keys=>keys.some(k=>k.endsWith(":art:"+release))),original.release),"old cache remains until activation");
+   await Promise.all([page.waitForEvent("load",{timeout:90000}),click(page,'button[data-act="pwa-update"]')]);
+   await waitFor(page,()=>!!navigator.serviceWorker.controller&&!!pwaRegistration?.active);
+   await page.waitForFunction(async release=>(await swRequest("STATUS")).release===release,simulatedRelease,{timeout:90000});
+   assert.deepEqual(await readState(page),originalState,"worker activation preserves learning progress");
+   const status=await page.evaluate(()=>swRequest("STATUS"));
+   assert.equal(status.cached,production.assets.length-2);
+   assert(!(await page.evaluate(release=>caches.keys().then(keys=>keys.some(k=>k.endsWith(":art:"+release))),original.release)),"obsolete cache cleaned after activation");
+   blockedPaths.clear();
+   const repaired=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));
+   assert.equal(repaired.ok,true);assert.equal(repaired.reused,production.assets.length-2);assert.equal(repaired.downloaded,2,"only missing or mismatched images downloaded");
+   await context.setOffline(true);await page.reload();await waitFor(page,()=>document.querySelector("#app h1"));
+   assert.deepEqual(await readState(page),originalState,"offline reopen after update retains record");
+   await page.waitForFunction(n=>APPROVED_ASSETS.size===n,production.assets.length);
+   await click(page,'header button[data-view="book"]');
+   await page.waitForFunction(()=>{const i=document.querySelector('button[data-entry="kama"] img[data-art-path="assets/restored-kama.webp"]');return i&&i.complete&&i.naturalWidth===512});
+   assert.deepEqual(errors,[],"update scenario browser errors");
+   console.log("PASS real worker update: "+migrated.cached+" verified images retained, two repaired, learning record preserved");
+  }finally{blockedPaths.clear();await context.close();servedWorker=null}
  }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

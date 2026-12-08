@@ -1,6 +1,6 @@
 /* Offline shell, same-origin only. User data remains in localStorage. */
 "use strict";
-const RELEASE="1.0.0-rc.22";
+const RELEASE="1.0.0-rc.23";
 const ROOT=new URL(self.registration.scope);
 const PREFIX="tsukumogami:"+ROOT.pathname+":";
 const SHELL=PREFIX+"shell:"+RELEASE;
@@ -15,8 +15,48 @@ async function preload(){
  const shell=await caches.open(SHELL);
  for(const path of CORE){const r=await requestFresh(abs(path));if(!safeResponse(r,coreType(path)))throw new Error("shell "+path);await shell.put(abs(path),r)}
 }
-self.addEventListener("install",e=>e.waitUntil(preload()));
+// Cache migration uses Git's blob content identity, not the filename alone.
+async function matchesRevision(response,revision){
+ if(!safeResponse(response,"image/webp")||typeof revision!=="string"||! /^[0-9a-f]{40}$/.test(revision)||!self.crypto?.subtle)return false;
+ try{
+  const data=new Uint8Array(await response.clone().arrayBuffer());
+  if(data.length<12||data.length>8*1024*1024||String.fromCharCode(...data.subarray(0,4))!=="RIFF"||String.fromCharCode(...data.subarray(8,12))!=="WEBP")return false;
+  const header=new TextEncoder().encode("blob "+data.length+"\0");
+  const bytes=new Uint8Array(header.length+data.length);bytes.set(header);bytes.set(data,header.length);
+  const digest=await self.crypto.subtle.digest("SHA-1",bytes);
+  const actual=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,"0")).join("");
+  return actual===revision;
+ }catch{return false}
+}
+async function migrateArt(){
+ const shell=await caches.open(SHELL),manifest=await cachedManifest(shell),paths=artPaths(manifest);
+ if(!paths||!manifest.revisions||typeof manifest.revisions!=="object")return;
+ const oldKeys=(await caches.keys()).filter(k=>k.startsWith(PREFIX+"art:")&&k!==ART).reverse().slice(0,4);
+ if(!oldKeys.length)return;
+ const previous=await Promise.all(oldKeys.map(k=>caches.open(k))),art=await caches.open(ART);
+ let next=0;
+ async function copyWorker(){
+  while(next<paths.length){
+   const p=paths[next++],key=abs(p),revision=manifest.revisions[p];
+   try{
+    if(await matchesRevision(await art.match(key),revision))continue;
+    for(const cache of previous){
+     const candidate=await cache.match(key);
+     if(await matchesRevision(candidate,revision)){await art.put(key,candidate);break}
+    }
+   }catch{/* Missing, mismatched or quota-limited images are prepared normally. */}
+  }
+ }
+ await Promise.all(Array.from({length:Math.min(4,paths.length)},()=>copyWorker()));
+}
+self.addEventListener("install",e=>e.waitUntil((async()=>{await preload();try{await migrateArt()}catch{/* A valid game shell can still install if artwork migration fails. */}})()));
 self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const k of await caches.keys()){if(k.startsWith(PREFIX)&&k!==SHELL&&k!==ART)await caches.delete(k)}await self.clients.claim()})()));
+async function coreCached(req,path){
+ const cache=await caches.open(SHELL),key=abs(path),type=coreType(path);
+ const old=await cache.match(key);
+ if(safeResponse(old,type))return old;
+ return networkFirst(req,cache,key,type);
+}
 async function networkFirst(req,cache,key,type){
  try{const r=await fetch(req);if(safeResponse(r,type)){try{await cache.put(key,r.clone())}catch{}return r}const old=await cache.match(key);return old||r}catch(e){const old=await cache.match(key);if(old)return old;return new Response("オフラインのため読み込めません。",{status:503,headers:{"content-type":"text/plain; charset=utf-8"}})}
 }
@@ -26,13 +66,15 @@ self.addEventListener("fetch",e=>{
  const path=url.pathname.slice(ROOT.pathname.length);
  if(req.mode==="navigate"){
   if(path!==""&&path!=="index.html")return;
-  e.respondWith((async()=>networkFirst(req,await caches.open(SHELL),abs("index.html"),"text/html"))());return;
+  e.respondWith(coreCached(req,"index.html"));return;
  }
  if(CORE.includes(path)||/^assets\/icon-(?:192|512)\.png$/.test(path)){
-  e.respondWith((async()=>networkFirst(req,await caches.open(SHELL),abs(path),path==="assets/manifest.json"?"json":null))());return;
+  e.respondWith(coreCached(req,path));return;
  }
  if(isArt(path)){
-  e.respondWith((async()=>{const cache=await caches.open(ART);const old=await cache.match(abs(path));if(safeResponse(old,"image/webp"))return old;return networkFirst(req,cache,abs(path),"image/webp")})());return;
+  e.respondWith((async()=>{const cache=await caches.open(ART),key=abs(path);const old=await cache.match(key);if(safeResponse(old,"image/webp"))return old;
+   try{const r=await fetch(req),m=await cachedManifest(await caches.open(SHELL));if(!safeResponse(r,"image/webp")||(m?.revisions?.[path]&&!(await matchesRevision(r,m.revisions[path]))))throw Error("image revision");try{await cache.put(key,r.clone())}catch{}return r}catch{return new Response("画像を読み込めません。",{status:503,headers:{"content-type":"text/plain; charset=utf-8"}})}
+  })());return;
  }
 });
 const artPaths=m=>m?.version===1&&Array.isArray(m.assets)?[...new Set(m.assets.filter(isArt))].slice(0,256):null;
@@ -53,8 +95,8 @@ async function offlineStatus(){
  return {ok:shellReady&&cached===paths.length,shellReady,release:RELEASE,cached,total:paths.length};
 }
 async function prepareOffline(report=()=>{}){
- const shell=await caches.open(SHELL),art=await caches.open(ART);let m;
- try{const r=await timedFetch("assets/manifest.json");if(!safeResponse(r,"json"))throw Error();m=await r.clone().json();if(!artPaths(m))throw Error();await shell.put(abs("assets/manifest.json"),r)}catch{m=await cachedManifest(shell)}
+ const shell=await caches.open(SHELL),art=await caches.open(ART);let m=await cachedManifest(shell);
+ if(!artPaths(m))try{const r=await timedFetch("assets/manifest.json");if(!safeResponse(r,"json"))throw Error();m=await r.clone().json();if(!artPaths(m))throw Error();await shell.put(abs("assets/manifest.json"),r)}catch{m=null}
  const paths=artPaths(m);if(!paths)return {ok:false,shellReady:false,cached:0,total:0,reused:0,downloaded:0};
  // Recover missing core files independently. Keep the validated manifest and any usable saved file.
  for(const p of CORE){
@@ -69,7 +111,7 @@ async function prepareOffline(report=()=>{}){
    const p=paths[next++];try{
     const old=await art.match(abs(p));
     if(safeResponse(old,"image/webp")){reused++;cached++}
-    else{const r=await timedFetch(p);if(!safeResponse(r,"image/webp"))throw Error("image");await art.put(abs(p),r);downloaded++;cached++}
+    else{const r=await timedFetch(p);if(!safeResponse(r,"image/webp")||(m.revisions?.[p]&&!(await matchesRevision(r,m.revisions[p]))))throw Error("image");await art.put(abs(p),r);downloaded++;cached++}
    }catch{/* Retry only this missing image on the next preparation. */}
    checked++;report(snapshot());
   }
