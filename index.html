@@ -551,7 +551,24 @@ nav{gap:8px}nav button{min-height:48px;font-size:16px}
 @media(max-width:540px){.life-pair.has-pair-art{gap:8px}.life-pair.has-pair-art article{padding:8px}.life-pair.has-pair-art article b,.life-pair.has-pair-art article p{font-size:14px;line-height:1.5}.life-pair.has-pair-art article strong{font-size:16px}.life-art-fallback{font-size:12px;padding:4px}}
 /* Phase 13G — make the depicted modern example explicit. */
 .life-pair .modern-example{display:block;font-size:14px;color:#365346;line-height:1.5;margin:4px 0 6px;overflow-wrap:anywhere}
-</style></head><body><div class="shell"><header class="top"><button type="button" class="brand" data-view="home" aria-label="タイトルへ戻る">つくもがみ探検隊<small>忘れられた道具たち</small></button><nav aria-label="メニュー"><button data-view="museum">資料館</button><button data-view="map">探索</button><button data-view="book">図鑑</button><button data-view="friends">仲間</button><button data-view="settings">設定</button></nav></header><main id="app"></main><dialog id="art-viewer" aria-labelledby="art-viewer-title"><div class="art-viewer-head"><h2 id="art-viewer-title">イラストを大きく見る</h2><button type="button" data-art-viewer-close autofocus>閉じる</button></div><div class="art-viewer-stage" tabindex="0" aria-label="イラスト表示領域"><img id="art-viewer-image" alt=""></div><div class="art-viewer-actions" role="group" aria-label="表示倍率"><button type="button" data-art-scale="fit" aria-pressed="true">全体を見る</button><button type="button" data-art-scale="zoom" aria-pressed="false">拡大して見る</button></div><p class="note">拡大すると画像を上下左右に動かせるよ。学習用のイラストです。</p><p id="art-viewer-status" role="status"></p></dialog><footer>まなびたね · 全四章・終章 v1.0.0-rc.33　妖怪の名前と物語は創作です。</footer></div>
+
+/* Phase 13J — exact, working calculator model (not generated artwork). */
+.life-pair.has-calculator{grid-template-columns:repeat(2,minmax(0,1fr))}
+.calc-model{margin:10px 0;padding:10px;border:2px solid #87978e;border-radius:12px;background:linear-gradient(145deg,#f6f1e4,#c2c6bb);color:#25332b;box-shadow:0 3px 0 #687c70}
+.calc-display{min-height:68px;padding:8px 10px;margin-bottom:10px;border:2px solid #788a7e;border-radius:8px;background:#cfddbd;color:#20372a;text-align:right}
+.calc-history{display:block;min-height:1.4em;font-size:14px;overflow-wrap:anywhere}
+.calc-result{display:block;font-size:clamp(22px,4vw,32px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25;overflow-wrap:anywhere}
+.calc-keypad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.calc-keypad button{font-size:20px;line-height:1.2;min-height:52px;padding:5px 2px;border-radius:7px;background:#35454c;color:#fff5dd;border:1px solid #142a2f;box-shadow:0 2px 0 #17272b;touch-action:manipulation}
+.calc-keypad button[data-calc-key="clear"]{background:#805b49}
+.calc-keypad button[data-calc-key="equals"]{background:#365d50}
+.calc-keypad button:focus-visible{outline:3px solid #121f23;outline-offset:2px}
+.calc-keypad button:active{transform:translateY(1px);box-shadow:none}
+.calc-model .calc-message{min-height:2.8em;color:#273e32;font-size:15px;line-height:1.5;margin:10px 0 0}
+.life-pair .calc-note{font-size:14px;color:#365346;line-height:1.6}
+@media(max-width:760px){.life-pair.has-calculator{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.calc-keypad button:active{transform:none}}
+</style></head><body><div class="shell"><header class="top"><button type="button" class="brand" data-view="home" aria-label="タイトルへ戻る">つくもがみ探検隊<small>忘れられた道具たち</small></button><nav aria-label="メニュー"><button data-view="museum">資料館</button><button data-view="map">探索</button><button data-view="book">図鑑</button><button data-view="friends">仲間</button><button data-view="settings">設定</button></nav></header><main id="app"></main><dialog id="art-viewer" aria-labelledby="art-viewer-title"><div class="art-viewer-head"><h2 id="art-viewer-title">イラストを大きく見る</h2><button type="button" data-art-viewer-close autofocus>閉じる</button></div><div class="art-viewer-stage" tabindex="0" aria-label="イラスト表示領域"><img id="art-viewer-image" alt=""></div><div class="art-viewer-actions" role="group" aria-label="表示倍率"><button type="button" data-art-scale="fit" aria-pressed="true">全体を見る</button><button type="button" data-art-scale="zoom" aria-pressed="false">拡大して見る</button></div><p class="note">拡大すると画像を上下左右に動かせるよ。学習用のイラストです。</p><p id="art-viewer-status" role="status"></p></dialog><footer>まなびたね · 全四章・終章 v1.0.0-rc.34　妖怪の名前と物語は創作です。</footer></div>
 <script>
 "use strict";
 // An app-level recovery link, not a replacement for server-side HTTPS enforcement.
@@ -961,13 +978,58 @@ function compareArtwork(path,alt,era){
  if(!path||!APPROVED_ASSETS.has(path))return "";
  return '<div class="life-artwork" data-compare-era="'+era+'">'+overlayAsset(path,alt+'（学習用イラスト）','<div class="life-art-fallback">画像がなくても、下の説明でくらべられるよ。</div>',"life-art-frame","lazy")+'</div>';
 }
+
+/* A two-operand calculator teaching model. All values live only in the current DOM view. */
+const CALC_OPERATORS=Object.freeze({add:"+",sub:"−",mul:"×",div:"÷"});
+const CALC_KEYS=Object.freeze([["7","7"],["8","8"],["9","9"],["div","÷","わる"],["4","4"],["5","5"],["6","6"],["mul","×","かける"],["1","1"],["2","2"],["3","3"],["sub","−","ひく"],["0","0"],["clear","C","はじめから"],["equals","＝","こたえを見る"],["add","＋","たす"]]);
+const calculatorState=new WeakMap();
+function freshCalculator(){return {input:"0",left:null,op:null,waiting:false,finished:false,error:false,history:"",message:"7 ＋ 5 ＝ を試してみよう。"}}
+function calculatorStep(previous,key){
+ const s={...previous};
+ if(key==="clear")return freshCalculator();
+ if(!CALC_KEYS.some(k=>k[0]===key))return s;
+ if(/^[0-9]$/.test(key)){
+  if(s.error||s.finished){Object.assign(s,freshCalculator());}
+  const next=s.waiting||s.input==="0"?key:s.input+key;
+  if(next.length>6)return {...s,message:"入力は6けたまでだよ。Cでやり直せるよ。"};
+  return {...s,input:next,waiting:false,message:s.op?"＝ を押すと答えが出るよ。":"数字を入れたよ。計算の記号を選ぼう。"};
+ }
+ if(Object.prototype.hasOwnProperty.call(CALC_OPERATORS,key)){
+  if(s.error)return {...s,message:"Cを押してはじめから試そう。"};
+  if(s.op&&!s.waiting)return {...s,message:"まず ＝ で答えを確かめよう。"};
+  const left=Number(s.input);
+  return {...s,left,op:key,waiting:true,finished:false,history:s.input+" "+CALC_OPERATORS[key],message:"次の数を入れよう。"};
+ }
+ if(key!=="equals"||s.error)return s;
+ if(!s.op||s.waiting)return {...s,message:"数字と計算の記号を入れてから ＝ を押そう。"};
+ const right=Number(s.input),a=s.left;
+ const history=String(a)+" "+CALC_OPERATORS[s.op]+" "+s.input+" ＝";
+ if(s.op==="div"&&right===0)return {...freshCalculator(),input:"計算できない",history,error:true,message:"0でわることはできないよ。Cを押してやり直そう。"};
+ const value=s.op==="add"?a+right:s.op==="sub"?a-right:s.op==="mul"?a*right:a/right;
+ if(!Number.isFinite(value)||Math.abs(value)>999999999999)return {...freshCalculator(),input:"けたが多い",history,error:true,message:"答えが大きすぎるよ。Cでやり直そう。"};
+ const rounded=Number(value.toFixed(6)),approx=rounded!==value;
+ return {...freshCalculator(),input:String(rounded),finished:true,history:history+(approx?" 約":""),message:approx?"小数第6位までの近い値を表示したよ。":"答えが出たよ。そろばんと同じように数の計算ができるね。"};
+}
+function calculatorModel(){
+ return '<div class="calc-model" data-calc-model aria-label="電卓の操作模型"><div class="calc-display"><span class="calc-history" data-calc-history aria-hidden="true">　</span><output class="calc-result" data-calc-result aria-label="表示された数" aria-live="polite">0</output></div><div class="calc-keypad" role="group" aria-label="電卓のキー">'+CALC_KEYS.map(([key,label,spoken])=>'<button type="button" data-calc-key="'+key+'" aria-label="'+(spoken||label)+'">'+label+'</button>').join("")+'</div><p class="calc-message" data-calc-message role="status">7 ＋ 5 ＝ を試してみよう。</p></div><p class="calc-note">操作模型：電卓のキーで1つの計算を試せるよ。実物の機種とは異なります。入力・答えは保存も送信もしません。</p>';
+}
+function handleCalculator(b){
+ const model=b.closest("[data-calc-model]"),panel=b.closest(".life-comparison");
+ if(!model||!panel||panel.dataset.compareTool!=="abacus"||!state.collected.includes("abacus")||!app.contains(model))return;
+ const s=calculatorStep(calculatorState.get(model)||freshCalculator(),b.dataset.calcKey);
+ calculatorState.set(model,s);
+ model.querySelector("[data-calc-result]").textContent=s.input;
+ model.querySelector("[data-calc-history]").textContent=s.history||"　";
+ model.querySelector("[data-calc-message]").textContent=s.message;
+}
+
 function compareMission(t){
  const row=LIFE_COMPARE[t.id];if(!row||!state.collected.includes(t.id))return "";
  const tasks=t.id==="otedama"?[{kind:"same",text:row[0]},{kind:"same",text:"布の袋を使う遊びが、今も受け継がれている"}]:[{kind:"same",text:row[0]},{kind:"change",text:row[2]}];
  if(DATA.indexOf(t)%2)tasks.reverse();
  const modernPath=ART_SLOTS.modern[t.id],oldPath=ART_SLOTS.tools[t.id],hasPair=APPROVED_ASSETS.has(modernPath)&&APPROVED_ASSETS.has(oldPath);
- const oldPicture=hasPair?compareArtwork(oldPath,t.tool,"old"):"",nowPicture=hasPair?compareArtwork(modernPath,MODERN_ART_LABELS[t.id]||t.now,"now"):"";
- return '<section class="life-comparison" data-compare-tool="'+t.id+'" aria-label="昔と今のくらべるミッション"><h3>昔と今をくらべよう</h3><p>道具が変わっても、同じことをするために使う場合があるよ。今も使われている昔の道具もあるね。</p><div class="life-pair '+(hasPair?"has-pair-art":"")+'"><article><b>昔の使い方</b>'+oldPicture+'<strong>'+t.tool+'</strong><p>'+row[1]+'</p></article><article><b>今の使い方・受け継がれ方</b>'+nowPicture+(hasPair?'<small class="modern-example">絵の例：'+MODERN_ART_LABELS[t.id]+'</small>':"")+'<strong>'+t.now+'</strong><p>'+row[2]+'</p></article></div>'+(hasPair?'<p class="life-art-note">イラストは道具の一例を表した学習用イメージです。'+(t.id==="phone"?"黒電話のダイヤルの数字は省略しています。実物の写真と下の体験模型で確かめよう。":"")+'</p>':"")+'<div class="life-mission"><h4>くらべるミッション</h4><p>次の文は、昔と今で変わらないことかな？ それとも、使い方や道具が変わったことかな？ 何度でも考え直せるよ。記録には保存しない練習だよ。</p>'+tasks.map((q,i)=>'<article class="compare-task" data-compare-task="'+i+'" data-compare-kind="'+q.kind+'"><p class="compare-statement">'+(i+1)+'　'+q.text+'</p><div class="compare-options" role="group" aria-label="文 '+(i+1)+' の分類"><button type="button" data-compare-choice="same" aria-pressed="false">変わらないこと</button><button type="button" data-compare-choice="change" aria-pressed="false">変わったこと</button></div><p class="compare-feedback" role="status" aria-live="polite"></p></article>').join("")+'<p class="compare-overall" role="status">できた数　0 / '+tasks.length+'</p><button type="button" class="compare-reset" data-compare-reset>もう一度考える</button></div></section>';
+ const isCalculator=t.id==="abacus",oldPicture=hasPair||isCalculator?compareArtwork(oldPath,t.tool,"old"):"",nowPicture=isCalculator?calculatorModel():hasPair?compareArtwork(modernPath,MODERN_ART_LABELS[t.id]||t.now,"now"):"";
+ return '<section class="life-comparison" data-compare-tool="'+t.id+'" aria-label="昔と今のくらべるミッション"><h3>昔と今をくらべよう</h3><p>道具が変わっても、同じことをするために使う場合があるよ。今も使われている昔の道具もあるね。</p><div class="life-pair '+(isCalculator?"has-calculator":hasPair?"has-pair-art":"")+'"><article><b>昔の使い方</b>'+oldPicture+'<strong>'+t.tool+'</strong><p>'+row[1]+'</p></article><article><b>今の使い方・受け継がれ方</b>'+nowPicture+(hasPair?'<small class="modern-example">絵の例：'+MODERN_ART_LABELS[t.id]+'</small>':"")+'<strong>'+t.now+'</strong><p>'+row[2]+'</p></article></div>'+(hasPair?'<p class="life-art-note">イラストは道具の一例を表した学習用イメージです。'+(t.id==="phone"?"黒電話のダイヤルの数字は省略しています。実物の写真と体験模型で確かめよう。":"")+'</p>':"")+'<div class="life-mission"><h4>くらべるミッション</h4><p>次の文は、昔と今で変わらないことかな？ それとも、使い方や道具が変わったことかな？ 何度でも考え直せるよ。記録には保存しない練習だよ。</p>'+tasks.map((q,i)=>'<article class="compare-task" data-compare-task="'+i+'" data-compare-kind="'+q.kind+'"><p class="compare-statement">'+(i+1)+'　'+q.text+'</p><div class="compare-options" role="group" aria-label="文 '+(i+1)+' の分類"><button type="button" data-compare-choice="same" aria-pressed="false">変わらないこと</button><button type="button" data-compare-choice="change" aria-pressed="false">変わったこと</button></div><p class="compare-feedback" role="status" aria-live="polite"></p></article>').join("")+'<p class="compare-overall" role="status">できた数　0 / '+tasks.length+'</p><button type="button" class="compare-reset" data-compare-reset>もう一度考える</button></div></section>';
 }
 function handleCompareMission(button){
  const panel=button.closest(".life-comparison");if(!panel||!app.contains(panel)||!state.collected.includes(panel.dataset.compareTool))return;
@@ -1201,7 +1263,7 @@ async function activatePWA(){if(pwaBusy||!pwaRegistration?.waiting||!confirm("�
 
 function settings(){return '<section class="panel pad settings"><h2>設定</h2><label><input type="checkbox" data-setting="bright" '+(state.bright?"checked":"")+'>明るい画面（こわさをやわらげる）</label><label><input type="checkbox" data-setting="calm" '+(state.calm?"checked":"")+'>動きを少なくする</label><label><input type="checkbox" data-setting="sound" '+(state.sound?"checked":"")+'>効果音を鳴らす（初期設定はオフ）</label><label><input type="checkbox" data-setting="ruby" '+(state.ruby?"checked":"")+'>主要なことばにふりがなをつける</label><p>効果音は小さな電子音です。記録はこの端末に保存されます。名前や個人情報は必要ありません。</p><p class="note">正式イラスト '+APPROVED_ASSETS.size+' / '+ART_ALLOWLIST.size+' 枚を読み込み対象に設定しています。未登録の素材は試作イラストで表示されます。</p>'+artPackPanel()+backupPanel()+pwaPanel()+'<section class="settings-section"><h3>記録の初期化</h3><p>消去の前に、記録ファイルを保存しておくことをおすすめします。</p><button data-act="reset">記録を初期化する</button></section></section>'}
 function render(focus=false){document.body.classList.toggle("bright",state.bright);document.body.classList.toggle("calm",state.calm);app.innerHTML=({home:title,museum,map,room,book,friends,memories,settings,museumTalk,exhibit,rice:riceScene,rare:rareView,bonus:bonusView,evolution:evolutionView,festival:festivalView,certificate:certificateView,detail:()=>'<section class="panel pad">'+(detailOrigin==="book"?bookReturn(current.id):"")+entry(current)+bookBrowse(current,"yokai")+'<div class="actions">'+(detailOrigin==="exhibit"?'<button data-exhibit="'+current.id+'">道具展示へ戻る</button>':"")+'<button data-view="book" data-return-item="'+current.id+'">図鑑に戻る</button></div></section>'})[view]()+(!saveOk?'<p role="status" class="note">端末に記録を保存できません。画面を閉じる前に設定から記録ファイルを保存してね。</p>':'')+(saveWarning?'<p role="status" class="note">'+saveWarning+'</p>':'');discoveryMotion=false;encounterMotion=false;rareDiscoveryMotion=false;applyRuby();updateNavigation();if(focus){const h=app.querySelector("h1,h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}window.scrollTo(0,0)}}
-document.addEventListener("click",e=>{if(INSECURE_PUBLIC_ENTRY)return;const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;if(d.compareChoice!==undefined||d.compareReset!==undefined){handleCompareMission(b);return}if(d.artZoom){openArtViewer(b);return}if(d.artViewerClose!==undefined){document.getElementById("art-viewer")?.close();return}if(d.artScale){setArtScale(d.artScale);return}if(d.bookNeighbor){openBookNeighbor(d);return}if(d.view==="book"&&d.returnItem){returnToBook(d.returnItem);return}if(d.resumeRoom){openAdventureRoom(DATA.find(t=>t.id===d.resumeRoom));return}if(d.bookChapter!==undefined||d.bookMode!==undefined||d.bookStatus!==undefined){handleBookFilter(b,d);return}if(d.portraitChoice!==undefined){handlePortraitChoice(b);return}if(d.phoneDigit!==undefined||d.act==="phone-reset"){handlePhoneLab(b,d);return}if(d.view){newlyFound=false;view=d.view;render(true);return}
+document.addEventListener("click",e=>{if(INSECURE_PUBLIC_ENTRY)return;const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;if(d.calcKey!==undefined){handleCalculator(b);return}if(d.compareChoice!==undefined||d.compareReset!==undefined){handleCompareMission(b);return}if(d.artZoom){openArtViewer(b);return}if(d.artViewerClose!==undefined){document.getElementById("art-viewer")?.close();return}if(d.artScale){setArtScale(d.artScale);return}if(d.bookNeighbor){openBookNeighbor(d);return}if(d.view==="book"&&d.returnItem){returnToBook(d.returnItem);return}if(d.resumeRoom){openAdventureRoom(DATA.find(t=>t.id===d.resumeRoom));return}if(d.bookChapter!==undefined||d.bookMode!==undefined||d.bookStatus!==undefined){handleBookFilter(b,d);return}if(d.portraitChoice!==undefined){handlePortraitChoice(b);return}if(d.phoneDigit!==undefined||d.act==="phone-reset"){handlePhoneLab(b,d);return}if(d.view){newlyFound=false;view=d.view;render(true);return}
 if(d.act==="art-pack-select"){if(view==="settings"&&!artBusy)document.getElementById("art-pack-file")?.click();return}
 if(d.act==="art-pack-clear"){if(view==="settings")clearLocalArt();return}
 if(d.act==="backup-export"){if(view!=="settings")return;exportBackup();render();return}

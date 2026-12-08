@@ -122,6 +122,18 @@ async function main(){
   await shot(page,"offline-exploration");
   const cached=await allImages(page,production.assets);
   assert.equal(cached,production.assets.length,"all images remain available during origin failure");
+  // Synthetic record in this isolated browser only; no production profile.
+  await page.evaluate(()=>{state=normalize({...state,collected:DATA.filter(t=>t.chapter<=3).map(t=>t.id)});save();render()});
+  const calcBefore=await state(page);
+  await click(page,'header button[data-view="museum"]');
+  await click(page,'button[data-wing="3"]');
+  await click(page,'button[data-exhibit="abacus"]');
+  const calcAfterNavigation=await state(page);
+  for(const key of ["7","mul","8","equals"])await click(page,'[data-calc-key="'+key+'"]');
+  assert.equal(await page.locator("[data-calc-result]").textContent(),"56");
+  assert.deepEqual(await state(page),calcAfterNavigation,"calculator exercise preserves record");
+  assert.deepEqual(calcAfterNavigation.collected,calcBefore.collected);
+  await page.setViewportSize({width:320,height:720});await shot(page,"narrow-calculator");await page.setViewportSize(viewport);
   assert.deepEqual(errors,[],engine+" JavaScript errors");
   console.log("PASS "+engine+": "+cached+" images and PWA offline");
  }finally{originDown=false;await context.close();await browser.close()}

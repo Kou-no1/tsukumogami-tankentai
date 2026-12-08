@@ -496,7 +496,24 @@ async function main(){
      await page.waitForFunction(p=>{const img=document.querySelector('.life-artwork img[data-art-path="'+p+'"]');return img?.complete&&img.naturalWidth===512&&img.naturalHeight===512&&!img.src.startsWith("blob:")},"assets/modern-"+id+".webp");
     }else{
      assert.equal(await page.locator(".life-pair.has-pair-art").count(),0,"text comparison stays available");
-     if(id==="abacus"){assert.equal(await page.locator(".life-comparison .life-pair article").count(),2);assert.equal(await page.locator(".life-comparison .compare-task").count(),2,"calculator text practice remains available");}
+     if(id==="abacus"){
+      assert.equal(await page.locator(".life-comparison .life-pair article").count(),2);
+      assert.equal(await page.locator(".life-pair.has-calculator [data-calc-model]").count(),1);
+      assert.equal(await page.locator(".life-comparison .compare-task").count(),2,"calculator comparison practice remains available");
+      const keys=await page.locator("[data-calc-key]").evaluateAll(xs=>xs.map(x=>x.dataset.calcKey));
+      assert.deepEqual(keys,["7","8","9","div","4","5","6","mul","1","2","3","sub","0","clear","equals","add"]);
+      const before=await readState(page),type=async keys=>{for(const k of keys)await click(page,'[data-calc-key="'+k+'"]')};
+      const result=()=>page.locator("[data-calc-result]").textContent();
+      for(const [input,want] of [[["7","add","5","equals"],"12"],[["clear","9","sub","1","2","equals"],"-3"],[["clear","7","mul","8","equals"],"56"],[["clear","8","div","2","equals"],"4"],[["clear","1","div","3","equals"],"0.333333"]]){
+       await type(input);assert.equal(await result(),want,"calculator arithmetic "+input.join(" "));
+      }
+      assert((await page.locator("[data-calc-history]").textContent()).includes("約"),"rounded division marked approximate");
+      await type(["clear","9","div","0","equals"]);assert.equal(await result(),"計算できない");
+      await type(["clear","0"]);assert.equal(await result(),"0");
+      assert.deepEqual(await readState(page),before,"calculator never alters learning record");
+      if(viewport.width===390){await page.setViewportSize({width:320,height:720});await shot(page,"320-calculator");assert(await page.locator("[data-calc-key]").evaluateAll(xs=>xs.every(x=>{const r=x.getBoundingClientRect();return r.width>=48&&r.height>=48})),"calculator touch targets");await page.setViewportSize(viewport)}
+      await type(["clear"]);
+     }
     }
 
     if(viewport.width===390){
@@ -514,7 +531,7 @@ async function main(){
     if(modernIds.includes(id)){
      const picture=page.locator('.life-artwork[data-compare-era="now"] img[data-art-path="assets/modern-'+id+'.webp"]');await picture.scrollIntoViewIfNeeded();
      await page.waitForFunction(p=>{const img=document.querySelector('.life-artwork img[data-art-path="'+p+'"]');return img?.complete&&img.naturalWidth===512&&img.naturalHeight===512},"assets/modern-"+id+".webp");
-    }
+    }else if(id==="abacus"){assert.equal(await page.locator("[data-calc-model]").count(),1);assert.equal(await page.locator("[data-calc-result]").textContent(),"0","fresh model in encyclopedia");}
    }
    assert.equal((await readState(page)).collected.length,24,"tool views preserve collection");
    console.log("PASS "+tag+"px: twenty-four chapter 1–4 tools in exhibits and encyclopedia offline");
@@ -585,7 +602,9 @@ async function main(){
    assert.equal(await page.locator(".phone-source").getAttribute("href"),"https://online.bunka.go.jp/heritages/detail/274016");
    assert((await page.locator("[data-phone-source-note]").textContent()).includes("1975"));
    assert((await page.locator(".phone-lab").textContent()).includes("正確に再現したものではありません"));
-   assert((await page.locator("#app").textContent()).includes("簡略図"));
+   assert((await page.locator(".entry .paper").textContent()).includes("黒電話の外観イメージ"),"new phone exterior label");
+   assert((await page.locator(".entry .paper").textContent()).includes("数字は省略"),"phone exterior is not a precise dial diagram");
+   await page.waitForFunction(()=>{const img=document.querySelector('.entry .art img[data-art-path="assets/tool-phone.webp"]');return img?.complete&&img.naturalWidth===512&&img.naturalHeight===512});
    for(const n of [1,2,3])await click(page,'button[data-phone-digit="'+n+'"]');
    assert.equal(await page.locator("[data-phone-output]").textContent(),"123");
    assert((await page.locator("[data-phone-status]").textContent()).includes("できた"));
