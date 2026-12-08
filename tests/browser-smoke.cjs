@@ -40,7 +40,8 @@ async function checkActionCards(page,selector,n,label){
 async function main(){
  await fs.mkdir(output,{recursive:true});
  const production=JSON.parse(await fs.readFile(path.join(root,"assets","manifest.json"),"utf8"));
- assert.equal(production.version,1);assert(production.assets.length>=105,"at least 105 published artwork files must be present");
+ assert.equal(production.version,1);assert.equal(production.assets.length,110,"105 existing and 5 modern images");
+ const modernIds=["kama","wash","hibachi","andon","iron"];for(const id of modernIds)assert(production.assets.includes("assets/modern-"+id+".webp"),"modern artwork "+id);
  const restoredIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","abacus","brush","randoseru","kendama","otedama","phone","tv","gramophone","chabudai","icebox","radio","sewing"];
  for(const id of restoredIds)assert(production.assets.includes("assets/restored-"+id+".webp"),"recovered portrait "+id);
  const toolIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","abacus","brush","randoseru","kendama","otedama","tv","gramophone","chabudai","icebox","radio","sewing"];
@@ -283,6 +284,11 @@ async function main(){
    assert.equal(await page.locator(".book-browse button:disabled").count(),2,"single discovered item");
    const beforeZoom=await readState(page);
    assert.equal(await page.locator('.life-comparison[data-compare-tool="kama"] .compare-task').count(),2);
+   for(const [era,asset] of [["old","tool-kama"],["now","modern-kama"]]){
+    const image=page.locator('.life-artwork[data-compare-era="'+era+'"] img[data-art-path="assets/'+asset+'.webp"]');await image.scrollIntoViewIfNeeded();await page.waitForFunction(p=>{const img=document.querySelector('.life-artwork img[data-art-path="'+p+'"]');return img?.complete&&img.naturalWidth===512&&img.naturalHeight===512},"assets/"+asset+".webp");
+   }
+   assert.equal(await page.locator(".life-pair.has-pair-art").count(),1);
+   if(viewport.width===390){await page.setViewportSize({width:320,height:720});await shot(page,"320-life-art-pair");await page.setViewportSize(viewport)}
    assert(await page.evaluate(()=>DATA.length===24&&DATA.every(t=>LIFE_COMPARE[t.id]?.length===3)&&Object.keys(LIFE_COMPARE).length===24),"all normal tools have comparison content");
    assert(await page.locator(".compare-options button").evaluateAll(els=>els.every(el=>el.getBoundingClientRect().height>=56&&parseFloat(getComputedStyle(el).fontSize)>=16)));
    await click(page,'[data-compare-task="0"] button[data-compare-choice="change"]');
@@ -483,6 +489,11 @@ async function main(){
     await click(page,'button[data-exhibit="'+id+'"]');
     await page.waitForFunction(p=>{const i=document.querySelector('.entry .art img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512},path);
     assert.equal(await page.locator('.life-comparison[data-compare-tool="'+id+'"] .compare-task').count(),2,"offline comparison exhibit "+id);
+    if(modernIds.includes(id)){
+     const image=page.locator('.life-artwork[data-compare-era="now"] img[data-art-path="assets/modern-'+id+'.webp"]');await image.scrollIntoViewIfNeeded();
+     await page.waitForFunction(p=>{const img=document.querySelector('.life-artwork img[data-art-path="'+p+'"]');return img?.complete&&img.naturalWidth===512&&img.naturalHeight===512&&!img.src.startsWith("blob:")},"assets/modern-"+id+".webp");
+    }else assert.equal(await page.locator(".life-pair.has-pair-art").count(),0,"text comparison stays available");
+
     if(viewport.width===390){
      const answerKinds=await page.locator(".compare-task").evaluateAll(els=>els.map(el=>el.dataset.compareKind));
      const old=await readState(page);
