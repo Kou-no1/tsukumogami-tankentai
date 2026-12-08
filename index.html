@@ -464,7 +464,49 @@ nav{gap:8px}nav button{min-height:48px;font-size:16px}
  .chapter-card .chapter-preview{height:60px}
  .book-mode-cards{grid-template-columns:1fr}
 }
-</style></head><body><div class="shell"><header class="top"><button type="button" class="brand" data-view="home" aria-label="タイトルへ戻る">つくもがみ探検隊<small>忘れられた道具たち</small></button><nav aria-label="メニュー"><button data-view="museum">資料館</button><button data-view="map">探索</button><button data-view="book">図鑑</button><button data-view="friends">仲間</button><button data-view="settings">設定</button></nav></header><main id="app"></main><dialog id="art-viewer" aria-labelledby="art-viewer-title"><div class="art-viewer-head"><h2 id="art-viewer-title">イラストを大きく見る</h2><button type="button" data-art-viewer-close autofocus>閉じる</button></div><div class="art-viewer-stage" tabindex="0" aria-label="イラスト表示領域"><img id="art-viewer-image" alt=""></div><div class="art-viewer-actions" role="group" aria-label="表示倍率"><button type="button" data-art-scale="fit" aria-pressed="true">全体を見る</button><button type="button" data-art-scale="zoom" aria-pressed="false">拡大して見る</button></div><p class="note">拡大すると画像を上下左右に動かせるよ。学習用のイラストです。</p><p id="art-viewer-status" role="status"></p></dialog><footer>まなびたね · 全四章・終章 v1.0.0-rc.26　妖怪の名前と物語は創作です。</footer></div>
+
+/* Phase 13C: numbered evidence notebook, readable prompts and calm feedback. */
+.room-steps{gap:8px;margin:10px 0 14px}
+.room-steps li{font-size:16px;min-height:66px;padding:6px 4px;overflow-wrap:anywhere}
+.room-steps li b{width:28px;height:28px;font-size:16px}
+.room-instruction{font-size:18px;line-height:1.65;margin:8px 0 10px;color:#fff0d3;font-weight:700}
+.evidence-meter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.evidence-meter>strong{font-size:18px;color:#f6dfad}
+.evidence-meter .clue-pips{margin:0;gap:8px}
+.evidence-meter .clue-pips span{font-size:14px;padding:4px 9px}
+.clue-tray .clue-card{align-items:center;min-height:72px}
+.clue-card .clue-copy{min-width:0;display:block;overflow-wrap:anywhere}
+.clue-card .clue-copy strong{display:block;font-size:18px;line-height:1.45}
+.clue-card .clue-copy small{display:block;font-size:14px;color:#f3dcae;line-height:1.45}
+.clue-card.found .clue-copy small{color:#d9f9e3}
+.evidence-notebook{margin:14px 0;padding:14px;border:1px solid #a58c64;border-radius:12px;background:#192b30}
+.evidence-notebook h3{font-size:18px;color:#f7dfac;margin:0 0 8px}
+.evidence-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.evidence-list li{min-width:0;border:1px dashed #8e8976;border-radius:9px;padding:10px;background:#23373a;color:#f6e7cb}
+.evidence-list li.is-found{background:#eaddba;color:#292f28;border:1px solid #b89e6d}
+.evidence-list .evidence-label{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;line-height:1.45;margin:0 0 5px}
+.evidence-label .evidence-number{display:grid;flex:0 0 27px;height:27px;place-items:center;border-radius:50%;border:1px solid currentColor}
+.evidence-list p{margin:0;font-size:17px;line-height:1.65;overflow-wrap:anywhere}
+.evidence-feedback{font-size:16px;line-height:1.6;margin:10px 0 0;color:#f7dfac}
+.room-next{gap:8px;margin-top:12px}
+.room-next small{font-size:16px;line-height:1.5}
+.room-next button:disabled{opacity:1;background:#2a3a3e;color:#d8cbb0;border-style:dashed;box-shadow:none}
+.room-next button:not(:disabled){min-height:64px}
+.quiz-prompt{font-size:19px;font-weight:700;line-height:1.65}
+.choices button.answer-choice{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 14px;line-height:1.6;font-size:18px}
+.answer-choice .choice-index{display:grid;flex:0 0 31px;height:31px;border:1px solid #bda77f;border-radius:50%;place-items:center}
+.answer-choice .choice-copy{min-width:0;overflow-wrap:anywhere}
+.answer-choice .choice-copy small{display:block;font-size:15px;color:#f3d6a5}
+.choices .answer-choice:disabled{opacity:1;background:#263336;color:#e1d8c5;border-style:dashed}
+.quiz-feedback:not(:empty){padding:12px;border:1px solid #b99b67;border-radius:9px;background:#293b3a;font-size:17px;color:#ffe1a9}
+@media(max-width:540px){
+ .room-steps li{font-size:15px}
+ .evidence-list{grid-template-columns:1fr}
+ .clue-tray .clue-card{padding:8px;gap:6px}
+ .clue-card .clue-copy strong{font-size:16px}
+ .clue-card .clue-copy small{font-size:14px}
+}
+</style></head><body><div class="shell"><header class="top"><button type="button" class="brand" data-view="home" aria-label="タイトルへ戻る">つくもがみ探検隊<small>忘れられた道具たち</small></button><nav aria-label="メニュー"><button data-view="museum">資料館</button><button data-view="map">探索</button><button data-view="book">図鑑</button><button data-view="friends">仲間</button><button data-view="settings">設定</button></nav></header><main id="app"></main><dialog id="art-viewer" aria-labelledby="art-viewer-title"><div class="art-viewer-head"><h2 id="art-viewer-title">イラストを大きく見る</h2><button type="button" data-art-viewer-close autofocus>閉じる</button></div><div class="art-viewer-stage" tabindex="0" aria-label="イラスト表示領域"><img id="art-viewer-image" alt=""></div><div class="art-viewer-actions" role="group" aria-label="表示倍率"><button type="button" data-art-scale="fit" aria-pressed="true">全体を見る</button><button type="button" data-art-scale="zoom" aria-pressed="false">拡大して見る</button></div><p class="note">拡大すると画像を上下左右に動かせるよ。学習用のイラストです。</p><p id="art-viewer-status" role="status"></p></dialog><footer>まなびたね · 全四章・終章 v1.0.0-rc.27　妖怪の名前と物語は創作です。</footer></div>
 <script>
 "use strict";
 // An app-level recovery link, not a replacement for server-side HTTPS enforcement.
@@ -715,7 +757,7 @@ function roomMeta(t){return APPROVED_ASSETS.has(ART_SLOTS.rooms[t.id])?ROOM_ART_
 function sceneOpen(t){const r=roomMeta(t);return '<div class="scene" style="--scene-ratio:'+(r?r.width+"/"+r.height:"20/11")+'">' }
 function spotButton(t,cs,i,place){
   const pos=(roomMeta(t)?.hotspots||FALLBACK_POINTS)[i],done=cs.includes(i),label=t.spots[i];
-  return '<button class="'+(place==="marker"?"spot ":"clue-card ")+(done?"found":"")+'" data-clue="'+i+'" data-place="'+place+'" aria-label="'+(done?"発見済み：":"調べる：")+label+'" '+(place==="marker"?'style="left:'+pos[0]+'%;top:'+pos[1]+'%"':'')+'><span class="spot-number">'+(done?"✓":i+1)+'</span>'+(place==="tray"?'<span>'+label+'</span>':'')+'</button>';
+  return '<button class="'+(place==="marker"?"spot ":"clue-card ")+(done?"found":"")+'" data-clue="'+i+'" data-place="'+place+'" aria-label="'+(done?"発見済み：":"調べる：")+label+'" '+(place==="marker"?'style="left:'+pos[0]+'%;top:'+pos[1]+'%"':'')+'><span class="spot-number">'+(done?"✓":i+1)+'</span>'+(place==="tray"?'<span class="clue-copy"><strong>'+label+'</strong><small>'+(done?"✓ 発見ずみ":"ここを調べる")+'</small></span>':'')+'</button>';
 }
 function clueTray(t,cs){return '<div class="clue-tray" aria-label="調べる場所">'+t.spots.map((_,i)=>spotButton(t,cs,i,"tray")).join("")+'</div>'}
 async function loadAssetManifest(){
@@ -733,7 +775,11 @@ function scene(t,house=false){return overlayAsset(house?ART_SLOTS.title:ART_SLOT
 function motes(){return '<div class="motes" aria-hidden="true">'+Array.from({length:12},(_,i)=>'<i style="--x:'+((i*37+13)%97)+'%;--y:'+((i*23+19)%89)+'%;--delay:'+(-i*.63)+'s;--size:'+(2+(i%4))+'px"></i>').join("")+'</div>'}
 function memorySeal(){return '<div class="memory-seal" aria-hidden="true"><span>記憶<br>回復</span></div>'}
 function roomMood(t){if(t.mood)return t.mood;return ({kama:"土間に残る、ほのかな火の気配。",wash:"どこからか、水の音が聞こえる。",hibachi:"冷たい座敷に、あたたかな気配。",andon:"暗い納戸で、小さな光がゆれる。",iron:"古い木の机に、金属の影がのびる。"})[t.id]}
-function cluePips(n){return '<div class="clue-pips" aria-label="手がかり '+n+' / 2">'+[0,1].map(i=>'<span class="'+(i<n?"lit":"")+'">'+(i<n?"発見":"未発見")+'</span>').join("")+'</div>'}
+function cluePips(cs){return '<div class="evidence-meter"><strong>手がかり '+cs.length+' / 2</strong><div class="clue-pips" aria-label="手がかりの発見状況">'+[0,1].map(i=>'<span data-evidence-pip="'+i+'" class="'+(cs.includes(i)?"lit":"")+'">'+(i+1)+'：'+(cs.includes(i)?"✓ 発見":"未発見")+'</span>').join("")+'</div></div>'}
+function evidenceNotebook(t,cs,feedback=false){
+ const notice=cs.length===2?"2つそろったよ！ 妖怪に会いにいこう。":cs.length===1?"1つ見つけたよ。もう1つの場所を調べよう。":"まだ手がかりはないよ。光っている場所を調べよう。";
+ return '<section class="evidence-notebook" aria-label="手がかりノート"><h3>手がかりノート</h3><ol class="evidence-list">'+[0,1].map(i=>{const found=cs.includes(i);return '<li data-evidence="'+i+'" class="'+(found?"is-found":"")+'"><p class="evidence-label"><span class="evidence-number">'+(i+1)+'</span><span>'+t.spots[i]+' ・ '+(found?"✓ 発見":"まだ調べていない")+'</span></p><p data-evidence-text>'+ (found?t.clues[i]:"調べると、ひみつがわかるよ。")+'</p></li>'}).join("")+'</ol>'+(feedback?'<p class="evidence-feedback" role="status" aria-live="polite">'+notice+'</p>':"")+'</section>';
+}
 let audioCtx;
 function chime(kind){if(!state.sound)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});const seq=({clue:[523,659],encounter:[330,440,523],correct:[440,554],restore:[523,659,784,1047],soft:[330]})[kind]||[440];const now=audioCtx.currentTime;seq.forEach((hz,i)=>{const start=now+i*.115,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="sine";o.frequency.value=hz;g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(.035,start+.025);g.gain.exponentialRampToValueAtTime(.001,start+.34);o.connect(g);g.connect(audioCtx.destination);o.start(start);o.stop(start+.36)})}catch(e){/* sound is optional */}}
 
@@ -1000,8 +1046,8 @@ function entry(t){const fresh=view==="room"&&newlyFound;return '<div class="entr
 function room(){const t=current,cs=state.clues[t.id]||[],ready=cs.length===2;let body='<p class="eyebrow">'+chapterOf(t.chapter).label+'　<ruby>'+t.room+'<rt>'+t.read+'</rt></ruby></p>';
 if(step==="secret")return secretScene(t);
 if(step==="success")return '<section class="panel pad">'+entry(t)+progress()+adventureGuide()+companionBar()+secretPanel(t)+'<div class="result-actions" aria-label="発見したあとの行動"><button data-view="map">別の部屋をえらぶ</button><button data-view="book">図鑑で調べる</button><button data-view="museum">資料館に帰る</button></div></section>';
-if(step==="search")body+='<h2>手がかりを探そう</h2>'+roomSteps(step)+'<p class="mood">'+roomMood(t)+'</p><p>光っている場所を調べてみよう。</p>'+cluePips(cs.length)+sceneOpen(t)+scene(t)+motes()+t.spots.map((_,i)=>spotButton(t,cs,i,"marker")).join("")+'</div>'+clueTray(t,cs)+'<div class="dialogue" aria-live="polite">'+(message||"何かが動いた気がする……。")+'</div>'+cs.map(i=>'<p>✓ '+t.clues[i]+'</p>').join("")+'<div class="room-next"><small>'+(ready?"手がかりがそろったよ！":"あと "+(2-cs.length)+" つの手がかりを見つけよう。")+'</small><button class="primary" data-act="encounter" '+(!ready?"disabled":"")+'>妖怪を呼び出す</button></div>';
-else {const usage=step==="usage",options=usage?t.uses:t.options;body+='<h2>'+(usage?"道具の使い方を思い出そう":"妖怪の正体を見つけよう")+'</h2>'+roomSteps(step)+sceneOpen(t)+scene(t)+motes()+'<div class="spirit">'+art(t)+'</div></div><div class="dialogue">'+(usage?t.q:t.voice)+'</div><p><strong>'+(usage?"正しい使い方を選ぼう":"どの道具が正体かな？")+'</strong></p><div class="choices">'+options.map((v,i)=>'<button data-answer="'+i+'" '+(wrong.has(i)?"disabled":"")+'>'+v+(wrong.has(i)?"（もう一度考えよう）":"")+'</button>').join("")+'</div><div class="status" aria-live="polite">'+message+'</div><details><summary>手がかりをもう一度見る</summary>'+t.clues.map(c=>'<p>'+c+'</p>').join("")+'</details>'}
+if(step==="search")body+='<h2>手がかりを探そう</h2>'+roomSteps(step)+'<p class="mood">'+roomMood(t)+'</p><p class="room-instruction">絵の数字か、下のボタンを押して調べよう。</p>'+cluePips(cs)+sceneOpen(t)+scene(t)+motes()+t.spots.map((_,i)=>spotButton(t,cs,i,"marker")).join("")+'</div>'+clueTray(t,cs)+evidenceNotebook(t,cs,true)+'<div class="room-next"><small>'+(ready?"手がかりがそろったよ！":"あと "+(2-cs.length)+" つの手がかりを見つけよう。")+'</small><button class="primary" data-act="encounter" '+(!ready?"disabled":"")+'>妖怪を呼び出す</button></div>';
+else {const usage=step==="usage",options=usage?t.uses:t.options;body+='<h2>'+(usage?"道具の使い方を思い出そう":"妖怪の正体を見つけよう")+'</h2>'+roomSteps(step)+sceneOpen(t)+scene(t)+motes()+'<div class="spirit">'+art(t)+'</div></div><div class="dialogue">'+(usage?t.q:t.voice)+'</div><p class="quiz-prompt">'+(usage?"正しい使い方を選ぼう":"どの道具が正体かな？")+'</p>'+evidenceNotebook(t,cs)+'<div class="choices">'+options.map((v,i)=>'<button class="answer-choice" data-answer="'+i+'" '+(wrong.has(i)?"disabled":"")+'><span class="choice-index" aria-hidden="true">'+(i+1)+'</span><span class="choice-copy">'+v+(wrong.has(i)?'<small>もう一度考えよう</small>':"")+'</span></button>').join("")+'</div><div class="status quiz-feedback" role="status" aria-live="polite">'+message+'</div>'}
 return '<section class="panel pad">'+body+'<div class="actions"><button data-view="map">部屋選択へ戻る</button></div></section>'}
 
 let bookChapter=0,bookStatus="all",bookMode="yokai";
