@@ -1,5 +1,5 @@
 # 正式リリース判定表 — つくもがみ探検隊
-対象: v1.0.0-rc.23 / Phase 12D-D
+対象: v1.0.0-rc.23 / Phase 12D-E
 
 実際に確認した結果だけを記録する。CIのブラウザは物理端末と区別し、公開URLの疎通だけでアプリ動作を合格としない。
 
@@ -28,8 +28,10 @@ iPhone/iPad Safari、Android Chrome、学校のChromebookそれぞれで記録�
 - [ ] 修了証の印刷・PDF保存（端末の機能がある場合）。
 
 ## 公開環境
-- 公開先候補: https://kou-no1.github.io/tsukumogami-tankentai/ （配信確認前）。
-- 公開先検証 `tests/public-release.cjs` と `public-release-check.yml` を追加。チェックアウトした本体と画像の一致、HTTPS、MIME、実ブラウザでの記録・オフライン利用を合格条件とする。実行結果待ち。公開設定は変更しない。
+- [公開先CI 47973763179](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/47973763179): 標準GitHub Pages URLからhttp://manabitane.jpへの転送により不合格。本体配信・PWA検証には未到達。
+- 親サイト [CNAME](https://github.com/Kou-no1/kou-no1.github.io/blob/main/CNAME) はmanabitane.jp。直接HTTPSの候補: https://manabitane.jp/tsukumogami-tankentai/ （実動作未確認）。
+- 正規HTTPS・旧URL・HTTP入口を個別確認するよう公開先CIを修正。HTTPS降格を拒否し、安全な正規経路があれば全ファイルとPWAを検証する。新CI結果待ち。ドメイン、DNS、Pagesの設定は変更しない。
+- [ ] 親サイトの Settings → Pages → Enforce HTTPS が有効であること、証明書が有効であること、正規URLへの転送経路を確認する。
 - [ ] 公開URL、HTTPS、アプリのサブパス、Service Workerのスコープ。
 - [ ] index.html、sw.js、manifest.webmanifest、assets/manifest.json、全素材のHTTP配信とMIME。
 - [ ] 新規プロファイルと旧版キャッシュのあるプロファイルの双方で最新版表示・更新・オフライン復帰。

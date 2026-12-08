@@ -6,7 +6,8 @@ const {createHash}=require("node:crypto");
 const {chromium}=require("playwright");
 const root=path.resolve(__dirname,"..");
 const output=path.join(root,"artifacts","public-release");
-const base=new URL(process.env.PUBLIC_BASE_URL||"https://kou-no1.github.io/tsukumogami-tankentai/");
+const base=new URL(process.env.PUBLIC_BASE_URL||"https://manabitane.jp/tsukumogami-tankentai/");
+const legacy=new URL(process.env.PUBLIC_LEGACY_URL||"https://kou-no1.github.io/tsukumogami-tankentai/");
 assert.equal(base.protocol,"https:");
 assert(base.pathname.endsWith("/")&&!base.username&&!base.password&&!base.search&&!base.hash,"base URL must be an HTTPS directory");
 const core={
@@ -16,11 +17,39 @@ const core={
 };
 const hash=(data)=>createHash("sha256").update(data).digest("hex");
 const blobHash=(data)=>createHash("sha1").update("blob "+data.length+"\0").update(data).digest("hex");
-const report={base:base.href,checkedAt:new Date().toISOString(),core:[],images:[],browser:{},result:"running"};
+const report={base:base.href,legacy:legacy.href,checkedAt:new Date().toISOString(),routes:{},core:[],images:[],browser:{},result:"running"};
+// Check public entry points separately. Never follow a downgrade or an untrusted host.
+async function inspectRoute(start){
+ const steps=[];let current=new URL(start);
+ for(let i=0;i<6;i++){
+  if(![base.origin,legacy.origin,"http://"+base.host].includes(current.origin))return {ok:false,steps,error:"unexpected origin: "+current.origin};
+  try{
+   const res=await fetch(current,{redirect:"manual",signal:AbortSignal.timeout(15000),cache:"no-store"});
+   const location=res.headers.get("location");
+   steps.push({url:current.href,status:res.status,location});
+   await res.body?.cancel();
+   if(res.status>=300&&res.status<400&&location){
+    const next=new URL(location,current);
+    if(current.protocol==="https:"&&next.protocol!=="https:")return {ok:false,steps,error:"HTTPS downgrade: "+next.href};
+    current=next;continue;
+   }
+   return {ok:res.status===200&&current.href===base.href&&current.protocol==="https:",steps,final:current.href};
+  }catch(e){return {ok:false,steps,error:String(e.cause||e)}}
+ }
+ return {ok:false,steps,error:"too many redirects"};
+}
+async function checkRoutes(){
+ const httpBase=new URL(base);httpBase.protocol="http:";
+ const [canonical,alias,http]=await Promise.all([inspectRoute(base),inspectRoute(legacy),inspectRoute(httpBase)]);
+ report.routes={canonical,alias,http};
+ console.log("PUBLIC ROUTES "+JSON.stringify(report.routes));
+ return canonical.ok;
+}
 async function get(relative,mime){
  const url=new URL(relative,base);
- const res=await fetch(url,{redirect:"follow",signal:AbortSignal.timeout(20000),cache:"no-store"});
+ const res=await fetch(url,{redirect:"error",signal:AbortSignal.timeout(20000),cache:"no-store"});
  const actual=new URL(res.url);
+ assert.equal(actual.protocol,"https:","HTTPS required "+relative);
  assert.equal(actual.origin,base.origin,"unexpected redirect origin "+relative);
  assert(actual.pathname.startsWith(base.pathname),"unexpected redirect path "+relative);
  assert.equal(res.status,200,"public status "+relative);
@@ -70,7 +99,7 @@ async function checkBrowser(expected){
  page.on("pageerror",e=>errors.push(String(e)));
  try{
   await page.goto(base.href,{waitUntil:"load"});
-  assert.equal(new URL(page.url()).origin,base.origin);
+  assert.equal(page.url(),base.href,"canonical public URL");
   await wait(page,n=>APPROVED_ASSETS.size===n,expected.assets.length);
   await wait(page,()=>{const i=document.querySelector('img[data-art-path="assets/title.webp"]');return i?.complete&&i.naturalWidth>0});
   await wait(page,()=>!!navigator.serviceWorker?.controller&&!!pwaRegistration?.active,undefined,60000);
@@ -119,8 +148,15 @@ async function checkBrowser(expected){
 async function main(){
  await fs.mkdir(output,{recursive:true});
  try{
+  const canonicalOk=await checkRoutes();
+  assert(canonicalOk,"canonical HTTPS route unavailable; see routes in result.json");
   const expected=await checkFiles();
   await checkBrowser(expected);
+  report.contentAndPwa="pass";
+  // Do not mark an insecure legacy or HTTP entrance as release-ready,
+  // even when direct HTTPS access is working.
+  assert(report.routes.alias.ok,"legacy GitHub Pages link does not safely reach canonical HTTPS");
+  assert(report.routes.http.ok,"HTTP entry does not redirect to canonical HTTPS");
   report.result="pass";
  }catch(error){report.result="fail";report.error=String(error.stack||error);throw error}
  finally{await fs.writeFile(path.join(output,"result.json"),JSON.stringify(report,null,2)+"\n")}

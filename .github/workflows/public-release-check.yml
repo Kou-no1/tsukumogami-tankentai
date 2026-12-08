@@ -13,7 +13,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      PUBLIC_BASE_URL: https://kou-no1.github.io/tsukumogami-tankentai/
+      PUBLIC_BASE_URL: https://manabitane.jp/tsukumogami-tankentai/
+      PUBLIC_LEGACY_URL: https://kou-no1.github.io/tsukumogami-tankentai/
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

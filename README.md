@@ -90,11 +90,17 @@
 - 正式イラスト32枚の画像ファイルは素材ZIPにあるが、GitHubへのバイナリ登録は未完了。公開前にZIPを展開して `assets/` 内のWebP画像と `assets/manifest.json` をルートの既存 `assets/` に追加・置換する。既存アイコンは削除しない。未制作の探索背景・レア・実物風道具図などはSVGで代替。黒電話キャラクターの数字配置は修正課題。
 - 公開時はGitHub Pagesの設定と実際のURLを確認し、素材登録後のブラウザテスト、オフライン、iPhone/Chromebook、学習内容の最終レビューを通過してから正式版とする。
 
+## Phase 12D-E — 独自ドメインの公開経路確認
+- [公開先CI 47973763179](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/47973763179) は標準GitHub Pages URLがHTTPのmanabitane.jpに転送されるため不合格。[3ブラウザCI 47973763021](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/47973763021) は全件成功。
+- 親サイト Kou-no1/kou-no1.github.io のCNAMEがmanabitane.jpであることを確認したため、独自ドメインのHTTPS候補 https://manabitane.jp/tsukumogami-tankentai/ を直接検証する。標準URLとHTTP入口の転送経路も分けて記録する。HTTPSからHTTPへの降格を許容せず、別ホストへの転送は追わない。
+- 正規HTTPS経路が動作した場合は既存の本体・画像一致検査と実ブラウザ/PWA検査を実施し、結果を個別記録する。旧URLやHTTP入口が安全に正規URLへ到達しない限り全体は合格にしない。公開ドメイン・DNS・Pages設定・ゲーム本体は変更しない。
+- 公開先のHTTPS実動作は未確認。必要に応じ親サイトのPages設定でEnforce HTTPSと証明書・DNSを確認する。新CI結果、実機・教材最終確認、黒電話単体画像は未完了。
+
 ## Phase 12D-D — 公開先の配信・PWA実動作確認
 - Chromium・WebKit・Firefoxの全3ジョブが成功（[CI 47972658778](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/47972658778)、commit 6b20229a420f551788bce9674264a0da1d1e978b）。ゲーム本体rc.23は変更しない。
 - 公開先候補の標準GitHub Pages URL https://kou-no1.github.io/tsukumogami-tankentai/ を対象に、独立した公開先検証ワークフローを追加。URLは未確認であり、実行結果によって配信状況を判定する。公開設定・デプロイ設定は変更しない。
 - 配信中の本体6ファイルと全登録WebPをチェックアウト済みの内容とバイト単位で照合する。HTTPS、Content-Type、Service Workerのスコープ、通常の探索による記録保存、オフライン準備、通信遮断後の再起動・図鑑表示を新規のブラウザプロファイルで検証する。検証はGETとテスト端末内の保存のみで、既存利用者のデータは変更しない。
-- [正式公開チェックリスト](docs/release-checklist.md) に結果を反映。公開先CIは結果待ち。物理端末確認・旧版の本番更新・教員レビュー・黒電話単体の正式絵は引き続き残る。
+- [正式公開チェックリスト](docs/release-checklist.md) に結果を反映。公開先CIはHTTPへの転送により不合格（Phase 12D-E参照）。物理端末確認・旧版の本番更新・教員レビュー・黒電話単体の正式絵は引き続き残る。
 
 ## Phase 12D-C — 正式公開前のブラウザ互換性検証
 - rc.23のChromium CIは成功。ゲーム本体のバージョンと105枚の素材は変更せず、WebKit（モバイル設定）・Firefox（タブレット幅）の独立した互換性ジョブを追加。
