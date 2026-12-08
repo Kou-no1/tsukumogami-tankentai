@@ -282,6 +282,22 @@ async function main(){
    assert.equal(await page.locator('header button[data-view="book"]').getAttribute("aria-current"),"page");
    assert.equal(await page.locator(".book-browse button:disabled").count(),2,"single discovered item");
    const beforeZoom=await readState(page);
+   assert.equal(await page.locator('.life-comparison[data-compare-tool="kama"] .compare-task').count(),2);
+   assert(await page.evaluate(()=>DATA.length===24&&DATA.every(t=>LIFE_COMPARE[t.id]?.length===3)&&Object.keys(LIFE_COMPARE).length===24),"all normal tools have comparison content");
+   assert(await page.locator(".compare-options button").evaluateAll(els=>els.every(el=>el.getBoundingClientRect().height>=56&&parseFloat(getComputedStyle(el).fontSize)>=16)));
+   await click(page,'[data-compare-task="0"] button[data-compare-choice="change"]');
+   assert.equal(await page.locator(".compare-task.is-correct").count(),0);
+   assert((await page.locator('[data-compare-task="0"] .compare-feedback').innerText()).includes("もう一度"));
+   await click(page,'[data-compare-task="0"] button[data-compare-choice="same"]');
+   await click(page,'[data-compare-task="1"] button[data-compare-choice="change"]');
+   assert.equal(await page.locator(".compare-task.is-correct").count(),2);
+   assert((await page.locator(".compare-overall").innerText()).includes("2 / 2"));
+   assert.deepEqual(await readState(page),beforeZoom,"comparison practice does not modify saved progress");
+   if(viewport.width===390){await page.setViewportSize({width:320,height:720});await shot(page,"320-life-comparison");await page.setViewportSize(viewport)}
+   await shot(page,tag+"-life-comparison");
+   await click(page,'[data-compare-reset]');
+   assert.equal(await page.locator(".compare-task.is-correct").count(),0);
+   assert.equal(await page.locator(".compare-options button:disabled").count(),0);
    await click(page,'#app button[data-art-zoom="tool"]');
    assert(await page.locator("#art-viewer").isVisible());
    await page.waitForFunction(()=>{const i=document.getElementById("art-viewer-image");return i.complete&&i.naturalWidth===512});
@@ -466,9 +482,19 @@ async function main(){
     await page.waitForFunction(({id,path})=>{const i=document.querySelector('button[data-exhibit="'+id+'"] img[data-art-path="'+path+'"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512},{id,path});
     await click(page,'button[data-exhibit="'+id+'"]');
     await page.waitForFunction(p=>{const i=document.querySelector('.entry .art img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512},path);
+    assert.equal(await page.locator('.life-comparison[data-compare-tool="'+id+'"] .compare-task').count(),2,"offline comparison exhibit "+id);
+    if(viewport.width===390){
+     const answerKinds=await page.locator(".compare-task").evaluateAll(els=>els.map(el=>el.dataset.compareKind));
+     const old=await readState(page);
+     for(let i=0;i<answerKinds.length;i++)await click(page,'[data-compare-task="'+i+'"] button[data-compare-choice="'+answerKinds[i]+'"]');
+     assert.equal(await page.locator(".compare-task.is-correct").count(),2,"offline comparison correct "+id);
+     assert.deepEqual(await readState(page),old,"offline comparison does not modify save "+id);
+     await click(page,'[data-compare-reset]');
+    }
     await shot(page,tag+"-tool-exhibit-"+id);
     await click(page,'#app button[data-entry="'+id+'"]');
     await page.waitForFunction(p=>{const i=document.querySelector('.object-plate img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512},path);
+    assert.equal(await page.locator('.life-comparison[data-compare-tool="'+id+'"] .compare-task').count(),2,"offline comparison encyclopedia "+id);
    }
    assert.equal((await readState(page)).collected.length,24,"tool views preserve collection");
    console.log("PASS "+tag+"px: twenty-three chapter 1–4 tools in exhibits and encyclopedia offline");
@@ -554,7 +580,12 @@ async function main(){
    await click(page,'#app button[data-entry="phone"]');
    assert.equal(await page.locator("[data-phone-output]").textContent(),"―","fresh practice in encyclopedia");
    assert.equal(await page.locator("[data-phone-digit]").count(),10);
-   console.log("PASS "+tag+"px: offline rotary dial practice and collection preservation");
+   assert.equal(await page.locator('.life-comparison[data-compare-tool="phone"] .compare-task').count(),2);
+   const phoneCompareBefore=await readState(page);
+   for(const task of [0,1]){const kind=await page.locator('[data-compare-task="'+task+'"]').getAttribute("data-compare-kind");await click(page,'[data-compare-task="'+task+'"] button[data-compare-choice="'+kind+'"]')}
+   assert.equal(await page.locator(".compare-task.is-correct").count(),2);
+   assert.deepEqual(await readState(page),phoneCompareBefore);
+   console.log("PASS "+tag+"px: offline rotary dial practice, all 24 comparison activities and collection preservation");
    // Exercise each hidden passage in a fully unlocked, offline game.
    for(const id of rareIds){
     const r=await page.evaluate(id=>{const x=rareBy(id);return {chapter:x.chapter,identity:x.options.indexOf(x.tool),usage:x.answer}},id);
@@ -636,7 +667,10 @@ async function main(){
     assert.equal(await milestonePage.locator(".discovery-motion,.entry.reveal").count(),0);
     await click(milestonePage,'header button[data-view="home"]');
     assert.equal(await milestonePage.locator('[data-journal-chapter="1"].is-complete').count(),1);
-    assert((await milestonePage.locator('[data-journal-chapter="2"] small').innerText()).includes("探索できる"));
+    assert.equal(await milestonePage.locator('[data-journal-chapter="2"]').getAttribute("data-journal-status"),"open");
+    assert.equal(await milestonePage.evaluate(()=>chapterUnlocked(2)),true);
+    const journalLabel=await milestonePage.locator('[data-journal-chapter="2"] small').evaluate(el=>{const copy=el.cloneNode(true);copy.querySelectorAll("rt,rp").forEach(n=>n.remove());return copy.textContent});
+    assert(journalLabel.includes("探索できる"),"visible label without phonetic ruby text");
     assert.equal(await milestonePage.locator(".journal-lamps .lit").count(),5);
     console.log("PASS chapter milestone, lantern journal, optional motion and no repeat awards");
    }finally{await milestoneContext.close()}
