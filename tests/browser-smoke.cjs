@@ -98,6 +98,47 @@ async function main(){
    }
    assert.equal(await page.locator('header button[data-view="home"]').getAttribute("aria-current"),"page");
    assert.equal(await page.locator('.adventure-guide [data-resume-room]').getAttribute("data-resume-room"),"kama");
+   // Master v2.3: real hit targets and action destinations, not just CSS presence.
+   const initialViewport=page.viewportSize();
+   if(viewport.width===390){
+    for(const size of [{width:320,height:568},{width:375,height:667},{width:390,height:844},{width:768,height:1024},{width:1024,height:768},{width:1440,height:900},{width:844,height:390}]){
+     await page.setViewportSize(size);
+     await fit(page,"home CTA "+size.width+"x"+size.height);
+     const metrics=await page.locator(".home-entries button.action-card").evaluateAll(cards=>cards.map(el=>{
+      const r=el.getBoundingClientRect(),s=getComputedStyle(el),copy=el.querySelector(".action-copy"),desc=copy.querySelector("small");
+      return {width:r.width,height:r.height,top:r.top,bottom:r.bottom,left:r.left,right:r.right,font:parseFloat(getComputedStyle(desc).fontSize),primary:el.classList.contains("primary"),overflow:copy.scrollWidth>copy.clientWidth+2,label:copy.innerText,colors:[s.color,s.backgroundColor,getComputedStyle(desc).color]};
+     }));
+     assert.equal(metrics.length,4,"four purpose-led entrances");
+     assert.equal(metrics.filter(m=>m.primary).length,1,"one primary entrance");
+     assert(metrics.every(m=>m.width>=48&&m.height>=56&&m.font>=16&&!m.overflow&&m.label.trim()),"usable CTA geometry "+JSON.stringify(metrics));
+     for(let i=0;i<metrics.length;i++)for(let j=i+1;j<metrics.length;j++){const a=metrics[i],b=metrics[j];const xGap=Math.max(b.left-a.right,a.left-b.right),yGap=Math.max(b.top-a.bottom,a.top-b.bottom);assert(Math.max(xGap,yGap)>=7.5,"action cards separated");}
+     if(size.height>=568)assert(metrics[0].bottom<=size.height,"primary entrance visible before scrolling "+JSON.stringify(metrics[0]));
+     await shot(page,"cta-"+size.width+"x"+size.height);
+    }
+    await page.setViewportSize(initialViewport);
+    const stateBefore=await readState(page);
+    const primary=page.locator(".home-guide button.action-card");
+    await primary.focus();
+    assert(await primary.evaluate(el=>el.matches(":focus-visible")&&getComputedStyle(el).outlineStyle!=="none"),"visible keyboard focus");
+    await page.keyboard.press("Enter");
+    assert(await page.locator('button[data-act="encounter"]').isDisabled(),"primary starts exploration in one operation");
+    await click(page,'header button[data-view="home"]');
+    await click(page,'.home-action-grid button[data-view="map"]');
+    assert(await page.locator('button[data-room="kama"]').isVisible(),"map entrance");
+    await click(page,'header button[data-view="home"]');
+    await click(page,'.home-action-grid button[data-view="book"]');
+    assert(await page.locator('.book-controls').isVisible(),"book entrance");
+    await click(page,'header button[data-view="home"]');
+    assert.deepEqual((await readState(page))?.collected||[],stateBefore?.collected||[],"navigation must not award a discovery");
+    // Remove a card illustration in this isolated browser; the labeled CTA must remain usable.
+    const card=page.locator('.home-action-grid button[data-view="museum"]');
+    await card.locator('.action-art').evaluate(el=>el.replaceChildren());
+    assert(await card.isVisible());
+    assert((await card.innerText()).includes("資料館"));
+    await card.click();
+    assert(await page.locator(".museum-stage").isVisible(),"museum CTA survives absent artwork");
+    await click(page,'header button[data-view="home"]');
+   }
    await shot(page,tag+"-title");
    await click(page,'#app button[data-view="museum"]');
    await waitFor(page,()=>{const i=document.querySelector('img[data-art-path="assets/museum.webp"]');return i&&i.complete&&i.naturalWidth>0});
