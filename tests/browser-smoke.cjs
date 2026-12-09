@@ -24,6 +24,8 @@ const server=http.createServer(async(req,res)=>{
 });
 async function click(page,selector){await page.locator(selector).first().click()}
 async function readState(page){return page.evaluate(()=>JSON.parse(localStorage.getItem("tsukumogami:v1")||"null"))}
+// Compare the visible Japanese base text, not the extra phonetic ruby readings.
+async function baseText(locator){return locator.evaluate(el=>{const copy=el.cloneNode(true);copy.querySelectorAll("rt,rp").forEach(n=>n.remove());return copy.textContent||""})}
 async function fit(page,label){const size=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth}));assert(size.scroll<=size.width+2,label+" horizontal overflow: "+JSON.stringify(size))}
 async function shot(page,name){await fit(page,name);await page.screenshot({path:path.join(output,name+".png"),fullPage:true,animations:"disabled"})}
 async function waitFor(page,predicate){await page.waitForFunction(predicate,undefined,{timeout:15000})}
@@ -492,6 +494,8 @@ async function main(){
     assert.equal(await page.locator('.life-comparison[data-compare-tool="'+id+'"] .compare-task').count(),2,"offline comparison exhibit "+id);
     if(modernIds.includes(id)){
      assert.equal(await page.locator(".life-pair.has-pair-art .modern-example").count(),1,"explicit modern example "+id);
+     assert.equal(await page.locator('.life-artwork button[data-art-zoom="compare-old"]').count(),1,"old comparison zoom "+id);
+     assert.equal(await page.locator('.life-artwork button[data-art-zoom="compare-now"]').count(),1,"modern comparison zoom "+id);
      const image=page.locator('.life-artwork[data-compare-era="now"] img[data-art-path="assets/modern-'+id+'.webp"]');await image.scrollIntoViewIfNeeded();
      await page.waitForFunction(p=>{const img=document.querySelector('.life-artwork img[data-art-path="'+p+'"]');return img?.complete&&img.naturalWidth===512&&img.naturalHeight===512&&!img.src.startsWith("blob:")},"assets/modern-"+id+".webp");
     }else{
@@ -602,8 +606,10 @@ async function main(){
    assert.equal(await page.locator(".phone-source").getAttribute("href"),"https://online.bunka.go.jp/heritages/detail/274016");
    assert((await page.locator("[data-phone-source-note]").textContent()).includes("1975"));
    assert((await page.locator(".phone-lab").textContent()).includes("正確に再現したものではありません"));
-   assert((await page.locator(".entry .paper").textContent()).includes("黒電話の外観イメージ"),"new phone exterior label");
-   assert((await page.locator(".entry .paper").textContent()).includes("数字は省略"),"phone exterior is not a precise dial diagram");
+   const phoneNote=page.locator("[data-phone-art-note]");
+   assert.equal(await phoneNote.getAttribute("data-phone-art-mode"),"illustration");
+   assert((await baseText(phoneNote)).includes("黒電話の外観イメージ"),"new phone exterior label, ignoring ruby pronunciation");
+   assert((await baseText(phoneNote)).includes("数字は省略"),"phone exterior is not a precise dial diagram");
    await page.waitForFunction(()=>{const img=document.querySelector('.entry .art img[data-art-path="assets/tool-phone.webp"]');return img?.complete&&img.naturalWidth===512&&img.naturalHeight===512});
    for(const n of [1,2,3])await click(page,'button[data-phone-digit="'+n+'"]');
    assert.equal(await page.locator("[data-phone-output]").textContent(),"123");
@@ -620,16 +626,29 @@ async function main(){
    assert.equal(await page.locator("[data-phone-output]").textContent(),"―","fresh practice in encyclopedia");
    assert.equal(await page.locator("[data-phone-digit]").count(),10);
    assert.equal(await page.locator('.life-comparison[data-compare-tool="phone"] .compare-task').count(),2);
-   assert((await page.locator('.life-comparison .life-art-note').textContent()).includes("数字は省略"));
+   assert((await baseText(page.locator('.life-comparison .life-art-note'))).includes("数字は省略"));
    for(const asset of ["tool-phone","modern-phone"]){
     const img=page.locator('.life-artwork img[data-art-path="assets/'+asset+'.webp"]');await img.scrollIntoViewIfNeeded();
     await page.waitForFunction(p=>{const i=document.querySelector('.life-artwork img[data-art-path="'+p+'"]');return i?.complete&&i.naturalWidth===512&&i.naturalHeight===512},"assets/"+asset+".webp");
    }
    const phoneCompareBefore=await readState(page);
+   for(const [kind,asset] of [["compare-old","tool-phone"],["compare-now","modern-phone"]]){
+    const opener=page.locator('.life-artwork button[data-art-zoom="'+kind+'"]');
+    await opener.click();
+    assert(await page.locator("#art-viewer").isVisible());
+    await page.waitForFunction(p=>{const img=document.querySelector("#art-viewer-image");return img?.complete&&img.naturalWidth===512&&img.getAttribute("src")===p},"assets/"+asset+".webp");
+    await click(page,'#art-viewer button[data-art-scale="zoom"]');
+    assert.equal(await page.locator(".art-viewer-stage.is-zoomed").count(),1);
+    if(viewport.width===390&&kind==="compare-now"){await page.setViewportSize({width:320,height:720});await shot(page,"320-modern-compare-zoom");await page.setViewportSize(viewport)}
+    await click(page,'#art-viewer button[data-art-viewer-close]');
+    assert(!(await page.locator("#art-viewer").isVisible()));
+    assert.equal(await page.evaluate(()=>document.activeElement.dataset.artZoom),kind,"comparison zoom returns focus");
+   }
+   assert.deepEqual(await readState(page),phoneCompareBefore,"comparison zoom does not alter record");
    for(const task of [0,1]){const kind=await page.locator('[data-compare-task="'+task+'"]').getAttribute("data-compare-kind");await click(page,'[data-compare-task="'+task+'"] button[data-compare-choice="'+kind+'"]')}
    assert.equal(await page.locator(".compare-task.is-correct").count(),2);
    assert.deepEqual(await readState(page),phoneCompareBefore);
-   console.log("PASS "+tag+"px: offline rotary dial practice, all 24 comparison activities and collection preservation");
+   console.log("PASS "+tag+"px: offline rotary dial practice, old and modern artwork zoom, all 24 comparison activities and collection preservation");
    // Exercise each hidden passage in a fully unlocked, offline game.
    for(const id of rareIds){
     const r=await page.evaluate(id=>{const x=rareBy(id);return {chapter:x.chapter,identity:x.options.indexOf(x.tool),usage:x.answer}},id);

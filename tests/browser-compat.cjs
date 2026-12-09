@@ -134,6 +134,24 @@ async function main(){
   assert.deepEqual(await state(page),calcAfterNavigation,"calculator exercise preserves record");
   assert.deepEqual(calcAfterNavigation.collected,calcBefore.collected);
   await page.setViewportSize({width:320,height:720});await shot(page,"narrow-calculator");await page.setViewportSize(viewport);
+  // Phone labels and comparison viewer in each engine, offline, with ruby enabled.
+  await page.evaluate(()=>{state=normalize({...state,collected:DATA.map(t=>t.id),ruby:true});save();render()});
+  await click(page,'header button[data-view="museum"]');
+  await click(page,'button[data-wing="4"]');
+  await click(page,'button[data-exhibit="phone"]');
+  const phoneRecord=await state(page),note=page.locator("[data-phone-art-note]");
+  assert.equal(await note.getAttribute("data-phone-art-mode"),"illustration");
+  assert.equal(await note.locator("ruby").count()>0,true,"phone label has ruby");
+  assert((await note.evaluate(el=>{const copy=el.cloneNode(true);copy.querySelectorAll("rt,rp").forEach(n=>n.remove());return copy.textContent})).includes("黒電話の外観イメージ"));
+  for(const [kind,asset] of [["compare-old","tool-phone"],["compare-now","modern-phone"]]){
+   await click(page,'button[data-art-zoom="'+kind+'"]');
+   assert(await page.locator("#art-viewer").isVisible());
+   await imageReady(page,"#art-viewer-image",512);
+   assert.equal(await page.locator("#art-viewer-image").getAttribute("src"),"assets/"+asset+".webp");
+   await click(page,'#art-viewer [data-art-viewer-close]');
+   assert.equal(await page.evaluate(()=>document.activeElement.dataset.artZoom),kind);
+  }
+  assert.deepEqual(await state(page),phoneRecord,"comparison zoom is read-only");
   assert.deepEqual(errors,[],engine+" JavaScript errors");
   console.log("PASS "+engine+": "+cached+" images and PWA offline");
  }finally{originDown=false;await context.close();await browser.close()}
