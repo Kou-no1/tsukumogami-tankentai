@@ -96,6 +96,9 @@ async function main(){
   const ruby=page.locator('[data-setting="ruby"]');
   assert(await page.locator("#app ruby").count()>0);
   await ruby.uncheck();assert.equal(await page.locator("#app ruby").count(),0);
+  await click(page,'header button[data-view="home"]');assert.equal(await page.locator("#app ruby").count(),0);
+  await click(page,'header button[data-view="map"]');assert.equal(await page.locator("#app ruby").count(),0);
+  await click(page,'header button[data-view="settings"]');assert.equal(await ruby.isChecked(),false);
   await ruby.check();
   const backup=await page.evaluate(()=>({app:"tsukumogami-tankentai",schema:1,progress:{...empty(),collected:DATA.filter(t=>t.chapter===1).map(t=>t.id)}}));
   await page.locator("#backup-file").setInputFiles({name:"compat.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(backup))});

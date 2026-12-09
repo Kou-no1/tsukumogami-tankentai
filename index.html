@@ -574,7 +574,13 @@ nav{gap:8px}nav button{min-height:48px;font-size:16px}
 .life-artwork .compare-art-zoom:hover{background:#465853}
 .life-artwork .compare-art-zoom:focus-visible{outline-offset:-4px}
 @media(max-width:540px){.life-pair.has-pair-art article p{font-size:16px;line-height:1.65}.life-pair.has-pair-art article b{font-size:15px}.life-pair .modern-example{font-size:15px}}
-</style></head><body><div class="shell"><header class="top"><button type="button" class="brand" data-view="home" aria-label="タイトルへ戻る">つくもがみ探検隊<small>忘れられた道具たち</small></button><nav aria-label="メニュー"><button data-view="museum">資料館</button><button data-view="map">探索</button><button data-view="book">図鑑</button><button data-view="friends">仲間</button><button data-view="settings">設定</button></nav></header><main id="app"></main><dialog id="art-viewer" aria-labelledby="art-viewer-title"><div class="art-viewer-head"><h2 id="art-viewer-title">イラストを大きく見る</h2><button type="button" data-art-viewer-close autofocus>閉じる</button></div><div class="art-viewer-stage" tabindex="0" aria-label="イラスト表示領域"><img id="art-viewer-image" alt=""></div><div class="art-viewer-actions" role="group" aria-label="表示倍率"><button type="button" data-art-scale="fit" aria-pressed="true">全体を見る</button><button type="button" data-art-scale="zoom" aria-pressed="false">拡大して見る</button></div><p class="note">拡大すると画像を上下左右に動かせるよ。学習用のイラストです。</p><p id="art-viewer-status" role="status"></p></dialog><footer>まなびたね · 全四章・終章 v1.0.0-rc.35　妖怪の名前と物語は創作です。</footer></div>
+
+/* Phase 13L: safe observation notes and non-destructive comparison fallback. */
+.observation-safety{margin:12px 0;padding:10px 12px;border:1px solid #c9b180;border-radius:9px;background:#e7dbbf;color:#302f27}
+.observation-safety strong{display:block;font-size:16px;margin-bottom:4px}
+.observation-safety p{margin:0;font-size:16px;line-height:1.65}
+.life-artwork .compare-art-zoom:disabled{background:#d8d1bf;color:#514936;opacity:1;cursor:default;border-style:dashed}
+</style></head><body><div class="shell"><header class="top"><button type="button" class="brand" data-view="home" aria-label="タイトルへ戻る">つくもがみ探検隊<small>忘れられた道具たち</small></button><nav aria-label="メニュー"><button data-view="museum">資料館</button><button data-view="map">探索</button><button data-view="book">図鑑</button><button data-view="friends">仲間</button><button data-view="settings">設定</button></nav></header><main id="app"></main><dialog id="art-viewer" aria-labelledby="art-viewer-title"><div class="art-viewer-head"><h2 id="art-viewer-title">イラストを大きく見る</h2><button type="button" data-art-viewer-close autofocus>閉じる</button></div><div class="art-viewer-stage" tabindex="0" aria-label="イラスト表示領域"><img id="art-viewer-image" alt=""></div><div class="art-viewer-actions" role="group" aria-label="表示倍率"><button type="button" data-art-scale="fit" aria-pressed="true">全体を見る</button><button type="button" data-art-scale="zoom" aria-pressed="false">拡大して見る</button></div><p class="note">拡大すると画像を上下左右に動かせるよ。学習用のイラストです。</p><p id="art-viewer-status" role="status"></p></dialog><footer>まなびたね · 全四章・終章 v1.0.0-rc.36　妖怪の名前と物語は創作です。</footer></div>
 <script>
 "use strict";
 // An app-level recovery link, not a replacement for server-side HTTPS enforcement.
@@ -1031,13 +1037,28 @@ function handleCalculator(b){
  model.querySelector("[data-calc-message]").textContent=s.message;
 }
 
+// Safety reminders are observation guidance, never instructions to operate a real tool.
+const OBSERVATION_SAFETY=Object.freeze({
+ kama:"火や熱い釜にはさわらず、大人が安全を確かめたものを観察しよう。",
+ hibachi:"火や炭を子どもだけで使わないでね。実物は大人と安全な場所で観察しよう。",
+ andon:"油や火を使う道具だよ。自分で火をつけず、資料や大人の説明から学ぼう。",
+ iron:"熱くなる道具だよ。炭や電気を使って試さず、冷えた展示品を大人と観察しよう。",
+ senba:"歯や動く機械にはさわらず、大人の説明や安全な場所からの観察で学ぼう。",
+ tomi:"回る部分や動く機械に手を入れず、資料で仕組みを調べよう。",
+ mill:"重い石や回る機械を子どもだけで動かさず、資料や大人の説明で学ぼう。",
+ hoe:"刃のある農具だよ。持ったり振ったりせず、安全な場所から観察しよう。",
+ basket:"荷物を無理に背負ったり、動く運搬車に近づいたりしないでね。",
+ thresh:"歯や回る部分にはさわらず、資料や安全な場所からの観察で学ぼう。",
+ sewing:"針や動く部分にはさわらず、大人の説明や資料で学ぼう。"
+});
+function observationSafety(t){const note=OBSERVATION_SAFETY[t.id];return note?'<aside class="observation-safety"><strong>安全に観察しよう</strong><p>'+note+'</p></aside>':""}
 function compareMission(t){
  const row=LIFE_COMPARE[t.id];if(!row||!state.collected.includes(t.id))return "";
  const tasks=t.id==="otedama"?[{kind:"same",text:row[0]},{kind:"same",text:"布の袋を使う遊びが、今も受け継がれている"}]:[{kind:"same",text:row[0]},{kind:"change",text:row[2]}];
  if(DATA.indexOf(t)%2)tasks.reverse();
  const modernPath=ART_SLOTS.modern[t.id],oldPath=ART_SLOTS.tools[t.id],hasPair=APPROVED_ASSETS.has(modernPath)&&APPROVED_ASSETS.has(oldPath);
  const isCalculator=t.id==="abacus",oldPicture=hasPair||isCalculator?compareArtwork(t,oldPath,t.tool,"old"):"",nowPicture=isCalculator?calculatorModel():hasPair?compareArtwork(t,modernPath,MODERN_ART_LABELS[t.id]||t.now,"now"):"";
- return '<section class="life-comparison" data-compare-tool="'+t.id+'" aria-label="昔と今のくらべるミッション"><h3>昔と今をくらべよう</h3><p>道具が変わっても、同じことをするために使う場合があるよ。今も使われている昔の道具もあるね。</p><div class="life-pair '+(isCalculator?"has-calculator":hasPair?"has-pair-art":"")+'"><article><b>昔の使い方</b>'+oldPicture+'<strong>'+t.tool+'</strong><p>'+row[1]+'</p></article><article><b>今の使い方・受け継がれ方</b>'+nowPicture+(hasPair?'<small class="modern-example">絵の例：'+MODERN_ART_LABELS[t.id]+'</small>':"")+'<strong>'+t.now+'</strong><p>'+row[2]+'</p></article></div>'+(hasPair?'<p class="life-art-note">イラストは道具の一例を表した学習用イメージです。'+(t.id==="phone"?"黒電話のダイヤルの数字は省略しています。実物の写真と体験模型で確かめよう。":"")+'</p>':"")+'<div class="life-mission"><h4>くらべるミッション</h4><p>次の文は、昔と今で変わらないことかな？ それとも、使い方や道具が変わったことかな？ 何度でも考え直せるよ。記録には保存しない練習だよ。</p>'+tasks.map((q,i)=>'<article class="compare-task" data-compare-task="'+i+'" data-compare-kind="'+q.kind+'"><p class="compare-statement">'+(i+1)+'　'+q.text+'</p><div class="compare-options" role="group" aria-label="文 '+(i+1)+' の分類"><button type="button" data-compare-choice="same" aria-pressed="false">変わらないこと</button><button type="button" data-compare-choice="change" aria-pressed="false">変わったこと</button></div><p class="compare-feedback" role="status" aria-live="polite"></p></article>').join("")+'<p class="compare-overall" role="status">できた数　0 / '+tasks.length+'</p><button type="button" class="compare-reset" data-compare-reset>もう一度考える</button></div></section>';
+ return '<section class="life-comparison" data-compare-tool="'+t.id+'" aria-label="昔と今のくらべるミッション"><h3>昔と今をくらべよう</h3><p>道具が変わっても、同じことをするために使う場合があるよ。今も使われている昔の道具もあるね。</p><div class="life-pair '+(isCalculator?"has-calculator":hasPair?"has-pair-art":"")+'"><article><b>昔の使い方</b>'+oldPicture+'<strong>'+t.tool+'</strong><p>'+row[1]+'</p></article><article><b>今の使い方・受け継がれ方</b>'+nowPicture+(hasPair?'<small class="modern-example">絵の例：'+MODERN_ART_LABELS[t.id]+'</small>':"")+'<strong>'+t.now+'</strong><p>'+row[2]+'</p></article></div>'+(hasPair?'<p class="life-art-note">イラストは道具の一例を表した学習用イメージです。'+(t.id==="phone"?"黒電話のダイヤルの数字は省略しています。実物の写真と体験模型で確かめよう。":"")+'</p>':"")+observationSafety(t)+'<div class="life-mission"><h4>くらべるミッション</h4><p>次の文は、昔と今で変わらないことかな？ それとも、使い方や道具が変わったことかな？ 何度でも考え直せるよ。記録には保存しない練習だよ。</p>'+tasks.map((q,i)=>'<article class="compare-task" data-compare-task="'+i+'" data-compare-kind="'+q.kind+'"><p class="compare-statement">'+(i+1)+'　'+q.text+'</p><div class="compare-options" role="group" aria-label="文 '+(i+1)+' の分類"><button type="button" data-compare-choice="same" aria-pressed="false">変わらないこと</button><button type="button" data-compare-choice="change" aria-pressed="false">変わったこと</button></div><p class="compare-feedback" role="status" aria-live="polite"></p></article>').join("")+'<p class="compare-overall" role="status">できた数　0 / '+tasks.length+'</p><button type="button" class="compare-reset" data-compare-reset>もう一度考える</button></div></section>';
 }
 function handleCompareMission(button){
  const panel=button.closest(".life-comparison");if(!panel||!app.contains(panel)||!state.collected.includes(panel.dataset.compareTool))return;
@@ -1238,7 +1259,11 @@ function updateNavigation(){
 const RUBY_WORDS={"つくもがみ探検隊":"つくもがみたんけんたい","探検隊員":"たんけんたいいん","妖怪資料館":"ようかいしりょうかん","妖怪図鑑":"ようかいずかん","探検修了証":"たんけんしゅうりょうしょう","大探検修了証":"だいたんけんしゅうりょうしょう","完全収集":"かんぜんしゅうしゅう","古民家":"こみんか","農村":"のうそん","昭和":"しょうわ","商店街":"しょうてんがい","百鬼夜行":"ひゃっきやこう","手がかり":"てがかり","記憶":"きおく","回復":"かいふく","探索":"たんさく","冒険":"ぼうけん","妖怪":"ようかい","図鑑":"ずかん","展示室":"てんじしつ","展示棚":"てんじだな","展示":"てんじ","資料館":"しりょうかん","道具":"どうぐ","昔":"むかし","正体":"しょうたい","固有能力":"こゆうのうりょく","仲間":"なかま","特別":"とくべつ","収集":"しゅうしゅう","発見":"はっけん","解放":"かいほう","未発見":"みはっけん","学習":"がくしゅう","工夫":"くふう","炊事":"すいじ","洗濯":"せんたく","暖房":"だんぼう","羽釜":"はがま","洗濯板":"せんたくいた","火鉢":"ひばち","行灯":"あんどん","炭火":"すみび","千歯こき":"せんばこき","唐箕":"とうみ","石臼":"いしうす","鍬":"くわ","背負いかご":"せおいかご","足踏み脱穀機":"あしふみだっこくき","脱穀":"だっこく","選別":"せんべつ","精米":"せいまい","稲":"いね","穀物":"こくもつ","農具":"のうぐ","石板":"せきばん","石筆":"せきひつ","筆":"ふで","墨":"すみ","黒電話":"くろでんわ","白黒テレビ":"しろくろテレビ","蓄音機":"ちくおんき","氷冷蔵庫":"こおりれいぞうこ","冷蔵庫":"れいぞうこ","足踏みミシン":"あしぶみミシン","電気":"でんき","番傘":"ばんがさ","釣瓶":"つるべ","鐘":"かね","終章":"しゅうしょう","設定":"せってい","第一章":"だいいっしょう","第二章":"だいにしょう","第三章":"だいさんしょう","第四章":"だいよんしょう","修了":"しゅうりょう","学び":"まなび","昔のくらし":"むかしのくらし"};
 const RUBY_PATTERN=new RegExp(Object.keys(RUBY_WORDS).sort((a,b)=>b.length-a.length).join("|"),"g");
 function rubyParts(value){const parts=[];let from=0;for(const m of String(value).matchAll(RUBY_PATTERN)){const word=m[0],i=m.index,end=i+word.length;const tail=value.slice(end);const next=/^[（(]([^）)]*)[）)]/.exec(tail);if(next&&next[1]===RUBY_WORDS[word])continue;if(i>from)parts.push({text:value.slice(from,i)});parts.push({text:word,reading:RUBY_WORDS[word]});from=end}if(from<value.length)parts.push({text:value.slice(from)});return parts}
-function applyRuby(){if(!state.ruby||typeof document.createTreeWalker!=="function")return;const nodes=[],walker=document.createTreeWalker(app,4);while(walker.nextNode()){const n=walker.currentNode,p=n.parentElement;if(!p||p.closest("ruby,rt,rp,script,style,svg,input,textarea,.certificate-paper")||!n.nodeValue.trim())continue;nodes.push(n)}for(const n of nodes){const parts=rubyParts(n.nodeValue);if(!parts.some(p=>p.reading))continue;const frag=document.createDocumentFragment();for(const p of parts){if(!p.reading){frag.appendChild(document.createTextNode(p.text));continue}const r=document.createElement("ruby"),rt=document.createElement("rt");r.appendChild(document.createTextNode(p.text));rt.textContent=p.reading;r.appendChild(rt);frag.appendChild(r)}n.replaceWith(frag)}}
+function applyRuby(){
+ // Some room names carry explicit ruby because their readings are supplied by DATA.
+ // Respect the same switch for both explicit and automatically generated readings.
+ if(!state.ruby){for(const node of app.querySelectorAll("ruby")){node.querySelectorAll("rt,rp").forEach(x=>x.remove());node.replaceWith(...node.childNodes)}return}
+ if(typeof document.createTreeWalker!=="function")return;const nodes=[],walker=document.createTreeWalker(app,4);while(walker.nextNode()){const n=walker.currentNode,p=n.parentElement;if(!p||p.closest("ruby,rt,rp,script,style,svg,input,textarea,.certificate-paper")||!n.nodeValue.trim())continue;nodes.push(n)}for(const n of nodes){const parts=rubyParts(n.nodeValue);if(!parts.some(p=>p.reading))continue;const frag=document.createDocumentFragment();for(const p of parts){if(!p.reading){frag.appendChild(document.createTextNode(p.text));continue}const r=document.createElement("ruby"),rt=document.createElement("rt");r.appendChild(document.createTextNode(p.text));rt.textContent=p.reading;r.appendChild(rt);frag.appendChild(r)}n.replaceWith(frag)}}
 
 const BACKUP_APP="tsukumogami-tankentai",BACKUP_SCHEMA=1,MAX_BACKUP=262144;
 let backupStatus="",pendingBackup=null,pwaMessage="オフライン準備はまだ確認していません。",pwaBusy=false,pwaRegistration=null,installEvent=null,updateAvailable=false,pwaProgress=null;
@@ -1313,6 +1338,17 @@ let artRefreshQueued=false;
 document.addEventListener("error",e=>{
   const p=e.target?.dataset?.artPath;
   if(e.target?.tagName!=="IMG"||!p||e.target.isConnected===false)return;
+  // A failed comparison thumbnail must not rebuild the current learning screen.
+  // Preserve answers, focus and the other image; a later view may retry the file.
+  const comparison=e.target.closest(".life-artwork");
+  if(comparison){
+   const frame=e.target.closest(".asset-frame"),fallback=frame?.querySelector(".asset-fallback"),zoom=comparison.querySelector("button[data-art-zoom]");
+   frame?.classList.remove("loaded");
+   if(fallback)fallback.removeAttribute("aria-hidden");
+   e.target.remove();
+   if(zoom){zoom.textContent="画像を表示できません";zoom.disabled=true}
+   return;
+  }
   if(!APPROVED_ASSETS.delete(p))return;
   e.target.remove();
   if(!artRefreshQueued){artRefreshQueued=true;queueMicrotask(()=>{artRefreshQueued=false;render()})}

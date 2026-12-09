@@ -337,7 +337,22 @@ async function main(){
    assert(await page.locator("#app ruby").count()>0,"ruby is rendered");
    await page.locator('[data-setting="ruby"]').uncheck();
    assert(await page.locator("#app ruby").count()===0,"ruby off");
+   // Explicit room-name readings must obey the same setting, including reload.
+   await click(page,'header button[data-view="home"]');
+   assert.equal(await page.locator("#app ruby").count(),0,"home explicit ruby off");
+   await click(page,'.home-action-grid button[data-view="map"]');
+   assert.equal(await page.locator("#app ruby").count(),0,"map explicit ruby off");
+   await click(page,'button[data-room="wash"]');
+   assert.equal(await page.locator("#app ruby").count(),0,"room explicit ruby off");
+   await page.reload();
+   await waitFor(page,()=>document.querySelector("#app h1"));
+   assert.equal(await page.locator("#app ruby").count(),0,"ruby setting persists on reload");
+   await click(page,'header button[data-view="settings"]');
+   assert.equal(await page.locator('[data-setting="ruby"]').isChecked(),false);
    await page.locator('[data-setting="ruby"]').check();
+   await click(page,'header button[data-view="home"]');
+   assert(await page.locator(".home-guide ruby").count()>0,"explicit ruby on again");
+   await click(page,'header button[data-view="settings"]');
    // A synthetic WebP fixture checks the real import pipeline without claiming it is production artwork.
    const base64=await page.evaluate(()=>{const c=document.createElement("canvas");c.width=760;c.height=335;const x=c.getContext("2d");x.fillStyle="#263a40";x.fillRect(0,0,760,335);x.fillStyle="#d8b77d";x.fillRect(130,100,180,180);return c.toDataURL("image/webp",0.85).split(",")[1]});
    const bytes=Buffer.from(base64,"base64"),digest=createHash("sha256").update(bytes).digest("hex");
@@ -496,6 +511,7 @@ async function main(){
      assert.equal(await page.locator(".life-pair.has-pair-art .modern-example").count(),1,"explicit modern example "+id);
      assert.equal(await page.locator('.life-artwork button[data-art-zoom="compare-old"]').count(),1,"old comparison zoom "+id);
      assert.equal(await page.locator('.life-artwork button[data-art-zoom="compare-now"]').count(),1,"modern comparison zoom "+id);
+     if(["kama","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","sewing"].includes(id))assert.equal(await page.locator(".observation-safety").count(),1,"safe observation note "+id);
      const image=page.locator('.life-artwork[data-compare-era="now"] img[data-art-path="assets/modern-'+id+'.webp"]');await image.scrollIntoViewIfNeeded();
      await page.waitForFunction(p=>{const img=document.querySelector('.life-artwork img[data-art-path="'+p+'"]');return img?.complete&&img.naturalWidth===512&&img.naturalHeight===512&&!img.src.startsWith("blob:")},"assets/modern-"+id+".webp");
     }else{
@@ -648,6 +664,17 @@ async function main(){
    for(const task of [0,1]){const kind=await page.locator('[data-compare-task="'+task+'"]').getAttribute("data-compare-kind");await click(page,'[data-compare-task="'+task+'"] button[data-compare-choice="'+kind+'"]')}
    assert.equal(await page.locator(".compare-task.is-correct").count(),2);
    assert.deepEqual(await readState(page),phoneCompareBefore);
+   // A simulated thumbnail error in this isolated profile must not erase completed answers.
+   const compare=page.locator('.life-comparison[data-compare-tool="phone"]');
+   await compare.locator('.life-artwork[data-compare-era="now"] img').evaluate(img=>img.dispatchEvent(new Event("error")));
+   assert.equal(await compare.locator(".compare-task.is-correct").count(),2,"thumbnail error preserves comparison answers");
+   assert.equal(await compare.locator('.life-artwork[data-compare-era="old"] img').count(),1);
+   assert(await compare.locator('.life-artwork[data-compare-era="now"] .life-art-fallback').isVisible());
+   assert(await compare.locator('button[data-art-zoom="compare-now"]').isDisabled());
+   assert.equal(await compare.locator('.life-artwork[data-compare-era="now"] .asset-fallback').getAttribute("aria-hidden"),null);
+   assert.deepEqual(await readState(page),phoneCompareBefore,"thumbnail error preserves saved record");
+   await click(page,'[data-compare-reset]');
+   assert.equal(await compare.locator(".compare-task.is-correct").count(),0);
    console.log("PASS "+tag+"px: offline rotary dial practice, old and modern artwork zoom, all 24 comparison activities and collection preservation");
    // Exercise each hidden passage in a fully unlocked, offline game.
    for(const id of rareIds){
