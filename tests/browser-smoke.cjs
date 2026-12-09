@@ -24,16 +24,30 @@ const server=http.createServer(async(req,res)=>{
 });
 async function click(page,selector){await page.locator(selector).first().click()}
 async function readState(page){return page.evaluate(()=>JSON.parse(localStorage.getItem("tsukumogami:v1")||"null"))}
+// Compare the visible Japanese base text, not the extra phonetic ruby readings.
+async function baseText(locator){return locator.evaluate(el=>{const copy=el.cloneNode(true);copy.querySelectorAll("rt,rp").forEach(n=>n.remove());return copy.textContent||""})}
 async function fit(page,label){const size=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth}));assert(size.scroll<=size.width+2,label+" horizontal overflow: "+JSON.stringify(size))}
 async function shot(page,name){await fit(page,name);await page.screenshot({path:path.join(output,name+".png"),fullPage:true,animations:"disabled"})}
 async function waitFor(page,predicate){await page.waitForFunction(predicate,undefined,{timeout:15000})}
+async function checkActionCards(page,selector,n,label){
+ const metrics=await page.locator(selector).evaluateAll(cards=>{
+  const luminance=css=>{const nums=css.match(/[\d.]+/g)?.slice(0,3).map(Number);if(!nums||nums.length!==3)return null;const linear=nums.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*linear[0]+.7152*linear[1]+.0722*linear[2]};
+  const ratio=(a,b)=>{const x=luminance(a),y=luminance(b);return x===null||y===null?0:(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+  return cards.map(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el),copy=el.querySelector(".action-copy,.chapter-copy"),strong=copy?.querySelector("strong"),small=copy?.querySelector("small");return {w:r.width,h:r.height,overflow:copy&&copy.scrollWidth>copy.clientWidth+2,font:strong?parseFloat(getComputedStyle(strong).fontSize):0,contrast:strong?ratio(getComputedStyle(strong).color,s.backgroundColor):0,descContrast:small?ratio(getComputedStyle(small).color,s.backgroundColor):0,art:!!el.querySelector(".action-art,.chapter-preview"),disabled:el.disabled,label:copy?.innerText||""}});
+ });
+ assert.equal(metrics.length,n,label+" number");
+ assert(metrics.every(m=>m.w>=48&&m.h>=56&&!m.overflow&&m.font>=16&&m.art&&m.label.trim()),label+" geometry and labels "+JSON.stringify(metrics));
+ assert(metrics.filter(m=>!m.disabled).every(m=>m.contrast>=4.5&&m.descContrast>=4.5),label+" readable contrast "+JSON.stringify(metrics));
+}
 async function main(){
  await fs.mkdir(output,{recursive:true});
  const production=JSON.parse(await fs.readFile(path.join(root,"assets","manifest.json"),"utf8"));
- assert.equal(production.version,1);assert(production.assets.length>=105,"at least 105 published artwork files must be present");
+ assert.equal(production.version,1);assert.equal(production.assets.length,129,"106 classic assets and 23 modern images");
+ const modernIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","brush","randoseru","kendama","otedama","phone","tv","gramophone","chabudai","icebox","radio","sewing"];for(const id of modernIds)assert(production.assets.includes("assets/modern-"+id+".webp"),"modern artwork "+id);
+ assert(!production.assets.includes("assets/modern-abacus.webp"),"unapproved calculator illustration must not be published");
  const restoredIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","abacus","brush","randoseru","kendama","otedama","phone","tv","gramophone","chabudai","icebox","radio","sewing"];
  for(const id of restoredIds)assert(production.assets.includes("assets/restored-"+id+".webp"),"recovered portrait "+id);
- const toolIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","abacus","brush","randoseru","kendama","otedama","tv","gramophone","chabudai","icebox","radio","sewing"];
+ const toolIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","abacus","brush","randoseru","kendama","otedama","phone","tv","gramophone","chabudai","icebox","radio","sewing"];
  for(const id of toolIds)assert(production.assets.includes("assets/tool-"+id+".webp"),"published tool artwork "+id);
  const chapterMaps=["assets/map.webp","assets/map-farm.webp","assets/map-school.webp","assets/map-town.webp"];
  for(const path of chapterMaps)assert(production.assets.includes(path),"chapter map "+path);
@@ -98,24 +112,104 @@ async function main(){
    }
    assert.equal(await page.locator('header button[data-view="home"]').getAttribute("aria-current"),"page");
    assert.equal(await page.locator('.adventure-guide [data-resume-room]').getAttribute("data-resume-room"),"kama");
+   // Master v2.3: real hit targets and action destinations, not just CSS presence.
+   const initialViewport=page.viewportSize();
+   if(viewport.width===390){
+    for(const size of [{width:320,height:568},{width:375,height:667},{width:390,height:844},{width:768,height:1024},{width:1024,height:768},{width:1440,height:900},{width:844,height:390}]){
+     await page.setViewportSize(size);
+     await fit(page,"home CTA "+size.width+"x"+size.height);
+     const metrics=await page.locator(".home-entries button.action-card").evaluateAll(cards=>cards.map(el=>{
+      const r=el.getBoundingClientRect(),s=getComputedStyle(el),copy=el.querySelector(".action-copy"),desc=copy.querySelector("small");
+      return {width:r.width,height:r.height,top:r.top,bottom:r.bottom,left:r.left,right:r.right,font:parseFloat(getComputedStyle(desc).fontSize),primary:el.classList.contains("primary"),overflow:copy.scrollWidth>copy.clientWidth+2,label:copy.innerText,colors:[s.color,s.backgroundColor,getComputedStyle(desc).color]};
+     }));
+     assert.equal(metrics.length,4,"four purpose-led entrances");
+     assert.equal(metrics.filter(m=>m.primary).length,1,"one primary entrance");
+     assert(metrics.every(m=>m.width>=48&&m.height>=56&&m.font>=16&&!m.overflow&&m.label.trim()),"usable CTA geometry "+JSON.stringify(metrics));
+     for(let i=0;i<metrics.length;i++)for(let j=i+1;j<metrics.length;j++){const a=metrics[i],b=metrics[j];const xGap=Math.max(b.left-a.right,a.left-b.right),yGap=Math.max(b.top-a.bottom,a.top-b.bottom);assert(Math.max(xGap,yGap)>=7.5,"action cards separated");}
+     if(size.height>=568)assert(metrics[0].bottom<=size.height,"primary entrance visible before scrolling "+JSON.stringify(metrics[0]));
+     await shot(page,"cta-"+size.width+"x"+size.height);
+    }
+    await page.setViewportSize(initialViewport);
+    const stateBefore=await readState(page);
+    const primary=page.locator(".home-guide button.action-card");
+    await primary.focus();
+    assert(await primary.evaluate(el=>el.matches(":focus-visible")&&getComputedStyle(el).outlineStyle!=="none"),"visible keyboard focus");
+    await page.keyboard.press("Enter");
+    assert(await page.locator('button[data-act="encounter"]').isDisabled(),"primary starts exploration in one operation");
+    await click(page,'header button[data-view="home"]');
+    await click(page,'.home-action-grid button[data-view="map"]');
+    assert(await page.locator('button[data-room="kama"]').isVisible(),"map entrance");
+    await click(page,'header button[data-view="home"]');
+    await click(page,'.home-action-grid button[data-view="book"]');
+    assert(await page.locator('.book-controls').isVisible(),"book entrance");
+    await click(page,'header button[data-view="home"]');
+    assert.deepEqual((await readState(page))?.collected||[],stateBefore?.collected||[],"navigation must not award a discovery");
+    // Remove a card illustration in this isolated browser; the labeled CTA must remain usable.
+    const card=page.locator('.home-action-grid button[data-view="museum"]');
+    await card.locator('.action-art').evaluate(el=>el.replaceChildren());
+    assert(await card.isVisible());
+    assert((await card.innerText()).includes("資料館"));
+    await card.click();
+    assert(await page.locator(".museum-stage").isVisible(),"museum CTA survives absent artwork");
+    await click(page,'header button[data-view="home"]');
+   }
+   await checkActionCards(page,".home-entries button.action-card",4,"home CTA");
+   assert.equal(await page.locator(".journal-chapter").count(),4);
+   assert.equal(await page.locator(".journal-lamps span").count(),24);
+   assert.equal(await page.locator(".journal-lamps .lit").count(),0);
+   assert.equal(await page.locator(".chapter-journal img").count(),0,"journal does not spoil undiscovered portraits");
    await shot(page,tag+"-title");
    await click(page,'#app button[data-view="museum"]');
    await waitFor(page,()=>{const i=document.querySelector('img[data-art-path="assets/museum.webp"]');return i&&i.complete&&i.naturalWidth>0});
+   await checkActionCards(page,".museum-actions.illustrated-actions button.action-card",4,"museum action cards");
+   await checkActionCards(page,".museum .chapter-card",4,"museum chapter cards");
+   assert.equal(await page.locator(".museum .chapter-card:disabled").count(),3);
+   assert((await page.locator('.museum .chapter-card[data-wing="2"]').innerText()).includes("未解放"));
+   assert.equal(await page.locator('.museum .adventure-guide button.primary').count(),1);
+   if(viewport.width===390){
+    for(const [dest,marker] of [["book",".book-controls"],["friends",".friend-grid"],["memories",".memory-grid"]]){
+     await click(page,'.museum-actions button[data-view="'+dest+'"]');
+     if(dest==="memories"){assert(await page.locator("#app h2").isVisible());assert.equal(await page.evaluate(()=>view),"memories");}
+     else assert(await page.locator(marker).isVisible(),dest+" museum destination");
+     await click(page,'header button[data-view="museum"]');
+    }
+   }
    await shot(page,tag+"-museum");
    await click(page,'header button[data-view="map"]');
    assert(await page.locator('button[data-chapter="2"]').isDisabled());
+   await checkActionCards(page,".chapter-tabs.illustrated-chapters button.chapter-card",4,"map chapter cards");
+   assert.equal(await page.locator('.chapter-card[aria-pressed="true"]').count(),1,"selected chapter");
+   assert((await page.locator('button[data-chapter="2"]').innerText()).includes("未解放"));
+   assert((await page.locator('button[data-room="kama"] .room-action').innerText()).includes("ここを調べる"));
+   await shot(page,tag+"-map-cta");
    await click(page,'button[data-room="kama"]');
    assert(await page.locator('button[data-act="encounter"]').isDisabled());
    assert.equal(await page.locator('.room-steps [aria-current="step"]').count(),1);
    assert((await page.locator('.room-steps [aria-current="step"]').innerText()).includes("1"));
-   await click(page,'button[data-clue="0"][data-place="tray"]');
+   assert.equal(await page.locator(".evidence-list .is-found").count(),0,"no clues revealed in advance");
+   const clueTexts=await page.evaluate(()=>DATA[0].clues);
+   for(const text of clueTexts)assert(!(await page.locator(".evidence-notebook").innerText()).includes(text),"unfound clue is hidden");
+   await click(page,'button[data-clue="1"][data-place="tray"]');
+   assert.equal(await page.locator('[data-evidence="1"].is-found').count(),1);
+   assert.equal(await page.locator('[data-evidence="0"].is-found').count(),0);
+   assert.equal(await page.locator('[data-evidence-pip="1"].lit').count(),1,"second clue first");
+   assert.equal(await page.locator('[data-evidence-pip="0"].lit').count(),0);
+   assert((await page.locator(".evidence-meter").innerText()).includes("1 / 2"));
+   assert(await page.locator('button[data-act="encounter"]').isDisabled());
+   assert.equal(await page.locator('[data-clue="1"].found').count(),2,"marker and tray agree");
+   await click(page,'button[data-clue="1"][data-place="tray"]');
+   assert.deepEqual((await readState(page)).clues.kama,[1],"repeated inspection does not duplicate clues");
    await click(page,'header button[data-view="map"]');
    assert.equal(await page.locator('header button[data-view="map"]').getAttribute("aria-current"),"page");
    assert(await page.locator('button[data-room="kama"].in-progress').count());
    assert.equal(await page.locator('.adventure-guide [data-resume-room]').getAttribute("data-resume-room"),"kama");
    await click(page,'.adventure-guide [data-resume-room="kama"]');
-   assert.deepEqual((await readState(page)).clues.kama,[0],"resume preserves clues");
-   await click(page,'button[data-clue="1"][data-place="tray"]');
+   assert.deepEqual((await readState(page)).clues.kama,[1],"resume preserves clues");
+   assert.equal(await page.locator('[data-evidence="1"].is-found').count(),1);
+   await click(page,'button[data-clue="0"][data-place="marker"]');
+   assert.equal(await page.locator(".evidence-list .is-found").count(),2);
+   assert(!(await page.locator('button[data-act="encounter"]').isDisabled()));
+   if(viewport.width===390){await page.setViewportSize({width:320,height:720});await shot(page,"320-evidence-notebook");await page.setViewportSize(viewport);}
    await waitFor(page,()=>{const i=document.querySelector('img[data-art-path="assets/room-kama.webp"]');return i&&i.complete&&i.naturalWidth>0});
    await shot(page,tag+"-explore");
    await click(page,'button[data-act="encounter"]');
@@ -123,15 +217,35 @@ async function main(){
    await page.waitForFunction(()=>{const i=document.querySelector('.scene .spirit img[data-art-path="assets/yokai-kama.webp"]');return i&&i.complete&&i.naturalWidth===512});
    assert.equal(await page.locator('.scene .spirit img[data-art-path="assets/restored-kama.webp"]').count(),0,"encounter does not reveal recovered art");
    const answer=await page.evaluate(()=>({identity:DATA[0].options.indexOf(DATA[0].tool),usage:DATA[0].answer}));
-   await click(page,'button[data-answer="'+((answer.identity+1)%3)+'"]');
+   assert.equal(await page.locator(".evidence-list .is-found").count(),2,"clues remain available in identity quiz");
+   const incorrect=(answer.identity+1)%3;
+   await click(page,'button[data-answer="'+incorrect+'"]');
+   assert(await page.locator('button[data-answer="'+incorrect+'"]').isDisabled());
+   assert((await page.locator(".quiz-feedback").innerText()).includes("もう一度"));
+   assert.equal(await page.locator(".evidence-list .is-found").count(),2,"wrong answer keeps evidence");
+   assert.equal((await readState(page)).collected.length,0,"wrong answer does not award a discovery");
+   await shot(page,tag+"-reasoning-feedback");
    await click(page,'button[data-answer="'+answer.identity+'"]');
    assert.equal(await page.locator('.room-steps .is-done').count(),2);
+   assert.equal(await page.locator(".evidence-list .is-found").count(),2,"evidence remains available in usage quiz");
+   assert(await page.locator(".choices button.answer-choice").evaluateAll(els=>els.every(el=>el.getBoundingClientRect().height>=56&&parseFloat(getComputedStyle(el).fontSize)>=18)));
    await click(page,'button[data-answer="'+answer.usage+'"]');
    assert((await readState(page)).collected.includes("kama"));
    await page.waitForFunction(()=>{const i=document.querySelector('.portrait-panel[data-portrait-panel="restored"]:not([hidden]) img[data-art-path="assets/restored-kama.webp"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512});
    assert.equal(await page.locator('[data-portrait-choice="restored"]').getAttribute("aria-pressed"),"true");
    assert.equal(await page.locator(".recovery-summary").count(),1,"first regular discovery card");
    assert((await page.locator(".recovery-summary").innerText()).includes("1 / 24"),"first discovery count");
+   assert((await page.locator(".discovery-chapter").innerText()).includes("1 / 5"),"chapter-specific discovery count");
+   assert.equal(await page.locator(".discovery-stamp").evaluate(e=>getComputedStyle(e).animationName),"none","system reduced motion is respected");
+   const beforeRender=await readState(page);
+   await page.evaluate(()=>render());
+   assert.equal(await page.locator(".discovery-motion,.entry.reveal").count(),0,"re-render does not replay discovery");
+   assert.equal(await page.locator(".recovery-summary").count(),1,"first discovery information remains");
+   assert.deepEqual(await readState(page),beforeRender,"visual rendering does not award more discoveries");
+   assert.equal(await page.locator(".adventure-guide button.primary").count(),1,"recommended next adventure");
+   assert.equal(await page.locator(".adventure-guide [data-resume-room]").getAttribute("data-resume-room"),"wash");
+   assert.equal(await page.locator(".result-actions button.primary").count(),0,"optional navigation is secondary");
+   assert.equal(await page.locator(".result-actions button").count(),3);
    await shot(page,tag+"-discovery");
    await click(page,'header button[data-view="map"]');
    await click(page,'button[data-room="kama"]');
@@ -148,6 +262,11 @@ async function main(){
    await click(page,'header button[data-view="book"]');
    assert.equal(await page.locator('header button[data-view="book"]').getAttribute("aria-current"),"page");
    assert.equal(await page.locator(".book-grid .book-card").count(),24);
+   assert.equal(await page.locator(".journal-lamps .lit").count(),1);
+   assert((await page.locator('[data-journal-chapter="1"] strong').innerText()).includes("1 / 5"));
+   await checkActionCards(page,".book-mode-cards button.action-card",2,"book mode cards");
+   assert.equal(await page.locator('.book-mode-cards [aria-pressed="true"]').count(),1);
+   assert.equal(await page.locator('.book-mode-cards [data-book-mode="yokai"]').getAttribute("aria-pressed"),"true");
    const beforeFilters=await readState(page);
    await click(page,'button[data-book-chapter="1"]');
    assert.equal(await page.locator(".book-grid .book-card").count(),5);
@@ -167,6 +286,27 @@ async function main(){
    assert.equal(await page.locator('header button[data-view="book"]').getAttribute("aria-current"),"page");
    assert.equal(await page.locator(".book-browse button:disabled").count(),2,"single discovered item");
    const beforeZoom=await readState(page);
+   assert.equal(await page.locator('.life-comparison[data-compare-tool="kama"] .compare-task').count(),2);
+   for(const [era,asset] of [["old","tool-kama"],["now","modern-kama"]]){
+    const image=page.locator('.life-artwork[data-compare-era="'+era+'"] img[data-art-path="assets/'+asset+'.webp"]');await image.scrollIntoViewIfNeeded();await page.waitForFunction(p=>{const img=document.querySelector('.life-artwork img[data-art-path="'+p+'"]');return img?.complete&&img.naturalWidth===512&&img.naturalHeight===512},"assets/"+asset+".webp");
+   }
+   assert.equal(await page.locator(".life-pair.has-pair-art").count(),1);
+   if(viewport.width===390){await page.setViewportSize({width:320,height:720});await shot(page,"320-life-art-pair");await page.setViewportSize(viewport)}
+   assert(await page.evaluate(()=>DATA.length===24&&DATA.every(t=>LIFE_COMPARE[t.id]?.length===3)&&Object.keys(LIFE_COMPARE).length===24),"all normal tools have comparison content");
+   assert(await page.locator(".compare-options button").evaluateAll(els=>els.every(el=>el.getBoundingClientRect().height>=56&&parseFloat(getComputedStyle(el).fontSize)>=16)));
+   await click(page,'[data-compare-task="0"] button[data-compare-choice="change"]');
+   assert.equal(await page.locator(".compare-task.is-correct").count(),0);
+   assert((await page.locator('[data-compare-task="0"] .compare-feedback').innerText()).includes("もう一度"));
+   await click(page,'[data-compare-task="0"] button[data-compare-choice="same"]');
+   await click(page,'[data-compare-task="1"] button[data-compare-choice="change"]');
+   assert.equal(await page.locator(".compare-task.is-correct").count(),2);
+   assert((await page.locator(".compare-overall").innerText()).includes("2 / 2"));
+   assert.deepEqual(await readState(page),beforeZoom,"comparison practice does not modify saved progress");
+   if(viewport.width===390){await page.setViewportSize({width:320,height:720});await shot(page,"320-life-comparison");await page.setViewportSize(viewport)}
+   await shot(page,tag+"-life-comparison");
+   await click(page,'[data-compare-reset]');
+   assert.equal(await page.locator(".compare-task.is-correct").count(),0);
+   assert.equal(await page.locator(".compare-options button:disabled").count(),0);
    await click(page,'#app button[data-art-zoom="tool"]');
    assert(await page.locator("#art-viewer").isVisible());
    await page.waitForFunction(()=>{const i=document.getElementById("art-viewer-image");return i.complete&&i.naturalWidth===512});
@@ -197,7 +337,22 @@ async function main(){
    assert(await page.locator("#app ruby").count()>0,"ruby is rendered");
    await page.locator('[data-setting="ruby"]').uncheck();
    assert(await page.locator("#app ruby").count()===0,"ruby off");
+   // Explicit room-name readings must obey the same setting, including reload.
+   await click(page,'header button[data-view="home"]');
+   assert.equal(await page.locator("#app ruby").count(),0,"home explicit ruby off");
+   await click(page,'.home-action-grid button[data-view="map"]');
+   assert.equal(await page.locator("#app ruby").count(),0,"map explicit ruby off");
+   await click(page,'button[data-room="wash"]');
+   assert.equal(await page.locator("#app ruby").count(),0,"room explicit ruby off");
+   await page.reload();
+   await waitFor(page,()=>document.querySelector("#app h1"));
+   assert.equal(await page.locator("#app ruby").count(),0,"ruby setting persists on reload");
+   await click(page,'header button[data-view="settings"]');
+   assert.equal(await page.locator('[data-setting="ruby"]').isChecked(),false);
    await page.locator('[data-setting="ruby"]').check();
+   await click(page,'header button[data-view="home"]');
+   assert(await page.locator(".home-guide ruby").count()>0,"explicit ruby on again");
+   await click(page,'header button[data-view="settings"]');
    // A synthetic WebP fixture checks the real import pipeline without claiming it is production artwork.
    const base64=await page.evaluate(()=>{const c=document.createElement("canvas");c.width=760;c.height=335;const x=c.getContext("2d");x.fillStyle="#263a40";x.fillRect(0,0,760,335);x.fillStyle="#d8b77d";x.fillRect(130,100,180,180);return c.toDataURL("image/webp",0.85).split(",")[1]});
    const bytes=Buffer.from(base64,"base64"),digest=createHash("sha256").update(bytes).digest("hex");
@@ -351,12 +506,55 @@ async function main(){
     await page.waitForFunction(({id,path})=>{const i=document.querySelector('button[data-exhibit="'+id+'"] img[data-art-path="'+path+'"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512},{id,path});
     await click(page,'button[data-exhibit="'+id+'"]');
     await page.waitForFunction(p=>{const i=document.querySelector('.entry .art img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512},path);
+    assert.equal(await page.locator('.life-comparison[data-compare-tool="'+id+'"] .compare-task').count(),2,"offline comparison exhibit "+id);
+    if(modernIds.includes(id)){
+     assert.equal(await page.locator(".life-pair.has-pair-art .modern-example").count(),1,"explicit modern example "+id);
+     assert.equal(await page.locator('.life-artwork button[data-art-zoom="compare-old"]').count(),1,"old comparison zoom "+id);
+     assert.equal(await page.locator('.life-artwork button[data-art-zoom="compare-now"]').count(),1,"modern comparison zoom "+id);
+     if(["kama","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","sewing"].includes(id))assert.equal(await page.locator(".observation-safety").count(),1,"safe observation note "+id);
+     const image=page.locator('.life-artwork[data-compare-era="now"] img[data-art-path="assets/modern-'+id+'.webp"]');await image.scrollIntoViewIfNeeded();
+     await page.waitForFunction(p=>{const img=document.querySelector('.life-artwork img[data-art-path="'+p+'"]');return img?.complete&&img.naturalWidth===512&&img.naturalHeight===512&&!img.src.startsWith("blob:")},"assets/modern-"+id+".webp");
+    }else{
+     assert.equal(await page.locator(".life-pair.has-pair-art").count(),0,"text comparison stays available");
+     if(id==="abacus"){
+      assert.equal(await page.locator(".life-comparison .life-pair article").count(),2);
+      assert.equal(await page.locator(".life-pair.has-calculator [data-calc-model]").count(),1);
+      assert.equal(await page.locator(".life-comparison .compare-task").count(),2,"calculator comparison practice remains available");
+      const keys=await page.locator("[data-calc-key]").evaluateAll(xs=>xs.map(x=>x.dataset.calcKey));
+      assert.deepEqual(keys,["7","8","9","div","4","5","6","mul","1","2","3","sub","0","clear","equals","add"]);
+      const before=await readState(page),type=async keys=>{for(const k of keys)await click(page,'[data-calc-key="'+k+'"]')};
+      const result=()=>page.locator("[data-calc-result]").textContent();
+      for(const [input,want] of [[["7","add","5","equals"],"12"],[["clear","9","sub","1","2","equals"],"-3"],[["clear","7","mul","8","equals"],"56"],[["clear","8","div","2","equals"],"4"],[["clear","1","div","3","equals"],"0.333333"]]){
+       await type(input);assert.equal(await result(),want,"calculator arithmetic "+input.join(" "));
+      }
+      assert((await page.locator("[data-calc-history]").textContent()).includes("約"),"rounded division marked approximate");
+      await type(["clear","9","div","0","equals"]);assert.equal(await result(),"計算できない");
+      await type(["clear","0"]);assert.equal(await result(),"0");
+      assert.deepEqual(await readState(page),before,"calculator never alters learning record");
+      if(viewport.width===390){await page.setViewportSize({width:320,height:720});await shot(page,"320-calculator");assert(await page.locator("[data-calc-key]").evaluateAll(xs=>xs.every(x=>{const r=x.getBoundingClientRect();return r.width>=48&&r.height>=48})),"calculator touch targets");await page.setViewportSize(viewport)}
+      await type(["clear"]);
+     }
+    }
+
+    if(viewport.width===390){
+     const answerKinds=await page.locator(".compare-task").evaluateAll(els=>els.map(el=>el.dataset.compareKind));
+     const old=await readState(page);
+     for(let i=0;i<answerKinds.length;i++)await click(page,'[data-compare-task="'+i+'"] button[data-compare-choice="'+answerKinds[i]+'"]');
+     assert.equal(await page.locator(".compare-task.is-correct").count(),2,"offline comparison correct "+id);
+     assert.deepEqual(await readState(page),old,"offline comparison does not modify save "+id);
+     await click(page,'[data-compare-reset]');
+    }
     await shot(page,tag+"-tool-exhibit-"+id);
     await click(page,'#app button[data-entry="'+id+'"]');
     await page.waitForFunction(p=>{const i=document.querySelector('.object-plate img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512},path);
+    assert.equal(await page.locator('.life-comparison[data-compare-tool="'+id+'"] .compare-task').count(),2,"offline comparison encyclopedia "+id);
+    if(modernIds.includes(id)){
+     const picture=page.locator('.life-artwork[data-compare-era="now"] img[data-art-path="assets/modern-'+id+'.webp"]');await picture.scrollIntoViewIfNeeded();
+     await page.waitForFunction(p=>{const img=document.querySelector('.life-artwork img[data-art-path="'+p+'"]');return img?.complete&&img.naturalWidth===512&&img.naturalHeight===512},"assets/modern-"+id+".webp");
+    }else if(id==="abacus"){assert.equal(await page.locator("[data-calc-model]").count(),1);assert.equal(await page.locator("[data-calc-result]").textContent(),"0","fresh model in encyclopedia");}
    }
    assert.equal((await readState(page)).collected.length,24,"tool views preserve collection");
-   console.log("PASS "+tag+"px: twenty-three chapter 1–4 tools in exhibits and encyclopedia offline");
+   console.log("PASS "+tag+"px: twenty-four chapter 1–4 tools in exhibits and encyclopedia offline");
    // Contextual navigation and enlarged artwork work offline.
    await click(page,'header button[data-view="book"]');
    await click(page,'button[data-book-chapter="1"]');
@@ -424,7 +622,11 @@ async function main(){
    assert.equal(await page.locator(".phone-source").getAttribute("href"),"https://online.bunka.go.jp/heritages/detail/274016");
    assert((await page.locator("[data-phone-source-note]").textContent()).includes("1975"));
    assert((await page.locator(".phone-lab").textContent()).includes("正確に再現したものではありません"));
-   assert((await page.locator("#app").textContent()).includes("簡略図"));
+   const phoneNote=page.locator("[data-phone-art-note]");
+   assert.equal(await phoneNote.getAttribute("data-phone-art-mode"),"illustration");
+   assert((await baseText(phoneNote)).includes("黒電話の外観イメージ"),"new phone exterior label, ignoring ruby pronunciation");
+   assert((await baseText(phoneNote)).includes("数字は省略"),"phone exterior is not a precise dial diagram");
+   await page.waitForFunction(()=>{const img=document.querySelector('.entry .art img[data-art-path="assets/tool-phone.webp"]');return img?.complete&&img.naturalWidth===512&&img.naturalHeight===512});
    for(const n of [1,2,3])await click(page,'button[data-phone-digit="'+n+'"]');
    assert.equal(await page.locator("[data-phone-output]").textContent(),"123");
    assert((await page.locator("[data-phone-status]").textContent()).includes("できた"));
@@ -439,7 +641,41 @@ async function main(){
    await click(page,'#app button[data-entry="phone"]');
    assert.equal(await page.locator("[data-phone-output]").textContent(),"―","fresh practice in encyclopedia");
    assert.equal(await page.locator("[data-phone-digit]").count(),10);
-   console.log("PASS "+tag+"px: offline rotary dial practice and collection preservation");
+   assert.equal(await page.locator('.life-comparison[data-compare-tool="phone"] .compare-task').count(),2);
+   assert((await baseText(page.locator('.life-comparison .life-art-note'))).includes("数字は省略"));
+   for(const asset of ["tool-phone","modern-phone"]){
+    const img=page.locator('.life-artwork img[data-art-path="assets/'+asset+'.webp"]');await img.scrollIntoViewIfNeeded();
+    await page.waitForFunction(p=>{const i=document.querySelector('.life-artwork img[data-art-path="'+p+'"]');return i?.complete&&i.naturalWidth===512&&i.naturalHeight===512},"assets/"+asset+".webp");
+   }
+   const phoneCompareBefore=await readState(page);
+   for(const [kind,asset] of [["compare-old","tool-phone"],["compare-now","modern-phone"]]){
+    const opener=page.locator('.life-artwork button[data-art-zoom="'+kind+'"]');
+    await opener.click();
+    assert(await page.locator("#art-viewer").isVisible());
+    await page.waitForFunction(p=>{const img=document.querySelector("#art-viewer-image");return img?.complete&&img.naturalWidth===512&&img.getAttribute("src")===p},"assets/"+asset+".webp");
+    await click(page,'#art-viewer button[data-art-scale="zoom"]');
+    assert.equal(await page.locator(".art-viewer-stage.is-zoomed").count(),1);
+    if(viewport.width===390&&kind==="compare-now"){await page.setViewportSize({width:320,height:720});await shot(page,"320-modern-compare-zoom");await page.setViewportSize(viewport)}
+    await click(page,'#art-viewer button[data-art-viewer-close]');
+    assert(!(await page.locator("#art-viewer").isVisible()));
+    assert.equal(await page.evaluate(()=>document.activeElement.dataset.artZoom),kind,"comparison zoom returns focus");
+   }
+   assert.deepEqual(await readState(page),phoneCompareBefore,"comparison zoom does not alter record");
+   for(const task of [0,1]){const kind=await page.locator('[data-compare-task="'+task+'"]').getAttribute("data-compare-kind");await click(page,'[data-compare-task="'+task+'"] button[data-compare-choice="'+kind+'"]')}
+   assert.equal(await page.locator(".compare-task.is-correct").count(),2);
+   assert.deepEqual(await readState(page),phoneCompareBefore);
+   // A simulated thumbnail error in this isolated profile must not erase completed answers.
+   const compare=page.locator('.life-comparison[data-compare-tool="phone"]');
+   await compare.locator('.life-artwork[data-compare-era="now"] img').evaluate(img=>img.dispatchEvent(new Event("error")));
+   assert.equal(await compare.locator(".compare-task.is-correct").count(),2,"thumbnail error preserves comparison answers");
+   assert.equal(await compare.locator('.life-artwork[data-compare-era="old"] img').count(),1);
+   assert(await compare.locator('.life-artwork[data-compare-era="now"] .life-art-fallback').isVisible());
+   assert(await compare.locator('button[data-art-zoom="compare-now"]').isDisabled());
+   assert.equal(await compare.locator('.life-artwork[data-compare-era="now"] .asset-fallback').getAttribute("aria-hidden"),null);
+   assert.deepEqual(await readState(page),phoneCompareBefore,"thumbnail error preserves saved record");
+   await click(page,'[data-compare-reset]');
+   assert.equal(await compare.locator(".compare-task.is-correct").count(),0);
+   console.log("PASS "+tag+"px: offline rotary dial practice, old and modern artwork zoom, all 24 comparison activities and collection preservation");
    // Exercise each hidden passage in a fully unlocked, offline game.
    for(const id of rareIds){
     const r=await page.evaluate(id=>{const x=rareBy(id);return {chapter:x.chapter,identity:x.options.indexOf(x.tool),usage:x.answer}},id);
@@ -460,6 +696,9 @@ async function main(){
     const artPath="assets/rare-yokai-"+id+".webp";
     await page.waitForFunction(p=>{const i=document.querySelector('.rare-portrait img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512&&!i.src.startsWith("blob:")},artPath);
     await shot(page,tag+"-rare-"+id);
+    await page.evaluate(()=>render());
+    assert.equal(await page.locator(".rare-reveal--motion").count(),0,"rare motion does not replay on redraw");
+    assert.equal(await page.locator(".rare-reveal--new").count(),1,"rare discovery information remains");
     await click(page,'button[data-view="bonus"]');
     assert.equal(await page.locator(".rare-card.is-found").count(),(await readState(page)).rareFound.length);
     await page.waitForFunction(p=>{const i=document.querySelector('.rare-card.is-found img[data-art-path="'+p+'"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512},artPath);
@@ -472,6 +711,9 @@ async function main(){
    const rareSave=await readState(page);
    assert.equal(rareSave.rareFound.length,3,"all rare records persist offline");
    assert.equal(rareSave.collected.length,24,"normal collection unchanged");
+   assert.equal(await page.locator(".journal-lamps .lit").count(),24);
+   assert.equal(await page.locator(".journal-chapter.is-complete").count(),4);
+   assert((await page.locator(".journal-extras").innerText()).includes("3 / 3"),"rare progress is separate from regular collection");
    await click(page,'header button[data-view="museum"]');
    console.log("PASS "+tag+"px: three rare discoveries, reduced motion, revisits and persistence");
    await click(page,'button[data-act="festival-open"]');
@@ -488,6 +730,40 @@ async function main(){
    assert.deepEqual(errors,[],tag+" browser JS errors");
    await context.close();
    console.log("PASS "+tag+"px: touch layout, explore, ruby, backup, offline, finale and print");
+  }
+
+  // Test a chapter milestone, motion enabled, and redraw in an isolated test profile.
+  {
+   const milestoneContext=await browser.newContext({viewport:{width:390,height:844},locale:"ja-JP",reducedMotion:"no-preference"});
+   const milestonePage=await milestoneContext.newPage();
+   try{
+    await milestonePage.goto(url);
+    await milestonePage.waitForFunction(n=>APPROVED_ASSETS.size===n,production.assets.length);
+    await milestonePage.evaluate(()=>{state=normalize({collected:["kama","wash","hibachi","andon"],clues:{},ruby:true});save();render()});
+    assert.equal(await milestonePage.locator(".journal-lamps .lit").count(),4);
+    await click(milestonePage,'.home-guide [data-resume-room="iron"]');
+    await click(milestonePage,'button[data-clue="0"][data-place="tray"]');
+    await click(milestonePage,'button[data-clue="1"][data-place="tray"]');
+    await click(milestonePage,'button[data-act="encounter"]');
+    assert((await milestonePage.locator(".scene .spirit").evaluate(e=>getComputedStyle(e).animationName)).includes("lantern-arrival"),"encounter motion enabled");
+    const a=await milestonePage.evaluate(()=>({identity:current.options.indexOf(current.tool),usage:current.answer}));
+    await click(milestonePage,'button[data-answer="'+a.identity+'"]');
+    await click(milestonePage,'button[data-answer="'+a.usage+'"]');
+    assert((await milestonePage.locator(".chapter-unlock").innerText()).includes("第二章"));
+    assert.equal(await milestonePage.locator(".discovery-stamp").evaluate(e=>getComputedStyle(e).animationName),"lantern-stamp");
+    assert.equal((await readState(milestonePage)).collected.length,5);
+    await shot(milestonePage,"chapter-milestone");
+    await milestonePage.evaluate(()=>{state.calm=true;render()});
+    assert.equal(await milestonePage.locator(".discovery-motion,.entry.reveal").count(),0);
+    await click(milestonePage,'header button[data-view="home"]');
+    assert.equal(await milestonePage.locator('[data-journal-chapter="1"].is-complete').count(),1);
+    assert.equal(await milestonePage.locator('[data-journal-chapter="2"]').getAttribute("data-journal-status"),"open");
+    assert.equal(await milestonePage.evaluate(()=>chapterUnlocked(2)),true);
+    const journalLabel=await milestonePage.locator('[data-journal-chapter="2"] small').evaluate(el=>{const copy=el.cloneNode(true);copy.querySelectorAll("rt,rp").forEach(n=>n.remove());return copy.textContent});
+    assert(journalLabel.includes("探索できる"),"visible label without phonetic ruby text");
+    assert.equal(await milestonePage.locator(".journal-lamps .lit").count(),5);
+    console.log("PASS chapter milestone, lantern journal, optional motion and no repeat awards");
+   }finally{await milestoneContext.close()}
   }
 
   // Exercise a real worker installation and activation without publishing a dummy release.

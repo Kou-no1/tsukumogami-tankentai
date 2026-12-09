@@ -96,6 +96,9 @@ async function main(){
   const ruby=page.locator('[data-setting="ruby"]');
   assert(await page.locator("#app ruby").count()>0);
   await ruby.uncheck();assert.equal(await page.locator("#app ruby").count(),0);
+  await click(page,'header button[data-view="home"]');assert.equal(await page.locator("#app ruby").count(),0);
+  await click(page,'header button[data-view="map"]');assert.equal(await page.locator("#app ruby").count(),0);
+  await click(page,'header button[data-view="settings"]');assert.equal(await ruby.isChecked(),false);
   await ruby.check();
   const backup=await page.evaluate(()=>({app:"tsukumogami-tankentai",schema:1,progress:{...empty(),collected:DATA.filter(t=>t.chapter===1).map(t=>t.id)}}));
   await page.locator("#backup-file").setInputFiles({name:"compat.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(backup))});
@@ -122,6 +125,36 @@ async function main(){
   await shot(page,"offline-exploration");
   const cached=await allImages(page,production.assets);
   assert.equal(cached,production.assets.length,"all images remain available during origin failure");
+  // Synthetic record in this isolated browser only; no production profile.
+  await page.evaluate(()=>{state=normalize({...state,collected:DATA.filter(t=>t.chapter<=3).map(t=>t.id)});save();render()});
+  const calcBefore=await state(page);
+  await click(page,'header button[data-view="museum"]');
+  await click(page,'button[data-wing="3"]');
+  await click(page,'button[data-exhibit="abacus"]');
+  const calcAfterNavigation=await state(page);
+  for(const key of ["7","mul","8","equals"])await click(page,'[data-calc-key="'+key+'"]');
+  assert.equal(await page.locator("[data-calc-result]").textContent(),"56");
+  assert.deepEqual(await state(page),calcAfterNavigation,"calculator exercise preserves record");
+  assert.deepEqual(calcAfterNavigation.collected,calcBefore.collected);
+  await page.setViewportSize({width:320,height:720});await shot(page,"narrow-calculator");await page.setViewportSize(viewport);
+  // Phone labels and comparison viewer in each engine, offline, with ruby enabled.
+  await page.evaluate(()=>{state=normalize({...state,collected:DATA.map(t=>t.id),ruby:true});save();render()});
+  await click(page,'header button[data-view="museum"]');
+  await click(page,'button[data-wing="4"]');
+  await click(page,'button[data-exhibit="phone"]');
+  const phoneRecord=await state(page),note=page.locator("[data-phone-art-note]");
+  assert.equal(await note.getAttribute("data-phone-art-mode"),"illustration");
+  assert.equal(await note.locator("ruby").count()>0,true,"phone label has ruby");
+  assert((await note.evaluate(el=>{const copy=el.cloneNode(true);copy.querySelectorAll("rt,rp").forEach(n=>n.remove());return copy.textContent})).includes("黒電話の外観イメージ"));
+  for(const [kind,asset] of [["compare-old","tool-phone"],["compare-now","modern-phone"]]){
+   await click(page,'button[data-art-zoom="'+kind+'"]');
+   assert(await page.locator("#art-viewer").isVisible());
+   await imageReady(page,"#art-viewer-image",512);
+   assert.equal(await page.locator("#art-viewer-image").getAttribute("src"),"assets/"+asset+".webp");
+   await click(page,'#art-viewer [data-art-viewer-close]');
+   assert.equal(await page.evaluate(()=>document.activeElement.dataset.artZoom),kind);
+  }
+  assert.deepEqual(await state(page),phoneRecord,"comparison zoom is read-only");
   assert.deepEqual(errors,[],engine+" JavaScript errors");
   console.log("PASS "+engine+": "+cached+" images and PWA offline");
  }finally{originDown=false;await context.close();await browser.close()}
