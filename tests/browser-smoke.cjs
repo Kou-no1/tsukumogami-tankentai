@@ -42,7 +42,7 @@ async function checkActionCards(page,selector,n,label){
 async function main(){
  await fs.mkdir(output,{recursive:true});
  const production=JSON.parse(await fs.readFile(path.join(root,"assets","manifest.json"),"utf8"));
- assert.equal(production.version,1);assert.equal(production.assets.length,129,"106 classic assets and 23 modern images");
+ assert.equal(production.version,1);const timelineArt=["twin-washer","oil-lamp","push-phone","electric-fridge","well-bucket","hand-pump","water-tap"].map(id=>"assets/tool-"+id+".webp");const installedTimelineArt=timelineArt.filter(p=>production.assets.includes(p)).length;assert([0,7].includes(installedTimelineArt),"timeline illustration set must be complete or absent");assert.equal(production.assets.length,129+installedTimelineArt,"existing 129 plus complete timeline set");
  const modernIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","brush","randoseru","kendama","otedama","phone","tv","gramophone","chabudai","icebox","radio","sewing"];for(const id of modernIds)assert(production.assets.includes("assets/modern-"+id+".webp"),"modern artwork "+id);
  assert(!production.assets.includes("assets/modern-abacus.webp"),"unapproved calculator illustration must not be published");
  const restoredIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","abacus","brush","randoseru","kendama","otedama","phone","tv","gramophone","chabudai","icebox","radio","sewing"];
@@ -94,7 +94,7 @@ async function main(){
      await click(page,'#timelineTopics button[data-index="'+j+'"]');assert.equal(await page.locator("#sheet figure").count(),3);assert(await decodeSheet());await fit(page,"timeline "+j);
      await click(page,"#teacher");assert.equal(await page.locator("#sheet .answer").count(),2);await click(page,"#student");
     }
-    assert.equal(await page.locator("#sheet .process-diagram").count(),3,"water concept diagrams");
+    assert.equal(await page.locator("#sheet .process-diagram").count(),installedTimelineArt===7?0:3,"water illustrations or concept diagrams");assert.equal(await page.locator("#sheet img").count(),installedTimelineArt===7?3:0,"water image count");
     await click(page,"#cardMode");assert.equal(await page.locator("#cardMode").getAttribute("aria-pressed"),"true");
     let totalCards=0;
     for(let j=1;j<=4;j++){
