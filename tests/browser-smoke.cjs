@@ -94,6 +94,13 @@ async function main(){
      await click(page,'#timelineTopics button[data-index="'+j+'"]');assert.equal(await page.locator("#sheet figure").count(),3);assert(await decodeSheet());await fit(page,"timeline "+j);
      await click(page,"#teacher");assert.equal(await page.locator("#sheet .answer").count(),2);await click(page,"#student");
     }
+    await click(page,"#lifeMapMode");assert.equal(await page.locator("#lifeMapMode").getAttribute("aria-pressed"),"true");
+    for(let j=0;j<4;j++){
+     await click(page,'#lifeMapTopics button[data-index="'+j+'"]');assert.equal(await page.locator(".life-map-row").count(),3);
+     assert.equal(await page.locator("#sheet .lines").count(),2);assert(await decodeSheet());await fit(page,"life map "+j);
+     assert.equal(await page.locator("#sheet img").count(),j===2?5:6);
+     await click(page,"#teacher");assert.equal(await page.locator("#sheet .answer").count(),2);await click(page,"#student");
+    }
     await click(page,"#museumMode");assert.equal(await page.locator("#sheet .museum-card").count(),3);
     await click(page,"#museumClear");assert.equal(await page.locator("#sheet .museum-blank").count(),3);
     await click(page,'#museumTools button[data-museum-id="wash"]');
@@ -111,9 +118,10 @@ async function main(){
     await click(page,"#teacher");await pdf("worksheet-museum-teacher");
     await click(page,"#compareMode");await click(page,'#chapters button[data-chapter="1"]');await click(page,'#topics button[data-id="wash"]');await click(page,"#student");await decodeSheet();await pdf("worksheet-compare-student");await click(page,"#teacher");await pdf("worksheet-compare-teacher");
     await click(page,"#timelineMode");await click(page,'#timelineTopics button[data-index="2"]');await click(page,"#student");await decodeSheet();await pdf("worksheet-timeline-student");await click(page,"#teacher");await pdf("worksheet-timeline-teacher");
+    await click(page,"#lifeMapMode");await click(page,'#lifeMapTopics button[data-index="0"]');await click(page,"#student");await decodeSheet();await pdf("worksheet-lifemap-student");await click(page,"#teacher");await pdf("worksheet-lifemap-teacher");
     await context.setOffline(true);await page.reload();await waitFor(page,()=>document.querySelector("#sheet h2")?.textContent.includes("羽釜"));assert(await decodeSheet());assert.deepEqual(await readState(page),before,"worksheet does not modify the existing save");
     assert.deepEqual(errors,[],"worksheet page errors");
-    console.log("PASS worksheets: 24 comparisons, 5 timelines, museum draft, six A4 samples, offline");
+    console.log("PASS worksheets: 24 comparisons, 5 timelines, 4 life maps, museum draft, eight A4 samples, offline");
    }finally{await context.close()}
   }
 
