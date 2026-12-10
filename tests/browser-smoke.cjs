@@ -90,10 +90,20 @@ async function main(){
     }
     assert.equal(count,24);
     await click(page,"#student");await click(page,"#timelineMode");
-    for(let j=0;j<5;j++){
+    for(let j=0;j<6;j++){
      await click(page,'#timelineTopics button[data-index="'+j+'"]');assert.equal(await page.locator("#sheet figure").count(),3);assert(await decodeSheet());await fit(page,"timeline "+j);
      await click(page,"#teacher");assert.equal(await page.locator("#sheet .answer").count(),2);await click(page,"#student");
     }
+    assert.equal(await page.locator("#sheet .process-diagram").count(),3,"water concept diagrams");
+    await click(page,"#cardMode");assert.equal(await page.locator("#cardMode").getAttribute("aria-pressed"),"true");
+    let totalCards=0;
+    for(let j=1;j<=4;j++){
+     await click(page,'#cardTopics button[data-chapter="'+j+'"]');const expected=[5,6,6,7][j-1];assert.equal(await page.locator(".tool-cut-card").count(),expected);
+     assert.equal(await page.locator("#sheet img").count(),expected);assert(await decodeSheet());await fit(page,"tool cards "+j);
+     assert.equal(await page.locator(".card-purpose").count(),expected*2);
+     await click(page,"#teacher");assert.equal(await page.locator(".card-purpose").count(),expected);await click(page,"#student");totalCards+=expected;
+    }
+    assert.equal(totalCards,24);
     await click(page,"#lifeMapMode");assert.equal(await page.locator("#lifeMapMode").getAttribute("aria-pressed"),"true");
     for(let j=0;j<4;j++){
      await click(page,'#lifeMapTopics button[data-index="'+j+'"]');assert.equal(await page.locator(".life-map-row").count(),3);
@@ -119,9 +129,11 @@ async function main(){
     await click(page,"#compareMode");await click(page,'#chapters button[data-chapter="1"]');await click(page,'#topics button[data-id="wash"]');await click(page,"#student");await decodeSheet();await pdf("worksheet-compare-student");await click(page,"#teacher");await pdf("worksheet-compare-teacher");
     await click(page,"#timelineMode");await click(page,'#timelineTopics button[data-index="2"]');await click(page,"#student");await decodeSheet();await pdf("worksheet-timeline-student");await click(page,"#teacher");await pdf("worksheet-timeline-teacher");
     await click(page,"#lifeMapMode");await click(page,'#lifeMapTopics button[data-index="0"]');await click(page,"#student");await decodeSheet();await pdf("worksheet-lifemap-student");await click(page,"#teacher");await pdf("worksheet-lifemap-teacher");
+    await click(page,"#cardMode");await click(page,'#cardTopics button[data-chapter="4"]');await click(page,"#student");await decodeSheet();await pdf("worksheet-cards-student");await click(page,"#teacher");await pdf("worksheet-cards-teacher");
+    await click(page,"#timelineMode");await click(page,'#timelineTopics button[data-index="5"]');await click(page,"#student");await pdf("worksheet-water-student");await click(page,"#teacher");await pdf("worksheet-water-teacher");
     await context.setOffline(true);await page.reload();await waitFor(page,()=>document.querySelector("#sheet h2")?.textContent.includes("羽釜"));assert(await decodeSheet());assert.deepEqual(await readState(page),before,"worksheet does not modify the existing save");
     assert.deepEqual(errors,[],"worksheet page errors");
-    console.log("PASS worksheets: 24 comparisons, 5 timelines, 4 life maps, museum draft, eight A4 samples, offline");
+    console.log("PASS worksheets: 24 comparisons, 6 timelines, 4 life maps, 24 tool cards, museum draft, twelve A4 samples, offline");
    }finally{await context.close()}
   }
 
