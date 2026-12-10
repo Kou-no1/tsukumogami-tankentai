@@ -74,7 +74,7 @@ async function main(){
     const before=await readState(page);
     const prepared=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));
     assert.equal(prepared.ok,true);
-    await page.locator("a.worksheet-entry").click();await page.waitForURL("**/worksheet.html");
+    await page.locator('a.worksheet-entry[href="./worksheet.html"]').click();await page.waitForURL("**/worksheet.html");
     assert.equal(await page.locator("#compareMode").getAttribute("aria-pressed"),"true");
     let count=0;
     for(let chapter=1;chapter<=4;chapter++){
@@ -132,7 +132,26 @@ async function main(){
     await click(page,"#cardMode");await click(page,'#cardTopics button[data-chapter="4"]');await click(page,"#student");await decodeSheet();await pdf("worksheet-cards-student");await click(page,"#teacher");await pdf("worksheet-cards-teacher");
     await click(page,"#timelineMode");await click(page,'#timelineTopics button[data-index="5"]');await click(page,"#student");await pdf("worksheet-water-student");await click(page,"#teacher");await pdf("worksheet-water-teacher");
     await context.setOffline(true);await page.reload();await waitFor(page,()=>document.querySelector("#sheet h2")?.textContent.includes("羽釜"));assert(await decodeSheet());assert.deepEqual(await readState(page),before,"worksheet does not modify the existing save");
-    assert.deepEqual(errors,[],"worksheet page errors");
+    // New standalone practice uses the same cached assets and never writes learning progress.
+    await page.locator('a[href="./practice.html"]').click();await page.waitForURL("**/practice.html");
+    assert.equal(await page.locator("#scene-menu button").count(),6);
+    for(const [i,id] of ["wash","slate","phone","basket","icebox","otedama"].entries()){
+     await click(page,'#scene-menu button[data-scene="'+id+'"]');
+     assert.equal(await page.locator("#activity .pair img").count(),2);
+     assert(await page.locator("#activity .pair img").evaluateAll(async imgs=>{await Promise.all(imgs.map(im=>im.decode()));return imgs.every(im=>im.naturalWidth>0)}));
+     await page.setViewportSize({width:320,height:720});await fit(page,"practice "+id);
+     await click(page,'#step-2');assert.match(await page.locator(".feedback").innerText(),/もう一度/);
+     assert.equal(await page.locator(".progress .done").count(),0);
+     for(let n=0;n<3;n++){await click(page,"#step-"+n);assert.equal(await page.locator(".progress .done").count(),n+1)}
+     const answer=[1,2,0,1,2,0][i];await click(page,"#quiz-"+((answer+1)%3));assert.equal(await page.locator("#result-heading").count(),0);
+     await click(page,"#quiz-"+answer);assert(await page.locator("#result-heading").isVisible());assert.equal(await page.locator("#activity .complete").count(),0);
+     assert.equal(await page.locator("#activity").evaluate(el=>el.classList.contains("complete")),true);
+     await page.getByRole("button",{name:"もう一度",exact:true}).click();assert.equal(await page.locator(".progress .done").count(),0);
+    }
+    assert.deepEqual(await readState(page),before,"practice does not modify the existing save");
+    await page.locator('a[href="./index.html"]').click();await page.waitForURL("**/index.html");await waitFor(page,()=>document.querySelector("#app h1"));
+    assert.deepEqual(await readState(page),before,"return from practice preserves save");
+    assert.deepEqual(errors,[],"worksheet and practice page errors");
     console.log("PASS worksheets: 24 comparisons, 6 timelines, 4 life maps, 24 tool cards, museum draft, twelve A4 samples, offline");
    }finally{await context.close()}
   }
