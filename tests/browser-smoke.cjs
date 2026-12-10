@@ -229,6 +229,14 @@ async function main(){
     for(const x of decoded){assert(x.width>0&&x.height>0);if(x.path.startsWith("assets/room-")){const id=x.path.slice(12,-5);assert.equal(x.width,production.rooms[id].width);assert.equal(x.height,production.rooms[id].height)}}
     console.log("PASS decoded every published WebP: "+decoded.length);
    }
+   if(viewport.width===390){
+    const evolutionArt=await page.evaluate(()=>{
+     const rows=[];for(const e of EVOLUTIONS)for(const step of e.steps){const wrap=document.createElement("div");wrap.innerHTML=evolutionIcon(step);rows.push({icon:step.icon,path:wrap.querySelector("img[data-art-path]")?.dataset.artPath||null,fallback:!!wrap.querySelector("svg")})}return rows;
+    });
+    const expected={twin:"tool-twin-washer",lamp:"tool-oil-lamp",pushphone:"tool-push-phone",fridge1:"tool-electric-fridge",tsurube:"tool-well-bucket",pump:"tool-hand-pump",tap:"tool-water-tap",auto:"modern-wash",bulb:"modern-andon",combine:"modern-senba",smartphone:"modern-phone",fridge2:"modern-icebox"};
+    assert.equal(evolutionArt.length,18);
+    for(const row of evolutionArt){const target=expected[row.icon];if(!target)continue;const file="assets/"+target+".webp";assert.equal(row.path,production.assets.includes(file)?file:null,"timeline artwork "+row.icon);assert(row.fallback,"timeline keeps fallback "+row.icon)}
+   }
    assert.equal(await page.locator('header button[data-view="home"]').getAttribute("aria-current"),"page");
    assert.equal(await page.locator('.adventure-guide [data-resume-room]').getAttribute("data-resume-room"),"kama");
    // Master v2.3: real hit targets and action destinations, not just CSS presence.
