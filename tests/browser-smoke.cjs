@@ -151,7 +151,25 @@ async function main(){
     assert.deepEqual(await readState(page),before,"practice does not modify the existing save");
     await page.locator('a[href="./index.html"]').click();await page.waitForURL("**/index.html");await waitFor(page,()=>document.querySelector("#app h1"));
     assert.deepEqual(await readState(page),before,"return from practice preserves save");
-    assert.deepEqual(errors,[],"worksheet and practice page errors");
+    await page.locator('a[href="./observe.html"]').click();await page.waitForURL("**/observe.html");
+    let observed=0;
+    for(let c=1;c<=4;c++){
+     await click(page,'#chapters button[data-chapter="'+c+'"]');const ids=await page.locator("#tools button").evaluateAll(bs=>bs.map(b=>b.dataset.tool));
+     assert.equal(ids.length,[5,6,6,7][c-1]);
+     for(const id of ids){await click(page,'#tools button[data-tool="'+id+'"]');await fit(page,"observe "+id);assert.equal(await page.locator("#detail .choices button").count(),3);
+      await click(page,'#choice-1');assert.match(await page.locator("#observation-status").innerText(),/もう一度/);
+      await click(page,'#choice-0');assert.match(await page.locator("#observation-status").innerText(),/工夫を発見/);
+      assert.equal(await page.locator('#detail .button-link').getAttribute("href"),"./worksheet.html?tool="+id);observed++;
+     }
+    }
+    assert.equal(observed,24);
+    const zoom=page.getByRole("button",{name:"大きく観察する",exact:true});await zoom.click();assert(await page.locator("#zoom").isVisible());
+    await click(page,"#zoomMore");assert.equal(await page.locator("#zoomMore").getAttribute("aria-pressed"),"true");
+    await click(page,"#closeZoom");assert(!(await page.locator("#zoom").isVisible()));assert(await zoom.evaluate(el=>document.activeElement===el));
+    await page.locator("#detail .button-link").click();await page.waitForURL("**/worksheet.html?tool=sewing");
+    assert.match(await page.locator("#sheet h2").innerText(),/足踏みミシン/);
+    assert.deepEqual(await readState(page),before,"observation and linked worksheet preserve save");
+    assert.deepEqual(errors,[],"worksheet, practice and observation page errors");
     console.log("PASS worksheets: 24 comparisons, 6 timelines, 4 life maps, 24 tool cards, museum draft, twelve A4 samples, offline");
    }finally{await context.close()}
   }
