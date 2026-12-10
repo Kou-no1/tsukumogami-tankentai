@@ -92,6 +92,7 @@ async function main(){
     await click(page,"#student");await click(page,"#timelineMode");
     for(let j=0;j<6;j++){
      await click(page,'#timelineTopics button[data-index="'+j+'"]');assert.equal(await page.locator("#sheet figure").count(),3);assert(await decodeSheet());await fit(page,"timeline "+j);
+     const expectedImages=installedTimelineArt===7?3:[2,2,3,2,2,0][j];assert.equal(await page.locator("#sheet img").count(),expectedImages,"timeline image count "+j);assert.equal(await page.locator("#sheet .process-diagram").count(),3-expectedImages,"timeline fallback count "+j);
      await click(page,"#teacher");assert.equal(await page.locator("#sheet .answer").count(),2);await click(page,"#student");
     }
     assert.equal(await page.locator("#sheet .process-diagram").count(),installedTimelineArt===7?0:3,"water illustrations or concept diagrams");assert.equal(await page.locator("#sheet img").count(),installedTimelineArt===7?3:0,"water image count");
