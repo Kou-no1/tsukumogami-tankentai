@@ -27,6 +27,11 @@ function run(){
  const planned=new Set(slots.map(([,id])=>"assets/tool-"+id+".webp"));
  const installed=manifest.assets.filter(p=>planned.has(p)).length;
  if(![0,7].includes(installed)||manifest.assets.length-installed!==129)fail("Unexpected baseline; inspect manifest before applying");
+ // Check existing image bytes before any writes, not just the number of paths.
+ for(const rel of manifest.assets.filter(p=>!planned.has(p))){
+  if(!/^assets\/[a-z0-9-]+\.webp$/.test(rel)||! /^[a-f0-9]{40}$/.test(manifest.revisions[rel]||""))fail("Invalid baseline path or revision "+rel);
+  const before=fs.readFileSync(path.join(root,rel));if(blob(before)!==manifest.revisions[rel])fail("Baseline image mismatch "+rel);
+ }
  let worksheet=fs.readFileSync(wf,"utf8");const files=[];
  for(const [name,id,expected] of slots){
   const rel="assets/tool-"+id+".webp",entry=pack.assets.find(x=>x.path===rel);
@@ -45,8 +50,8 @@ function run(){
  if(manifest.assets.length!==136)fail("Unexpected asset total");
  const releaseFiles=["index.html","sw.js"].map(rel=>{
   const file=path.join(root,rel),s=fs.readFileSync(file,"utf8");
-  if(!s.includes("1.0.0-rc.44")&&!s.includes("1.0.0-rc.45"))fail("Unexpected candidate version in "+rel);
-  return {file,content:s.replaceAll("1.0.0-rc.44","1.0.0-rc.45")};
+  if(!/1\.0\.0-rc\.(44|45|46)\b/.test(s))fail("Unexpected candidate version in "+rel);
+  return {file,content:s.replace(/1\.0\.0-rc\.(44|45)\b/g,"1.0.0-rc.46")};
  });
  console.log("Validated all seven exact image bytes. 129 existing + 7 = 136 assets.");
  if(!apply){console.log("Dry run; no files changed. After visual review, rerun with --apply on the development branch.");return}
@@ -56,6 +61,6 @@ function run(){
  for(const f of files)if(!fs.existsSync(f.dest))fs.writeFileSync(f.dest,f.bytes,{flag:"wx"});
  fs.writeFileSync(mf,JSON.stringify(manifest,null,2)+"\n");fs.writeFileSync(wf,worksheet);
  for(const f of releaseFiles)fs.writeFileSync(f.file,f.content);
- console.log("Imported seven images, updated manifest and timeline slots; candidate rc.45. Review git diff and run all CI before any merge. No commit or push performed.");
+ console.log("Imported seven images, updated manifest and timeline slots; candidate rc.46. Review git diff and run all CI before any merge. No commit or push performed.");
 }
 try{run()}catch(e){console.error(e.message);process.exitCode=1}
