@@ -140,6 +140,8 @@ async function main(){
      assert.equal(await page.locator("#activity .pair img").count(),2);
      assert(await page.locator("#activity .pair img").evaluateAll(async imgs=>{await Promise.all(imgs.map(im=>im.decode()));return imgs.every(im=>im.naturalWidth>0)}));
      await page.setViewportSize({width:320,height:720});await fit(page,"practice "+id);
+     assert.equal(await page.locator(".steps .step-text small").count(),0,"no answer hints by default");
+     await click(page,"#step-hint");assert.equal(await page.locator(".steps .step-text small").count(),3,"optional process hints");
      await click(page,'#step-2');assert.match(await page.locator(".feedback").innerText(),/もう一度/);
      assert.equal(await page.locator(".progress .done").count(),0);
      for(let n=0;n<3;n++){await click(page,"#step-"+n);assert.equal(await page.locator(".progress .done").count(),n+1)}
@@ -148,6 +150,7 @@ async function main(){
      assert.equal(await page.locator("#activity").evaluate(el=>el.classList.contains("complete")),true);
      await page.getByRole("button",{name:"もう一度",exact:true}).click();assert.equal(await page.locator(".progress .done").count(),0);
     }
+    assert.match(await page.locator("#session-progress").innerText(),/6 \/ 6/);
     assert.deepEqual(await readState(page),before,"practice does not modify the existing save");
     await page.locator('a[href="./index.html"]').click();await page.waitForURL("**/index.html");await waitFor(page,()=>document.querySelector("#app h1"));
     assert.deepEqual(await readState(page),before,"return from practice preserves save");
@@ -157,18 +160,22 @@ async function main(){
      await click(page,'#chapters button[data-chapter="'+c+'"]');const ids=await page.locator("#tools button").evaluateAll(bs=>bs.map(b=>b.dataset.tool));
      assert.equal(ids.length,[5,6,6,7][c-1]);
      for(const id of ids){await click(page,'#tools button[data-tool="'+id+'"]');await fit(page,"observe "+id);assert.equal(await page.locator("#detail .choices button").count(),3);
+      assert.equal(await page.locator("#hint-text").count(),0,"observation hint initially hidden");await click(page,"#observation-hint");assert(await page.locator("#hint-text").isVisible());
       await click(page,'#choice-1');assert.match(await page.locator("#observation-status").innerText(),/もう一度/);
       await click(page,'#choice-0');assert.match(await page.locator("#observation-status").innerText(),/工夫を発見/);
-      assert.equal(await page.locator('#detail .button-link').getAttribute("href"),"./worksheet.html?tool="+id);observed++;
+      assert.equal(await page.locator('#detail .button-link[href^="./worksheet.html?"]').getAttribute("href"),"./worksheet.html?tool="+id);observed++;
      }
     }
-    assert.equal(observed,24);
+    assert.equal(observed,24);assert.match(await page.locator("#observation-progress").innerText(),/24 \/ 24/);assert.equal(await page.locator("#observation-meter .done").count(),24);
     const zoom=page.getByRole("button",{name:"大きく観察する",exact:true});await zoom.click();assert(await page.locator("#zoom").isVisible());
     await click(page,"#zoomMore");assert.equal(await page.locator("#zoomMore").getAttribute("aria-pressed"),"true");
     await click(page,"#closeZoom");assert(!(await page.locator("#zoom").isVisible()));assert(await zoom.evaluate(el=>document.activeElement===el));
     await page.locator("#detail .button-link").click();await page.waitForURL("**/worksheet.html?tool=sewing");
     assert.match(await page.locator("#sheet h2").innerText(),/足踏みミシン/);
     assert.deepEqual(await readState(page),before,"observation and linked worksheet preserve save");
+    await click(page,'#chapters button[data-chapter="1"]');await click(page,'#topics button[data-id="wash"]');
+    await page.locator('#relatedActivities a[href^="./practice.html?"]').click();await page.waitForURL("**/practice.html?tool=wash");assert.equal(await page.locator('#scene-menu button[aria-pressed="true"]').getAttribute("data-scene"),"wash");
+    for(let n=0;n<3;n++)await click(page,"#step-"+n);await click(page,"#quiz-1");await page.locator('#activity a[href^="./observe.html?"]').click();await page.waitForURL("**/observe.html?tool=wash");assert.equal(await page.locator('#tools button[aria-pressed="true"]').getAttribute("data-tool"),"wash");assert.deepEqual(await readState(page),before,"reciprocal deep links preserve existing save");
     assert.deepEqual(errors,[],"worksheet, practice and observation page errors");
     console.log("PASS worksheets: 24 comparisons, 6 timelines, 4 life maps, 24 tool cards, museum draft, twelve A4 samples, offline");
    }finally{await context.close()}
