@@ -1,11 +1,12 @@
-# くらしの記憶ノート｜授業・印刷教材（rc.38候補）
+# くらしの記憶ノート｜授業・印刷教材（rc.39候補）
 マスター v2.7 対応の試作。公開・販売は未実施。既存129画像と保存キー tsukumogami:v1 を維持。
 ## 学習目標と教材ID
 | lessonId | worksheetId | 内容 | アプリ内の活動 |
 |---|---|---|---|
 | social3-life-tools | compare-{toolId}（24種類） | 絵を観察し、昔と今の共通目的・使い方・生活の変化を説明 | くらしの記憶ノート→昔と今の比較→章テーマ→道具 |
-| social3-life-change | timeline-{laundry,light,threshing,telephone,refrigeration}（5種類） | 3段階の代表的な変化と理由を整理 | くらしの記憶ノート→うつりかわり |
+| social3-life-change | timeline-{laundry,light,threshing,telephone,refrigeration,water}（6種類） | 3段階の代表的な変化と理由を整理 | くらしの記憶ノート→うつりかわり |
 | social3-life-map | map-{home,farm,school,town}（4種類） | 3組の新旧道具を同じ仕事・目的で結び、共通点と変化を説明 | くらしの記憶ノート→くらしの比較マップ |
+| social3-tool-cards | cards-{home,farm,school,town}（全24枚・4シート） | 道具の用途・工夫を観察して分類し理由を説明 | くらしの記憶ノート→道具カード |
 | social3-museum | museum-3-exhibits | 道具を最大3つ選び、観察根拠から解説を書いて展示 | くらしの記憶ノート→自分の博物館 |
 appId: tsukumogami-tankentai。比較・年表は冒険の解放状況に依存しない。教材の対象学年は目安であり、正式な教員・指導要領照合は別途実施する。
 ## 45分の授業例
@@ -24,3 +25,6 @@ appId: tsukumogami-tankentai。比較・年表は冒険の解放状況に依存�
 
 ## rc.38 追加記録
 rc.37 のCIは Chromium / WebKit / Firefox 合格（run 48547926920）。Chromiumの代表6PDF・オフライン回帰も合格。rc.38で4種類の比較マップ、年表のテーマ別提示順、比較マップの画像・印刷テストを追加。rc.38 CIは未確認。追加図版・水くみ年表・全ページ目視・白黒試し刷り・教員レビューは未完了。
+
+## rc.39 追加記録
+水くみ年表（釣瓶・手押しポンプ・水道）を追加。未制作図版7点は実物の形ではない使い方の概念図で代替。既存129枚を用いた24枚の道具分類カード（4シート、児童用・教師用）を追加。回帰テストは6年表・4カードシート・代表12PDFを対象に更新。rc.39 CI・全紙面目視・白黒試し刷り・実機・教員レビューは未確認。高解像度新規図版は未制作。本番反映なし。
