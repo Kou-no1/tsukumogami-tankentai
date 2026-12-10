@@ -63,6 +63,60 @@ async function main(){
  const browser=await chromium.launch({headless:true});
  try{
 
+  // Master v2.7: classroom route, printable worksheets, museum editing, and offline access.
+  {
+   const context=await browser.newContext({viewport:{width:320,height:720},locale:"ja-JP"});
+   const page=await context.newPage(),errors=[];page.on("pageerror",err=>errors.push(String(err)));
+   const decodeSheet=()=>page.locator("#sheet img").evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>i.decode()));return imgs.every(i=>i.naturalWidth>0)});
+   const pdf=async name=>{const file=path.join(output,name+".pdf"),bytes=await page.pdf({path:file,preferCSSPageSize:true,printBackground:false});assert.equal((bytes.toString("latin1").match(/\/Type\s*\/Page\b/g)||[]).length,1,name+" should be one A4 page");};
+   try{
+    await page.goto(url);await waitFor(page,()=>!!navigator.serviceWorker.controller&&typeof swRequest==="function");
+    const before=await readState(page);
+    const prepared=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));
+    assert.equal(prepared.ok,true);
+    await page.locator("a.worksheet-entry").click();await page.waitForURL("**/worksheet.html");
+    assert.equal(await page.locator("#compareMode").getAttribute("aria-pressed"),"true");
+    let count=0;
+    for(let chapter=1;chapter<=4;chapter++){
+     await click(page,'#chapters button[data-chapter="'+chapter+'"]');
+     const ids=await page.locator("#topics button").evaluateAll(b=>b.map(x=>x.dataset.id));
+     for(const id of ids){
+      await click(page,'#topics button[data-id="'+id+'"]');await click(page,"#student");assert(await decodeSheet());await fit(page,"worksheet "+id);
+      assert.equal(await page.locator("#sheet .lines").count(),3);
+      await click(page,"#teacher");assert.equal(await page.locator("#sheet .answer").count(),3);
+      if(id==="abacus"){assert.equal(await page.locator(".calc span").count(),16);assert.equal(await page.locator("#sheet img").count(),1)}
+      count++;
+     }
+    }
+    assert.equal(count,24);
+    await click(page,"#student");await click(page,"#timelineMode");
+    for(let j=0;j<5;j++){
+     await click(page,'#timelineTopics button[data-index="'+j+'"]');assert.equal(await page.locator("#sheet figure").count(),3);assert(await decodeSheet());await fit(page,"timeline "+j);
+     await click(page,"#teacher");assert.equal(await page.locator("#sheet .answer").count(),2);await click(page,"#student");
+    }
+    await click(page,"#museumMode");assert.equal(await page.locator("#sheet .museum-card").count(),3);
+    await click(page,"#museumClear");assert.equal(await page.locator("#sheet .museum-blank").count(),3);
+    await click(page,'#museumTools button[data-museum-id="wash"]');
+    await click(page,'#museumTools button[data-museum-id="kama"]');
+    await click(page,'#museumTools button[data-museum-id="andon"]');
+    assert.equal(await page.locator("#museumCount").innerText(),"展示 3 / 3");
+    assert(await page.locator('#museumTools button[data-museum-id="hibachi"]').isDisabled());
+    await page.locator("#sheet textarea").first().fill("板のぎざぎざを観察した。<em>記録</em>");
+    assert.equal(await page.locator(".museum-print-note").first().textContent(),"板のぎざぎざを観察した。<em>記録</em>");
+    assert.equal(await page.locator(".museum-print-note em").count(),0,"notes stay plain text");
+    await click(page,"#teacher");assert.equal(await page.locator("#sheet .answer").count(),6);await click(page,"#student");
+    assert.equal(await page.locator("#sheet textarea").first().inputValue(),"板のぎざぎざを観察した。<em>記録</em>");
+    await fit(page,"museum 320");
+    await page.setViewportSize({width:768,height:1024});await decodeSheet();await shot(page,"worksheet-museum");await pdf("worksheet-museum-student");
+    await click(page,"#teacher");await pdf("worksheet-museum-teacher");
+    await click(page,"#compareMode");await click(page,'#chapters button[data-chapter="1"]');await click(page,'#topics button[data-id="wash"]');await click(page,"#student");await decodeSheet();await pdf("worksheet-compare-student");await click(page,"#teacher");await pdf("worksheet-compare-teacher");
+    await click(page,"#timelineMode");await click(page,'#timelineTopics button[data-index="2"]');await click(page,"#student");await decodeSheet();await pdf("worksheet-timeline-student");await click(page,"#teacher");await pdf("worksheet-timeline-teacher");
+    await context.setOffline(true);await page.reload();await waitFor(page,()=>document.querySelector("#sheet h2")?.textContent.includes("羽釜"));assert(await decodeSheet());assert.deepEqual(await readState(page),before,"worksheet does not modify the existing save");
+    assert.deepEqual(errors,[],"worksheet page errors");
+    console.log("PASS worksheets: 24 comparisons, 5 timelines, museum draft, six A4 samples, offline");
+   }finally{await context.close()}
+  }
+
   // Isolated route simulation: no actual HTTP requests to the production site.
   {
    const guardContext=await browser.newContext({serviceWorkers:"block"});
