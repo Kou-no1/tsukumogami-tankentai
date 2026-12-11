@@ -75,13 +75,21 @@ async function waitForRelease(){
 }
 async function checkFiles(){
  const expected=JSON.parse(await fs.readFile(path.join(root,"assets/manifest.json"),"utf8"));
- assert.equal(expected.version,1);assert.equal(expected.assets.length,129);assert(expected.assets.includes("assets/tool-phone.webp"));assert(!expected.assets.includes("assets/modern-abacus.webp"));for(const id of ["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","brush","randoseru","kendama","otedama","phone","tv","gramophone","chabudai","icebox","radio","sewing"])assert(expected.assets.includes("assets/modern-"+id+".webp"),"published modern artwork "+id);
+ assert.equal(expected.version,1);assert.equal(expected.assets.length,136);assert(expected.assets.includes("assets/tool-phone.webp"));assert(!expected.assets.includes("assets/modern-abacus.webp"));for(const id of ["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","brush","randoseru","kendama","otedama","phone","tv","gramophone","chabudai","icebox","radio","sewing"])assert(expected.assets.includes("assets/modern-"+id+".webp"),"published modern artwork "+id);
  const homepage=await get("./","text/html");
  for(const [relative,mime] of Object.entries(core)){
   const actual=relative==="index.html"?homepage:await get(relative,mime);
   const local=await fs.readFile(path.join(root,relative));
   assert.equal(hash(actual),hash(local),"public file differs from checked-out release: "+relative);
   report.core.push({path:relative,bytes:actual.length,sha256:hash(actual)});
+ }
+ const banner=JSON.parse(await fs.readFile(path.join(root,"assets/banner-media.json"),"utf8"));
+ assert.equal(banner.enabled,true,"production banner enabled");
+ const mediaConfig=await get("assets/banner-media.json","json");
+ assert.equal(hash(mediaConfig),hash(await fs.readFile(path.join(root,"assets/banner-media.json"))),"published banner config");
+ report.banner=[];
+ for(const [relative,mime,digest] of [[banner.poster,"image/webp",banner.posterSha256],[banner.video,"video/mp4",banner.videoSha256]]){
+  const actual=await get(relative,mime);assert.equal(hash(actual),digest,"published banner asset "+relative);assert.equal(hash(await fs.readFile(path.join(root,relative))),digest,"local banner asset "+relative);report.banner.push({path:relative,bytes:actual.length,sha256:digest});
  }
  const directIndex=await get("index.html","text/html");
  assert.equal(hash(directIndex),hash(homepage),"directory index and direct HTML differ");
@@ -123,7 +131,17 @@ async function checkBrowser(expected){
   assert.equal(scope,base.href,"worker scope");
   assert.equal(await page.evaluate(()=>window.isSecureContext),true);
   report.browser.scope=scope;
+  await wait(page,()=>{const p=document.querySelector(".banner-poster");return p&&!p.hidden&&p.complete&&p.naturalWidth>0});
+  assert(await page.locator(".banner-video").isHidden(),"reduced motion hides video");
   await screenshot(page,"public-title");
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  const video=page.locator(".banner-video");
+  if(await video.evaluate(v=>!!v.canPlayType('video/mp4; codecs="avc1.42E01E"'))){
+   await wait(page,()=>{const v=document.querySelector(".banner-video");return v&&!v.paused&&v.readyState>=2&&v.currentTime>0});
+   await click(page,".banner-control");await wait(page,()=>document.querySelector(".banner-video")?.paused);
+   report.browser.bannerPlayback="pass";
+  }else{report.browser.bannerPlayback="unsupported H.264; static poster verified"}
+  await page.emulateMedia({reducedMotion:"reduce"});
   await click(page,'header button[data-view="map"]');
   assert(await page.locator('button[data-chapter="2"]').isDisabled());
   await click(page,'button[data-room="kama"]');

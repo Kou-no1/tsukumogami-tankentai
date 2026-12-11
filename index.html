@@ -603,9 +603,9 @@ nav{gap:8px}nav button{min-height:48px;font-size:16px}
  body:not(.bright) .room,body:not(.bright) .chapter-journal,body:not(.bright) .room-steps li{background-color:#222e43}
  body:not(.bright) .room-steps li.is-done{background-color:#35524a}
  body:not(.bright) .room-steps li[aria-current=step]{background-color:#5c4731}
- body:not(.bright) .action-card:not(.primary){background-color:#263248;border-color:#b79b6d;color:#f8ead1}
+ body:not(.bright) .action-card:not(.primary):not([aria-pressed=true]){background-color:#263248;border-color:#b79b6d;color:#f8ead1}
  body:not(.bright) .action-card.primary{background-color:#e5bb77;color:#222822}
- body:not(.bright) .action-card:hover:not(.primary){background-color:#3a4659;border-color:#f3d0a0}
+ body:not(.bright) .action-card:hover:not(.primary):not([aria-pressed=true]){background-color:#3a4659;border-color:#f3d0a0}
  .home-hero{min-height:clamp(270px,43vw,475px);align-items:center;overflow:hidden;border:1px solid #b5935d;border-radius:18px}
  .home-hero::before{inset:10px;border-color:#dcb27777}
  .home-hero:after{background:linear-gradient(90deg,#080c1eea 0%,#080c1ed9 27%,#080c1e90 52%,#080c1e14 80%),linear-gradient(0deg,#080c1e9c,transparent 45%)}
@@ -649,7 +649,7 @@ nav{gap:8px}nav button{min-height:48px;font-size:16px}
  @media(prefers-reduced-motion:reduce){.banner-media video{display:none!important}}
  .calm .banner-media video{display:none!important}
 }
-</style></head><body><div class="shell"><header class="top"><button type="button" class="brand" data-view="home" aria-label="タイトルへ戻る">つくもがみ探検隊<small>忘れられた道具たち</small></button><nav aria-label="メニュー"><button data-view="museum">資料館</button><button data-view="map">探索</button><button data-view="book">図鑑</button><button data-view="friends">仲間</button><button data-view="settings">設定</button></nav></header><main id="app"></main><dialog id="art-viewer" aria-labelledby="art-viewer-title"><div class="art-viewer-head"><h2 id="art-viewer-title">イラストを大きく見る</h2><button type="button" data-art-viewer-close autofocus>閉じる</button></div><div class="art-viewer-stage" tabindex="0" aria-label="イラスト表示領域"><img id="art-viewer-image" alt=""></div><div class="art-viewer-actions" role="group" aria-label="表示倍率"><button type="button" data-art-scale="fit" aria-pressed="true">全体を見る</button><button type="button" data-art-scale="zoom" aria-pressed="false">拡大して見る</button></div><p class="note">拡大すると画像を上下左右に動かせるよ。学習用のイラストです。</p><p id="art-viewer-status" role="status"></p></dialog><footer>まなびたね · 全四章・終章 v1.0.0-rc.50　妖怪の名前と物語は創作です。</footer></div>
+</style></head><body><div class="shell"><header class="top"><button type="button" class="brand" data-view="home" aria-label="タイトルへ戻る">つくもがみ探検隊<small>忘れられた道具たち</small></button><nav aria-label="メニュー"><button data-view="museum">資料館</button><button data-view="map">探索</button><button data-view="book">図鑑</button><button data-view="friends">仲間</button><button data-view="settings">設定</button></nav></header><main id="app"></main><dialog id="art-viewer" aria-labelledby="art-viewer-title"><div class="art-viewer-head"><h2 id="art-viewer-title">イラストを大きく見る</h2><button type="button" data-art-viewer-close autofocus>閉じる</button></div><div class="art-viewer-stage" tabindex="0" aria-label="イラスト表示領域"><img id="art-viewer-image" alt=""></div><div class="art-viewer-actions" role="group" aria-label="表示倍率"><button type="button" data-art-scale="fit" aria-pressed="true">全体を見る</button><button type="button" data-art-scale="zoom" aria-pressed="false">拡大して見る</button></div><p class="note">拡大すると画像を上下左右に動かせるよ。学習用のイラストです。</p><p id="art-viewer-status" role="status"></p></dialog><footer>まなびたね · 全四章・終章 v1.0.0-rc.51　妖怪の名前と物語は創作です。</footer></div>
 <script>
 "use strict";
 // An app-level recovery link, not a replacement for server-side HTTPS enforcement.
@@ -1381,7 +1381,7 @@ async function syncBanner(){
  if(!video||!control)return;
  const enabled=await getBannerConfig();
  if(!host.isConnected||view!=="home")return;
- if(!enabled){control.hidden=true;return}
+ if(!enabled){video.pause();media.classList.remove("is-playing");control.hidden=true;return}
  if(!media.dataset.initialized){
   media.dataset.initialized="true";
   poster.addEventListener("load",()=>{if(host.isConnected)poster.hidden=false});

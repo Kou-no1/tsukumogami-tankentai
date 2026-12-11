@@ -7,7 +7,7 @@ const {createHash}=require("node:crypto");
 const {chromium} = require("playwright");
 const root = path.resolve(__dirname, ".."), prefix="/tsukumogami-tankentai/";
 const output=path.join(root,"artifacts","browser-smoke");
-const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".json":"application/json",".webmanifest":"application/manifest+json",".svg":"image/svg+xml",".png":"image/png",".webp":"image/webp"};
+const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".json":"application/json",".webmanifest":"application/manifest+json",".svg":"image/svg+xml",".png":"image/png",".webp":"image/webp",".mp4":"video/mp4"};
 // Explicit origin fault injection: Chromium's page offline emulation need not block worker-owned fetches.
 const blockedPaths=new Set(),blockedHits=new Map();let servedWorker=null;
 const server=http.createServer(async(req,res)=>{
@@ -76,12 +76,28 @@ async function main(){
     assert.equal(await page.locator(".home-hero .banner-media video").count(),1);
     await fit(page,"cinematic home at 320px");
     const bannerConfig=JSON.parse(await fs.readFile(path.join(root,"assets/banner-media.json"),"utf8"));
-    if(bannerConfig.enabled){
-      for(const [p,digest] of [[bannerConfig.poster,bannerConfig.posterSha256],[bannerConfig.video,bannerConfig.videoSha256]])assert.equal(createHash("sha256").update(await fs.readFile(path.join(root,p))).digest("hex"),digest,"approved banner bytes "+p);
-    }else{assert(await page.locator(".banner-control").isHidden());assert.equal(await page.locator(".banner-video").getAttribute("src"),null)}
+    assert.equal(bannerConfig.enabled,true,"published banner must be enabled");
+    for(const [p,digest] of [[bannerConfig.poster,bannerConfig.posterSha256],[bannerConfig.video,bannerConfig.videoSha256]])assert.equal(createHash("sha256").update(await fs.readFile(path.join(root,p))).digest("hex"),digest,"approved banner bytes "+p);
+    await page.waitForFunction(()=>{const p=document.querySelector(".banner-poster");return p&&!p.hidden&&p.complete&&p.naturalWidth>0});
+    const video=page.locator(".banner-video");
+    assert(await video.evaluate(v=>v.muted&&v.loop&&v.playsInline));
+    const supportsVideo=await video.evaluate(v=>!!v.canPlayType('video/mp4; codecs="avc1.42E01E"'));
+    if(supportsVideo){
+      await page.waitForFunction(()=>{const v=document.querySelector(".banner-video");return v&&v.readyState>=2&&!v.paused&&v.currentTime>0});
+      await page.locator(".banner-control").click();await page.waitForFunction(()=>document.querySelector(".banner-video")?.paused);
+      assert(await page.locator(".banner-poster").isVisible());
+      await page.locator(".banner-control").click();await page.waitForFunction(()=>!document.querySelector(".banner-video")?.paused);
+      console.log("PASS supplied MP4 playback, pause, resume");
+    }else{console.log("NOTE H.264 unsupported in this browser; static poster remains available")}
     await page.emulateMedia({reducedMotion:"reduce"});
     assert(await page.locator(".banner-video").isHidden());
+    await page.waitForFunction(()=>document.querySelector(".banner-video")?.paused);
     await page.emulateMedia({reducedMotion:"no-preference"});
+    // Inject a media failure without altering the valid poster or learning record.
+    await page.locator(".banner-video").evaluate(v=>v.dispatchEvent(new Event("error")));
+    assert(await page.locator(".banner-control").isHidden());
+    assert(await page.locator(".banner-poster").isVisible());
+    assert.deepEqual(await readState(page),before,"banner controls preserve learning record");
     const prepared=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));
     assert.equal(prepared.ok,true);
     await page.locator('a.worksheet-entry[href="./worksheet.html"]').click();await page.waitForURL("**/worksheet.html");
