@@ -344,6 +344,27 @@ async function main(){
     await page.locator('#detail a[href="./hands-on.html?tool=abacus"]').click();await page.waitForURL("**/hands-on.html?tool=abacus");assert.equal(await page.locator("#activity").getAttribute("data-tool"),"abacus");
     await click(page,'#menu button[data-tool="mill"]');assert.deepEqual(await readState(page),before,"hands-on models preserve existing save");
     await page.locator('a[href="./worksheet.html?tool=mill"]').click();await page.waitForURL("**/worksheet.html?tool=mill");assert(await page.locator('#relatedActivities a[href="./hands-on.html?tool=mill"]').isVisible());
+    // Separate test-only record in this isolated browser context; production/user records are not accessed.
+    const spiritSeed=JSON.stringify({collected:["kama"],clues:{kama:[0,1]},activeChapter:1,museumWing:1});
+    await page.evaluate(seed=>localStorage.setItem("tsukumogami:v1",seed),spiritSeed);
+    const rawRecord=()=>page.evaluate(()=>localStorage.getItem("tsukumogami:v1"));
+    await page.goto(url+"index.html?memory=kama");assert.equal(await page.evaluate(()=>view),"detail");
+    assert(await page.locator('#app a[data-workshop="kama"]').isVisible());
+    await page.locator('#app a[data-workshop="kama"]').click();await page.waitForURL("**/hands-on.html?tool=kama");
+    assert.equal(await page.locator("#activity-spirit").getAttribute("data-known"),"true");
+    assert.equal(await page.locator("#activity-spirit img").getAttribute("src"),"./assets/restored-kama.webp");
+    assert(await page.locator("#activity-spirit img").evaluate(async im=>{await im.decode();return im.naturalWidth>0}));
+    const introSpirit=await page.locator(".spirit-copy p").innerText();for(const i of [0,1,2])await click(page,"#kama-spot-"+i);
+    assert(await page.locator("#fact").isVisible());assert.equal(await page.locator("#activity-spirit").getAttribute("data-complete"),"true");assert.notEqual(await page.locator(".spirit-copy p").innerText(),introSpirit);
+    assert.equal(await rawRecord(),spiritSeed,"activity and completion do not write exploration data");
+    await page.locator("#spirit-memory-link").click();await page.waitForURL("**/index.html?memory=kama");assert.equal(await page.evaluate(()=>view),"detail");assert.equal(await rawRecord(),spiritSeed);
+    await page.goto(url+"hands-on.html?tool=wash");assert.equal(await page.locator("#activity-spirit").getAttribute("data-known"),"false");assert.equal(await page.locator("#activity-spirit img").count(),0);assert(!(await page.locator("#activity-spirit").innerText()).includes("ゴシゴシ坊"));
+    await page.locator("#spirit-memory-link").click();await page.waitForURL("**/index.html?explore=wash");assert.deepEqual(await page.evaluate(()=>({view,id:current.id,step})),{view:"room",id:"wash",step:"search"});assert.equal(await rawRecord(),spiritSeed);
+    await page.goto(url+"hands-on.html?tool=tv");assert.equal(await page.locator("#activity-spirit").getAttribute("data-known"),"false");assert.match(await page.locator("#spirit-memory-link").innerText(),/探索できる場所/);
+    await page.locator("#spirit-memory-link").click();await page.waitForURL("**/index.html?explore=tv");assert.equal(await page.evaluate(()=>view),"map");assert.equal(await rawRecord(),spiritSeed);
+    await page.goto(url+"index.html?memory=tv");assert.equal(await page.evaluate(()=>view),"map");assert(!(await page.locator('#app a[data-workshop="tv"]').count()));assert.equal(await rawRecord(),spiritSeed);
+    await page.goto(url+"index.html?memory=unknown");assert.equal(await page.evaluate(()=>view),"home");assert.equal(await rawRecord(),spiritSeed);
+    await page.evaluate(()=>localStorage.setItem("tsukumogami:v1","{broken"));await page.goto(url+"hands-on.html?tool=kama");assert.equal(await page.locator("#activity-spirit").getAttribute("data-known"),"false");assert.equal(await rawRecord(),"{broken");
     assert.deepEqual(errors,[],"worksheet, practice, observation and hands-on page errors");
     console.log("PASS worksheets: 24 comparisons, 6 timelines, 4 life maps, 24 tool cards, museum draft, twelve A4 samples, offline");
    }finally{await context.close()}
