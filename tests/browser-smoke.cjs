@@ -72,6 +72,16 @@ async function main(){
    try{
     await page.goto(url);await waitFor(page,()=>!!navigator.serviceWorker.controller&&typeof swRequest==="function");
     const before=await readState(page);
+    assert.equal(await page.locator(".home-learn-grid a.action-card").count(),4);
+    assert.equal(await page.locator(".home-hero .banner-media video").count(),1);
+    await fit(page,"cinematic home at 320px");
+    const bannerConfig=JSON.parse(await fs.readFile(path.join(root,"assets/banner-media.json"),"utf8"));
+    if(bannerConfig.enabled){
+      for(const [p,digest] of [[bannerConfig.poster,bannerConfig.posterSha256],[bannerConfig.video,bannerConfig.videoSha256]])assert.equal(createHash("sha256").update(await fs.readFile(path.join(root,p))).digest("hex"),digest,"approved banner bytes "+p);
+    }else{assert(await page.locator(".banner-control").isHidden());assert.equal(await page.locator(".banner-video").getAttribute("src"),null)}
+    await page.emulateMedia({reducedMotion:"reduce"});
+    assert(await page.locator(".banner-video").isHidden());
+    await page.emulateMedia({reducedMotion:"no-preference"});
     const prepared=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));
     assert.equal(prepared.ok,true);
     await page.locator('a.worksheet-entry[href="./worksheet.html"]').click();await page.waitForURL("**/worksheet.html");

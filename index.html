@@ -580,7 +580,63 @@ nav{gap:8px}nav button{min-height:48px;font-size:16px}
 .observation-safety strong{display:block;font-size:16px;margin-bottom:4px}
 .observation-safety p{margin:0;font-size:16px;line-height:1.65}
 .life-artwork .compare-art-zoom:disabled{background:#d8d1bf;color:#514936;opacity:1;cursor:default;border-style:dashed}
-.worksheet-entry{margin-top:12px;text-decoration:none;color:var(--paper);min-height:56px}.worksheet-entry .action-art img{width:100%;height:100%;object-fit:contain}</style></head><body><div class="shell"><header class="top"><button type="button" class="brand" data-view="home" aria-label="タイトルへ戻る">つくもがみ探検隊<small>忘れられた道具たち</small></button><nav aria-label="メニュー"><button data-view="museum">資料館</button><button data-view="map">探索</button><button data-view="book">図鑑</button><button data-view="friends">仲間</button><button data-view="settings">設定</button></nav></header><main id="app"></main><dialog id="art-viewer" aria-labelledby="art-viewer-title"><div class="art-viewer-head"><h2 id="art-viewer-title">イラストを大きく見る</h2><button type="button" data-art-viewer-close autofocus>閉じる</button></div><div class="art-viewer-stage" tabindex="0" aria-label="イラスト表示領域"><img id="art-viewer-image" alt=""></div><div class="art-viewer-actions" role="group" aria-label="表示倍率"><button type="button" data-art-scale="fit" aria-pressed="true">全体を見る</button><button type="button" data-art-scale="zoom" aria-pressed="false">拡大して見る</button></div><p class="note">拡大すると画像を上下左右に動かせるよ。学習用のイラストです。</p><p id="art-viewer-status" role="status"></p></dialog><footer>まなびたね · 全四章・終章 v1.0.0-rc.48　妖怪の名前と物語は創作です。</footer></div>
+.worksheet-entry{margin-top:12px;text-decoration:none;color:var(--paper);min-height:56px}.worksheet-entry .action-art img{width:100%;height:100%;object-fit:contain}
+/* rc.49: banner-led indigo, amber and washi visual language. Screen only. */
+@media screen{
+ body:not(.bright){background:radial-gradient(ellipse at 75% -15%,#493b42 0,transparent 46%),radial-gradient(ellipse at 0 40%,#222c47 0,transparent 58%),linear-gradient(165deg,#0b1226,#151a2a 70%,#101521);color:#f5e8ce}
+ body:not(.bright) .panel{background:linear-gradient(145deg,#242c40,#192336);border-color:#9b794e;box-shadow:0 10px 28px #06091560,inset 0 0 0 1px #c39a5b22}
+ body:not(.bright) button:not(:disabled):not(.primary):not([aria-pressed=true]):not([aria-current=page]),body:not(.bright) .link,body:not(.bright) .button-link,body:not(.bright) .related-link{background-color:#283348;border-color:#ad8b5a;color:#f5e8ce}
+ body:not(.bright) button:hover:not(:disabled):not(.primary):not([aria-pressed=true]):not([aria-current=page]){background-color:#3e4354;border-color:#f1c881}
+ body:not(.bright) .primary,body:not(.bright) button[aria-pressed=true]{background-color:#e5bb77;color:#202428;border-color:#f1d6a5}
+ body:not(.bright) .paper,body:not(.bright) .exhibit figure{background:#f3e6c7;color:#282a2c;border-color:#c7ad81}
+ body:not(.bright) h1,body:not(.bright) h2{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;letter-spacing:.035em}
+ body:not(.bright) .eyebrow{color:#f2cb88}
+ body:not(.bright) .stage{background-color:#111c30;border-color:#a18558}
+ body:not(.bright) .nav a{color:#f4d7a2}
+ button:focus-visible,a:focus-visible,canvas:focus-visible{outline-color:#ffdc92}
+}
+
+@media screen{
+ body:not(.bright){--ink:#0b1226;--panel:#222c40;--paper:#f5e8ce;--gold:#e6bd80;--muted:#d0c0a6}
+ body:not(.bright) .top{padding:10px 0 14px;border-bottom:1px solid #c49b5e55}
+ body:not(.bright) .top .brand{background:transparent;border-color:transparent}
+ body:not(.bright) .room,body:not(.bright) .chapter-journal,body:not(.bright) .room-steps li{background-color:#222e43}
+ body:not(.bright) .room-steps li.is-done{background-color:#35524a}
+ body:not(.bright) .room-steps li[aria-current=step]{background-color:#5c4731}
+ body:not(.bright) .action-card:not(.primary){background-color:#263248;border-color:#b79b6d;color:#f8ead1}
+ body:not(.bright) .action-card.primary{background-color:#e5bb77;color:#222822}
+ body:not(.bright) .action-card:hover:not(.primary){background-color:#3a4659;border-color:#f3d0a0}
+ .home-hero{min-height:clamp(270px,43vw,475px);align-items:center;overflow:hidden;border:1px solid #b5935d;border-radius:18px}
+ .home-hero::before{inset:10px;border-color:#dcb27777}
+ .home-hero:after{background:linear-gradient(90deg,#080c1eea 0%,#080c1ed9 27%,#080c1e90 52%,#080c1e14 80%),linear-gradient(0deg,#080c1e9c,transparent 45%)}
+ .home-hero .hero-text{max-width:min(100%,580px);padding:clamp(24px,5vw,60px);position:relative;z-index:3}
+ .home-hero h1{font-size:clamp(31px,5.3vw,57px);line-height:1.25;letter-spacing:.065em;color:#fff1d4}
+ .home-hero .subtitle{font-size:clamp(16px,2.4vw,23px);color:#f4ca88}
+ .home-hero .eyebrow{font-size:14px;color:#f4ca88}
+ .home-hero .hero-text>p:last-child{font-size:clamp(16px,2vw,20px);color:#fff0d4;margin:12px 0 0;max-width:23em;text-shadow:0 2px 6px #050814}
+ .banner-media{position:absolute;inset:0;z-index:-2;pointer-events:none}
+ .banner-media img,.banner-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% center}
+ .banner-media img[hidden],.banner-control[hidden]{display:none!important}
+ .banner-media video{opacity:0}.banner-media.is-playing video{opacity:1}
+ .bright .banner-media{filter:brightness(1.25)}
+ .banner-control{position:absolute;right:18px;bottom:18px;z-index:4;min-height:48px;padding:8px 14px;border:1px solid #e1b77e;background:#0b1226e8;color:#fff0d4;font-size:14px;border-radius:8px}
+ .home-entries{gap:14px;margin-top:18px}
+ .home-entries>h2,.home-learn-heading{font-size:clamp(21px,3.2vw,28px);margin:3px 0 0}
+ .home-learn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .home-learn-grid .worksheet-entry{margin-top:0}
+ .home-learn-grid .action-art{height:86px}
+ @media(max-width:600px){
+  .home-hero{min-height:300px;align-items:end}
+  .home-hero .hero-text{padding:20px 20px 24px;max-width:100%;padding-bottom:70px}
+  .home-hero h1{font-size:clamp(30px,7vw,42px)}
+  .home-hero:after{background:linear-gradient(0deg,#080c1ef5 0%,#080c1ebd 36%,#080c1e24 78%),linear-gradient(90deg,#080c1e60,transparent)}
+  .banner-control{right:14px;bottom:14px}
+  .home-learn-grid{grid-template-columns:1fr}
+ }
+ @media(prefers-reduced-motion:reduce){.banner-media video{display:none!important}}
+ .calm .banner-media video{display:none!important}
+}
+</style></head><body><div class="shell"><header class="top"><button type="button" class="brand" data-view="home" aria-label="タイトルへ戻る">つくもがみ探検隊<small>忘れられた道具たち</small></button><nav aria-label="メニュー"><button data-view="museum">資料館</button><button data-view="map">探索</button><button data-view="book">図鑑</button><button data-view="friends">仲間</button><button data-view="settings">設定</button></nav></header><main id="app"></main><dialog id="art-viewer" aria-labelledby="art-viewer-title"><div class="art-viewer-head"><h2 id="art-viewer-title">イラストを大きく見る</h2><button type="button" data-art-viewer-close autofocus>閉じる</button></div><div class="art-viewer-stage" tabindex="0" aria-label="イラスト表示領域"><img id="art-viewer-image" alt=""></div><div class="art-viewer-actions" role="group" aria-label="表示倍率"><button type="button" data-art-scale="fit" aria-pressed="true">全体を見る</button><button type="button" data-art-scale="zoom" aria-pressed="false">拡大して見る</button></div><p class="note">拡大すると画像を上下左右に動かせるよ。学習用のイラストです。</p><p id="art-viewer-status" role="status"></p></dialog><footer>まなびたね · 全四章・終章 v1.0.0-rc.49　妖怪の名前と物語は創作です。</footer></div>
 <script>
 "use strict";
 // An app-level recovery link, not a replacement for server-side HTTPS enforcement.
@@ -1203,7 +1259,7 @@ function title(){
  const sample=DATA.find(x=>state.collected.includes(x.id)&&APPROVED_ASSETS.has(ART_SLOTS.tools[x.id]))||DATA.find(x=>x.id==="abacus");
  const bookArt=art(sample,false,false,"lazy");
  const main=t?actionCard('data-resume-room="'+t.id+'"',count?"冒険のつづきから":"妖怪をさがしにいく",'<ruby>'+t.room+'<rt>'+t.read+'</rt></ruby> ・ '+(count===2?"妖怪に会いにいこう":count===1?"あと1つの手がかりをさがそう":"2つの手がかりをさがそう"),scene(t),true):actionCard(state.festivalComplete?'data-view="bonus"':'data-act="festival-open"',state.festivalComplete?"ひみつの記憶をさがす":"記憶の祭りへいく",state.festivalComplete?"レア妖怪や道具の変化を調べよう":"集めた24体の記憶をふり返ろう",mapArt,true);
- return '<div class="panel hero home-hero">'+scene(null,true)+motes()+'<div class="hero-text"><p class="eyebrow">昔のくらし × 妖怪探索</p><h1>つくもがみ探検隊</h1><p class="subtitle">忘れられた道具たち</p><p>昔の道具のひみつを見つけよう。</p></div></div><section class="home-entries" aria-label="冒険の入口"><h2>なにをしよう？</h2><div class="adventure-guide home-guide">'+main+'</div><div class="home-action-grid">'+actionCard('data-view="map"',"探索する場所をえらぶ","章と部屋をえらんで探検する",mapArt)+actionCard('data-view="museum"',"資料館を訪ねる","昔の道具や仲間の展示を見る",museumArt)+actionCard('data-view="book"',"道具と妖怪を調べる","発見した記憶を図鑑で見る",bookArt)+'</div><a class="action-card worksheet-entry" href="./worksheet.html"><span class="action-art" aria-hidden="true"><img src="./assets/tool-wash.webp" alt=""></span><span class="action-copy"><strong>昔と今をくらべる</strong><small>小3社会・24種類の道具を観察して印刷する</small></span><span class="action-arrow" aria-hidden="true">›</span></a><a class="action-card worksheet-entry" href="./practice.html"><span class="action-art" aria-hidden="true"><img src="./assets/tool-slate.webp" alt=""></span><span class="action-copy"><strong>昔のくらしを体験する</strong><small>6つの仕事・遊びの手順を考える</small></span><span class="action-arrow" aria-hidden="true">›</span></a><a class="action-card worksheet-entry" href="./observe.html"><span class="action-art" aria-hidden="true"><img src="./assets/tool-abacus.webp" alt=""></span><span class="action-copy"><strong>道具の工夫を調べる</strong><small>24種類の道具を拡大して観察する</small></span><span class="action-arrow" aria-hidden="true">›</span></a><a class="action-card worksheet-entry" href="./hands-on.html"><span class="action-art" aria-hidden="true"><img src="./assets/tool-mill.webp" alt=""></span><span class="action-copy"><strong>昔の道具を動かす</strong><small>書く・こする・回す体験</small></span><span class="action-arrow" aria-hidden="true">›</span></a></section><div class="home-progress">'+progress()+'</div>'+chapterJournal()+'<p class="note">妖怪を倒すのではなく、手がかりを集めて正体を見つける冒険です。</p>';
+ return '<div class="panel hero home-hero">'+scene(null,true)+'<div class="banner-media" aria-hidden="true"><img class="banner-poster" alt="" hidden><video class="banner-video" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video></div>'+motes()+'<div class="hero-text"><p class="eyebrow">昔のくらし × 妖怪探索</p><h1>つくもがみ探検隊</h1><p class="subtitle">忘れられた道具たち</p><p>忘れられた道具たちが、<br>今夜、ふたたび目を覚ます。</p></div><button type="button" class="banner-control" hidden>映像を止める</button></div><section class="home-entries" aria-label="冒険の入口"><h2>記憶を探す冒険へ</h2><div class="adventure-guide home-guide">'+main+'</div><div class="home-action-grid">'+actionCard('data-view="map"',"探索する場所をえらぶ","章と部屋をえらんで探検する",mapArt)+actionCard('data-view="museum"',"資料館を訪ねる","昔の道具や仲間の展示を見る",museumArt)+actionCard('data-view="book"',"道具と妖怪を調べる","発見した記憶を図鑑で見る",bookArt)+'</div><h2 class="home-learn-heading">道具のひみつを学ぶ</h2><div class="home-learn-grid"><a class="action-card worksheet-entry" href="./worksheet.html"><span class="action-art" aria-hidden="true"><img src="./assets/tool-wash.webp" alt=""></span><span class="action-copy"><strong>昔と今をくらべる</strong><small>小3社会・24種類の道具を観察して印刷する</small></span><span class="action-arrow" aria-hidden="true">›</span></a><a class="action-card worksheet-entry" href="./practice.html"><span class="action-art" aria-hidden="true"><img src="./assets/tool-slate.webp" alt=""></span><span class="action-copy"><strong>昔のくらしを体験する</strong><small>6つの仕事・遊びの手順を考える</small></span><span class="action-arrow" aria-hidden="true">›</span></a><a class="action-card worksheet-entry" href="./observe.html"><span class="action-art" aria-hidden="true"><img src="./assets/tool-abacus.webp" alt=""></span><span class="action-copy"><strong>道具の工夫を調べる</strong><small>24種類の道具を拡大して観察する</small></span><span class="action-arrow" aria-hidden="true">›</span></a><a class="action-card worksheet-entry" href="./hands-on.html"><span class="action-art" aria-hidden="true"><img src="./assets/tool-mill.webp" alt=""></span><span class="action-copy"><strong>昔の道具を動かす</strong><small>書く・こする・回す体験</small></span><span class="action-arrow" aria-hidden="true">›</span></a></div></section><div class="home-progress">'+progress()+'</div>'+chapterJournal()+'<p class="note">妖怪を倒すのではなく、手がかりを集めて正体を見つける冒険です。</p>';
 }
 function map(){const c=chapterOf(chapterUnlocked(state.activeChapter)?state.activeChapter:1),items=chapterTools(c.id);
  return '<section class="panel pad"><h2 class="map-intro-title">探索する場所をえらぶ</h2><p>次の冒険に出るか、行きたい章と部屋をえらぼう。</p>'+adventureGuide()+chapterTabs("chapter")+chapterBanner(c)+'<p>'+c.intro+'</p><p class="eyebrow">この章の発見数 '+chapterCount(c.id)+' / '+items.length+'</p>'+progress()+'<div class="map-rooms-title"><h3>探索する場所</h3><p>絵を選んで、手がかりを探そう。</p></div><div class="cards">'+items.map(t=>{const ok=state.collected.includes(t.id),count=(state.clues[t.id]||[]).length;return '<button class="room '+(ok?"complete":count?"in-progress":"")+'" data-room="'+t.id+'">'+scene(t)+'<small class="room-tag">'+(ok?"記憶回復":count?"探索中":"探索場所")+'</small><strong><ruby>'+t.room+'<rt>'+t.read+'</rt></ruby></strong><small>'+(ok?(state.secrets.includes(t.id)?"✓ ひみつも発見！":"✓ 記憶を回復した"):count+" / 2 手がかり")+'</small><span class="room-action">'+(ok?"記憶を読み返す":count?"つづきから":"ここを調べる")+' ›</span></button>'}).join("")+'</div>'+chapterMilestone(c)+companionBar()+secretProgress()+'<div class="actions"><button data-view="memories">ひみつの記憶</button></div>'+passageCard(c.id)+(c.id===2?riceCard():"")+(c.id===3?schoolMysteries():"")+bonusSummary()+finaleCard()+'</section>'}
@@ -1296,7 +1352,50 @@ async function installPWA(){if(!installEvent)return;const e=installEvent;install
 async function activatePWA(){if(pwaBusy||!pwaRegistration?.waiting||!confirm("保存済みの記録を残して、最新版を読み込みますか？"))return;if(!save()){pwaMessage="記録を保存できないため更新を中止しました。";render();return}try{const waiting=pwaRegistration.waiting;const onChange=()=>window.location.reload();navigator.serviceWorker.addEventListener("controllerchange",onChange,{once:true});const ch=new MessageChannel();waiting.postMessage({type:"ACTIVATE_UPDATE"},[ch.port2]);ch.port1.close();pwaMessage="更新を適用しています。";render()}catch{pwaMessage="更新できませんでした。ブラウザを閉じて開き直してください。";render()}}
 
 function settings(){return '<section class="panel pad settings"><h2>設定</h2><label><input type="checkbox" data-setting="bright" '+(state.bright?"checked":"")+'>明るい画面（こわさをやわらげる）</label><label><input type="checkbox" data-setting="calm" '+(state.calm?"checked":"")+'>動きを少なくする</label><label><input type="checkbox" data-setting="sound" '+(state.sound?"checked":"")+'>効果音を鳴らす（初期設定はオフ）</label><label><input type="checkbox" data-setting="ruby" '+(state.ruby?"checked":"")+'>主要なことばにふりがなをつける</label><p>効果音は小さな電子音です。記録はこの端末に保存されます。名前や個人情報は必要ありません。</p><p class="note">正式イラスト '+APPROVED_ASSETS.size+' / '+ART_ALLOWLIST.size+' 枚を読み込み対象に設定しています。未登録の素材は試作イラストで表示されます。</p>'+artPackPanel()+backupPanel()+pwaPanel()+'<section class="settings-section"><h3>記録の初期化</h3><p>消去の前に、記録ファイルを保存しておくことをおすすめします。</p><button data-act="reset">記録を初期化する</button></section></section>'}
-function render(focus=false){document.body.classList.toggle("bright",state.bright);document.body.classList.toggle("calm",state.calm);app.innerHTML=({home:title,museum,map,room,book,friends,memories,settings,museumTalk,exhibit,rice:riceScene,rare:rareView,bonus:bonusView,evolution:evolutionView,festival:festivalView,certificate:certificateView,detail:()=>'<section class="panel pad">'+(detailOrigin==="book"?bookReturn(current.id):"")+entry(current)+bookBrowse(current,"yokai")+'<div class="actions">'+(detailOrigin==="exhibit"?'<button data-exhibit="'+current.id+'">道具展示へ戻る</button>':"")+'<button data-view="book" data-return-item="'+current.id+'">図鑑に戻る</button></div></section>'})[view]()+(!saveOk?'<p role="status" class="note">端末に記録を保存できません。画面を閉じる前に設定から記録ファイルを保存してね。</p>':'')+(saveWarning?'<p role="status" class="note">'+saveWarning+'</p>':'');discoveryMotion=false;encounterMotion=false;rareDiscoveryMotion=false;applyRuby();updateNavigation();if(focus){const h=app.querySelector("h1,h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}window.scrollTo(0,0)}}
+
+/* Optional media is separate from the learning/PWA cache. Missing media must never block play. */
+const bannerMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+let bannerPaused=false,bannerConfigPromise=null;
+function getBannerConfig(){
+ if(!navigator.onLine)return Promise.resolve(false);
+ if(!bannerConfigPromise)bannerConfigPromise=fetch("./assets/banner-media.json",{cache:"no-store",credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(x=>x?.version===1&&x?.enabled===true).catch(()=>false);
+ return bannerConfigPromise;
+}
+function bannerMotionAllowed(){return !state.calm&&!bannerMotion.matches&&!navigator.connection?.saveData&&navigator.onLine&&!document.hidden}
+function stopBanner(){const v=app.querySelector(".banner-video");if(v){v.pause();v.removeAttribute("src");v.load()}}
+async function syncBanner(){
+ const host=app.querySelector(".home-hero"),media=host?.querySelector(".banner-media"),video=media?.querySelector("video"),poster=media?.querySelector("img"),control=host?.querySelector(".banner-control");
+ if(!video||!control)return;
+ const enabled=await getBannerConfig();
+ if(!host.isConnected||view!=="home")return;
+ if(!enabled){control.hidden=true;return}
+ if(!media.dataset.initialized){
+  media.dataset.initialized="true";
+  poster.addEventListener("load",()=>{if(host.isConnected)poster.hidden=false});
+  poster.addEventListener("error",()=>{poster.hidden=true});
+  if(navigator.onLine)poster.src="./assets/tsukumogami-banner-poster.webp";
+  video.muted=true;video.defaultMuted=true;
+  video.addEventListener("playing",()=>{if(!bannerPaused&&bannerMotionAllowed()&&host.isConnected){media.classList.add("is-playing");control.textContent="映像を止める";control.hidden=false}else video.pause()});
+  video.addEventListener("pause",()=>{media.classList.remove("is-playing");control.textContent="映像を再生する"});
+  video.addEventListener("error",()=>{media.dataset.failed="true";media.classList.remove("is-playing");control.hidden=true});
+  control.addEventListener("click",()=>{bannerPaused=!video.paused;syncBanner()});
+ }
+ if(!bannerMotionAllowed()||media.dataset.failed==="true"){
+  video.pause();media.classList.remove("is-playing");control.hidden=true;return
+ }
+ control.hidden=false;
+ if(bannerPaused){video.pause();control.textContent="映像を再生する";return}
+ if(!video.hasAttribute("src"))video.src="./assets/tsukumogami-banner-web.mp4";
+ control.textContent="映像を再生する";
+ if(video.paused)video.play().catch(()=>{if(host.isConnected&&!media.dataset.failed){media.classList.remove("is-playing");control.textContent="映像を再生する"}});else control.textContent="映像を止める";
+}
+bannerMotion.addEventListener?.("change",syncBanner);
+document.addEventListener("visibilitychange",syncBanner);
+window.addEventListener("offline",syncBanner);
+window.addEventListener("online",()=>{bannerConfigPromise=null;syncBanner()});
+navigator.connection?.addEventListener?.("change",syncBanner);
+
+function render(focus=false){stopBanner();document.body.classList.toggle("bright",state.bright);document.body.classList.toggle("calm",state.calm);app.innerHTML=({home:title,museum,map,room,book,friends,memories,settings,museumTalk,exhibit,rice:riceScene,rare:rareView,bonus:bonusView,evolution:evolutionView,festival:festivalView,certificate:certificateView,detail:()=>'<section class="panel pad">'+(detailOrigin==="book"?bookReturn(current.id):"")+entry(current)+bookBrowse(current,"yokai")+'<div class="actions">'+(detailOrigin==="exhibit"?'<button data-exhibit="'+current.id+'">道具展示へ戻る</button>':"")+'<button data-view="book" data-return-item="'+current.id+'">図鑑に戻る</button></div></section>'})[view]()+(!saveOk?'<p role="status" class="note">端末に記録を保存できません。画面を閉じる前に設定から記録ファイルを保存してね。</p>':'')+(saveWarning?'<p role="status" class="note">'+saveWarning+'</p>':'');discoveryMotion=false;encounterMotion=false;rareDiscoveryMotion=false;applyRuby();updateNavigation();syncBanner();if(focus){const h=app.querySelector("h1,h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}window.scrollTo(0,0)}}
 document.addEventListener("click",e=>{if(INSECURE_PUBLIC_ENTRY)return;const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;if(d.calcKey!==undefined){handleCalculator(b);return}if(d.compareChoice!==undefined||d.compareReset!==undefined){handleCompareMission(b);return}if(d.artZoom){openArtViewer(b);return}if(d.artViewerClose!==undefined){document.getElementById("art-viewer")?.close();return}if(d.artScale){setArtScale(d.artScale);return}if(d.bookNeighbor){openBookNeighbor(d);return}if(d.view==="book"&&d.returnItem){returnToBook(d.returnItem);return}if(d.resumeRoom){openAdventureRoom(DATA.find(t=>t.id===d.resumeRoom));return}if(d.bookChapter!==undefined||d.bookMode!==undefined||d.bookStatus!==undefined){handleBookFilter(b,d);return}if(d.portraitChoice!==undefined){handlePortraitChoice(b);return}if(d.phoneDigit!==undefined||d.act==="phone-reset"){handlePhoneLab(b,d);return}if(d.view){newlyFound=false;view=d.view;render(true);return}
 if(d.act==="art-pack-select"){if(view==="settings"&&!artBusy)document.getElementById("art-pack-file")?.click();return}
 if(d.act==="art-pack-clear"){if(view==="settings")clearLocalArt();return}
