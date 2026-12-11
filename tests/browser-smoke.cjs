@@ -218,7 +218,22 @@ async function main(){
     await click(page,'#menu button[data-tool="slate"]');await fit(page,"hands-on slate");assert(await page.locator("#slate-erase").isDisabled());await click(page,"#slate-write");assert(!(await page.locator("#slate-erase").isDisabled()));
     const pixels=()=>page.locator("#slate-board").evaluate(c=>c.getContext("2d").getImageData(0,0,c.width,c.height).data.some((x,i)=>i%4===3&&x>0));assert(await pixels());await click(page,"#slate-erase");assert(!(await pixels()));assert(await page.locator("#fact").isVisible());
     await click(page,'#menu button[data-tool="mill"]');await fit(page,"hands-on mill");assert(await page.locator("#mill-turn").isDisabled());await click(page,"#mill-feed");for(let i=0;i<3;i++)await click(page,"#mill-turn");assert(await page.locator("#mill-turn").isDisabled());assert.equal(await page.locator("#mill-flour").getAttribute("data-filled"),"true");assert(await page.locator("#fact").isVisible());
-    assert.equal(await page.locator('#menu button small').filter({hasText:"体験済み"}).count(),3);assert.deepEqual(await readState(page),before,"hands-on models preserve existing save");
+    // Soroban: one five-bead and four one-beads per rod; only beads near the beam count.
+    await click(page,'#menu button[data-tool="abacus"]');await fit(page,"hands-on abacus");
+    assert.equal(await page.locator(".abacus-upper .bead").count(),2);assert.equal(await page.locator(".abacus-lower .bead").count(),8);
+    assert.equal(await page.locator("#abacus-value").textContent(),"0");
+    await click(page,"#abacus-check");assert.equal(await page.locator("#abacus-goal").textContent(),"27");assert(!(await page.locator("#fact").isVisible()));
+    await click(page,"#abacus-0-lower-2");await click(page,"#abacus-1-upper");await click(page,"#abacus-1-lower-2");assert.equal(await page.locator("#abacus-value").textContent(),"27");
+    await click(page,"#abacus-1-lower-2");assert.equal(await page.locator("#abacus-value").textContent(),"26");await click(page,"#abacus-1-lower-2");
+    await click(page,"#abacus-check");assert.equal(await page.locator("#abacus-goal").textContent(),"54");assert.equal(await page.locator("#abacus-value").textContent(),"0");
+    await click(page,"#abacus-0-upper");await click(page,"#abacus-1-lower-4");assert.equal(await page.locator("#abacus-value").textContent(),"54");
+    await click(page,"#abacus-reset");assert.equal(await page.locator("#abacus-value").textContent(),"0");
+    await click(page,"#abacus-0-upper");await click(page,"#abacus-1-lower-4");await click(page,"#abacus-check");assert(await page.locator("#fact").isVisible());assert(await page.locator("#abacus-check").isDisabled());
+    assert.equal(await page.locator('#menu button small').filter({hasText:"体験済み"}).count(),4);
+    await page.locator('a[href="./worksheet.html?tool=abacus"]').click();await page.waitForURL("**/worksheet.html?tool=abacus");assert(await page.locator('#relatedActivities a[href="./hands-on.html?tool=abacus"]').isVisible());
+    await page.locator('#relatedActivities a[href="./observe.html?tool=abacus"]').click();await page.waitForURL("**/observe.html?tool=abacus");assert(await page.locator('#detail a[href="./hands-on.html?tool=abacus"]').isVisible());
+    await page.locator('#detail a[href="./hands-on.html?tool=abacus"]').click();await page.waitForURL("**/hands-on.html?tool=abacus");assert.equal(await page.locator("#activity").getAttribute("data-tool"),"abacus");
+    await click(page,'#menu button[data-tool="mill"]');assert.deepEqual(await readState(page),before,"hands-on models preserve existing save");
     await page.locator('a[href="./worksheet.html?tool=mill"]').click();await page.waitForURL("**/worksheet.html?tool=mill");assert(await page.locator('#relatedActivities a[href="./hands-on.html?tool=mill"]').isVisible());
     assert.deepEqual(errors,[],"worksheet, practice, observation and hands-on page errors");
     console.log("PASS worksheets: 24 comparisons, 6 timelines, 4 life maps, 24 tool cards, museum draft, twelve A4 samples, offline");
