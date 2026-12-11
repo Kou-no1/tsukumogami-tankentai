@@ -219,6 +219,73 @@
 .basket-pick button{min-width:0;padding:9px 4px;min-height:55px}
 @media(max-width:360px){.hoe-field{gap:4px}.hoe-field button.hoe-soil{min-height:92px}.basket-pick{gap:4px}.basket-pick button{font-size:14px}}
 
+/* rc.56: everyday tools and direct navigation for a growing activity menu. */
+.activity-menu-return{margin:8px 0 14px;display:inline-flex;align-items:center;gap:6px}
+.brush-model,.table-model,.radio-model{max-width:440px;margin:12px auto}
+.ink-tray{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#b99f77;border:3px solid #755d41;border-radius:12px;padding:12px}
+.ink-stone{min-height:105px;background:#45494a;border:5px solid #292c2d;border-radius:14px;display:grid;place-items:center;color:#f8ead1}
+.ink-stone .ink-pool{width:70%;height:55px;border:2px solid #777c7a;border-radius:50%;background:#d8e9eb;transition:background .2s}
+.ink-stick{align-self:center;justify-self:center;min-height:75px;width:48%;max-width:70px;background:#282a2c;border:2px solid #71706b;border-radius:5px;color:#f2e0bd;display:grid;place-items:center;font-weight:bold}
+.brush-paper{display:block;width:100%;height:auto;aspect-ratio:2/1;background:#faf3e0;border:2px solid #ad9877;border-radius:5px;touch-action:none;cursor:crosshair;margin-top:12px}
+.table-room{position:relative;min-height:205px;border:2px solid #9c805a;border-radius:10px;background:repeating-linear-gradient(90deg,#d9c99b 0 48px,#bba67e 48px 50px);display:grid;place-items:center;padding:15px}
+.table-top{position:relative;width:85%;height:100px;background:#ae8254;border:5px solid #745032;border-radius:50%;box-shadow:0 5px 0 #62452f;display:flex;align-items:center;justify-content:space-evenly}
+.table-room[data-folded=true] .table-top{width:76%;height:15px;border-radius:7px;box-shadow:none;transform:translateY(64px)}
+.table-legs{width:58%;display:flex;justify-content:space-between;margin-top:-38px;pointer-events:none}
+.table-legs span{width:12px;height:46px;background:#78512e;border-radius:0 0 3px 3px;transform:rotate(10deg)}
+.table-legs span:last-child{transform:rotate(-10deg)}
+.table-room[data-folded=true] .table-legs{visibility:hidden}
+.table-dish{display:grid;place-items:center;width:32px;height:32px;background:#f6e8ce;border:3px solid #9d997c;border-radius:50%;color:#564332;font-size:12px;font-weight:bold}
+.radio-case{margin:auto;background:#87603e;border:5px solid #5a402c;border-radius:13px;padding:12px;color:#f7ebce}
+.radio-scale{position:relative;height:44px;background:#f0deab;border:2px solid #ad9569;border-radius:7px;margin-bottom:10px;color:#392c20}
+.radio-scale span{position:absolute;top:7px;transform:translateX(-50%);font-weight:bold}
+.radio-marker{position:absolute;top:1px;bottom:1px;width:4px;background:#9d4437;transform:translateX(-50%);transition:left .15s}
+.radio-speaker{min-height:66px;background:repeating-linear-gradient(90deg,#4d463b 0 4px,#8b785d 4px 7px);border:3px solid #baa586;border-radius:8px;display:grid;place-items:center;padding:6px}
+.radio-message{display:block;background:#ead9ad;color:#2e2922;text-align:center;padding:8px;border-radius:6px;min-width:70%;font-weight:bold;overflow-wrap:anywhere}
+.radio-controls input{width:min(100%,330px);display:block;min-height:44px;margin:12px auto;accent-color:#b17c43;cursor:pointer}
+.radio-controls input:focus-visible{outline:3px solid #ffdc92;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.ink-pool,.radio-marker{transition:none}}
+
+
+
+
+/* rc.58: school tools, traditional play and television comparison. */
+.pack-model,.toss-model,.tv-model{max-width:460px;margin:12px auto}
+.pack-bag{position:relative;width:min(100%,250px);margin:5px auto;background:#76463d;border:5px solid #4b302b;border-radius:24px 24px 18px 18px;padding:15px 10px 10px;color:#fff0dc}
+.pack-bag[data-closed=true]{background:#986153}
+.pack-flap{min-height:45px;border:2px solid #bb967d;border-radius:12px;text-align:center;padding:9px;font-weight:bold}
+.pack-items{min-height:80px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-items:center;padding-top:10px}
+.pack-items span{min-height:53px;display:grid;place-items:center;text-align:center;background:#f3e4c6;color:#3a3028;border:1px solid #a2896a;border-radius:5px;font-weight:bold;overflow-wrap:anywhere}
+.pack-bag[data-closed=true] .pack-items{visibility:hidden}
+.pack-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.pack-choices button{min-width:0}
+.toss-field{position:relative;height:255px;border:2px solid #aa8d62;border-radius:12px;background:linear-gradient(#d8e0de,#e9dec2 82%,#bc9967 82%);overflow:hidden;margin:10px auto}
+.toss-ball{position:absolute;z-index:2;left:50%;top:74%;width:38px;height:38px;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 25%,#f1d2a3,#af5b38 78%);border:2px solid #83513e;border-radius:50%;transition:top .25s,left .25s}
+.toss-model[data-game=otedama] .toss-ball{border-radius:35%;background:repeating-linear-gradient(45deg,#b15044 0 7px,#f0d7a4 7px 11px,#528277 11px 19px)}
+.toss-cup{position:absolute;bottom:8px;left:50%;width:60px;height:31px;transform:translateX(-50%);border:4px solid #715030;border-top:7px solid #a97d46;background:#bb9059;border-radius:0 0 25px 25px;transition:left .15s}
+.toss-cup:after{content:"";position:absolute;left:calc(50% - 5px);bottom:-12px;width:10px;height:18px;background:#715030;border-radius:4px}
+.toss-hand{position:absolute;bottom:4px;width:65px;height:33px;transform:translateX(-50%);background:#d7a784;border:2px solid #91694d;border-radius:25px 25px 12px 12px}
+.toss-hand[data-ready=true]{outline:3px solid #4a766e;outline-offset:3px}
+.toss-model .model-label{color:#403a2f}
+.toss-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.toss-choices.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.toss-choices button{min-width:0;padding:8px 4px}
+.toss-mode{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 10px;flex-wrap:wrap}
+.toss-mode button{flex:1 1 120px}
+.tv-case{background:#946c45;border:5px solid #5d422d;border-radius:18px;padding:12px;max-width:380px;margin:auto}
+.tv-screen{position:relative;background:#20252c;border:4px solid #57514b;border-radius:20px;min-height:170px;aspect-ratio:4/3;overflow:hidden;display:grid;place-items:center}
+.tv-scene{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#a9cad7 0 62%,#81a564 62%);color:#252a2e}
+.tv-scene[data-mode=mono]{filter:grayscale(1)}
+.tv-scene[hidden]{display:none}
+.tv-sun{position:absolute;right:12%;top:12%;width:25%;aspect-ratio:1;border-radius:50%;background:#eac150}
+.tv-hill{position:absolute;bottom:0;left:-5%;width:70%;height:55%;background:#407b64;clip-path:polygon(0 100%,50% 0,100% 100%)}
+.tv-house{position:absolute;right:17%;bottom:16%;width:30%;height:34%;background:#e5b468;border:2px solid #7a5435}
+.tv-house:before{content:"";position:absolute;left:-13%;right:-13%;top:-42%;height:44%;background:#9c4e3c;clip-path:polygon(0 100%,50% 0,100% 100%)}
+.tv-channel-label{position:absolute;left:6px;top:6px;padding:4px 8px;border-radius:5px;background:#fbefcb;color:#252a2e;font-weight:bold}
+.tv-off{color:#f3e6cd;font-weight:bold;z-index:1}
+.tv-screen[data-channel=B] .tv-hill{background:#7c9064;transform:scaleX(-1);left:35%}.tv-screen[data-channel=B] .tv-house{left:15%;right:auto;background:#ddb584}
+.tv-screen[data-channel=C] .tv-scene{background:linear-gradient(#ddbc91 0 62%,#6b9270 62%)}.tv-screen[data-channel=C] .tv-house{right:40%;background:#b9d0cd}
+@media(prefers-reduced-motion:reduce){.toss-ball,.toss-cup{transition:none}}
+
 </style></head><body><main>
 <nav class="nav"><a href="./index.html">← 探検隊にもどる</a><a href="./observe.html">道具の観察室</a></nav>
 <h1>昔の道具を動かそう</h1><p>道具を選んで、動かしてみよう。</p><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
@@ -243,7 +310,14 @@ const tools=[
 {id:"hibachi",name:"火鉢（ひばち）",action:"熱の広がりを見る",intro:"炭・灰・周囲への熱の伝わり方に注目しよう。",fact:"火鉢は灰の上で炭を燃やして暖をとる道具。炭を使う暖房は一酸化炭素中毒や火災のおそれがある。電気ストーブなどは炭を使わずに暖をとる。"},
 {id:"iron",name:"炭火アイロン",action:"熱としわをくらべる",intro:"中の熱が金属の底へ伝わるしくみを見つけよう。",fact:"炭火アイロンは中の炭の熱で金属の底を熱し、衣服のしわをのばす道具。電気アイロンには電気で加熱し温度を調節するものがある。"},
 {id:"hoe",name:"鍬（くわ）",action:"土をたがやす",intro:"柄と刃の工夫を見て、固まった土をたがやす仕事を体験しよう。",fact:"鍬は柄の先の刃で土を掘り起こす農具。形や用途はさまざまで、今も使われている。耕うん機などを使うと広い畑を効率よくたがやせる。"},
-{id:"basket",name:"背負いかご",action:"荷物を運ぶ",intro:"かごに荷物を入れ、肩ひもで背負って運ぶ工夫を見つけよう。",fact:"背負いかごは肩ひもで荷物を背負えるので、両手を使いやすい。農作物や薪などを運ぶ道具で、地域や用途で形・材料が違う。車や運搬機も利用される。"}];
+{id:"basket",name:"背負いかご",action:"荷物を運ぶ",intro:"かごに荷物を入れ、肩ひもで背負って運ぶ工夫を見つけよう。",fact:"背負いかごは肩ひもで荷物を背負えるので、両手を使いやすい。農作物や薪などを運ぶ道具で、地域や用途で形・材料が違う。車や運搬機も利用される。"},
+{id:"brush",name:"筆とすずり",action:"墨をすって書く",intro:"すずりで墨をすり、筆で文字を書けるようにする工夫を体験しよう。",fact:"すずりは水と固形の墨から墨液を作る道具。筆に墨を含ませて文字や絵を書いた。今も書写などで使われる。"},
+{id:"chabudai",name:"ちゃぶ台",action:"食卓と部屋を使う",intro:"食事をする場所と、広く使える部屋に変える工夫を体験しよう。",fact:"ちゃぶ台は床や畳に座って使う低い食卓。折りたたみ式のものもあり、食事の後にしまうことで部屋を広く使えた。"},
+{id:"radio",name:"ラジオ",action:"放送を選ぶ",intro:"つまみを動かし、受信する放送を選ぶ工夫を見つけよう。",fact:"ラジオは放送局からの電波を受信して音声を聞く道具。選局の操作で聞く放送を変えられる。今もラジオは使われている。"},
+{id:"randoseru",name:"昔のランドセル",action:"学用品を入れる",intro:"学校で使う物を入れ、背負って運ぶ工夫を見つけよう。",fact:"ランドセルは学用品を入れて背負うかばん。昔は風呂敷や肩掛けかばんを使う子どもも多かった。今は通学かばんの素材や形にさまざまな工夫がある。"},
+{id:"kendama",name:"けん玉",action:"玉を皿に乗せる",intro:"玉の動きを見て、皿の位置を合わせて受け止めよう。",fact:"けん玉はひもでつながった玉を皿に乗せたり、けん先に合わせたりする遊び。位置や動きのタイミングを工夫して遊ぶ。今も親しまれている。"},
+{id:"otedama",name:"お手玉",action:"投げて受け止める",intro:"玉の動きを見ながら、左右の手で交互に受け止めよう。",fact:"お手玉は布の小袋に小豆などの粒を入れた遊び道具。投げて受け取るなど、地域や家庭でいろいろな遊び方が受け継がれている。"},
+{id:"tv",name:"白黒テレビ",action:"白黒とカラーを比べる",intro:"放送を選び、同じ場面の白黒とカラーを見くらべよう。",fact:"白黒テレビは映像を明るさの違いで映した。カラー放送やカラー受像機が普及し、色の違いも見られるようになった。"}];
 const el=id=>document.getElementById(id);
 function node(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n}
 function button(label,id,fn){const b=node("button",label);b.type="button";if(id)b.id=id;b.addEventListener("click",fn);return b}
@@ -253,7 +327,8 @@ function status(message){el("model-status").textContent=message}
 let selected=tools.find(t=>t.id===new URLSearchParams(location.search).get("tool"))||tools[0];const completed=new Set();
 function finish(t){completed.add(t.id);updateMenu();const fact=el("fact");fact.hidden=false;fact.textContent="✓ 工夫を発見！ "+t.fact}
 function updateMenu(){for(const b of el("menu").children){b.setAttribute("aria-pressed",String(b.dataset.tool===selected.id));b.querySelector("small").textContent=completed.has(b.dataset.tool)?"✓ 体験済み":tools.find(t=>t.id===b.dataset.tool).action}}
-function choose(t){selected=t;render();updateMenu()}
+function focusActivity(){const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus({preventScroll:true});h.scrollIntoView({block:"start",behavior:"instant"})}
+function choose(t){selected=t;render();updateMenu();focusActivity()}
 for(const t of tools){const b=button("",null,()=>choose(t));b.dataset.tool=t.id;b.append(img(t,true),node("span",t.name),node("small",t.action));el("menu").append(b)}
 function slate(stage,t){
  stage.append(node("h3","① 書いてみよう"));
@@ -503,8 +578,111 @@ function basket(stage,t){
  draw();
 }
 
+function brush(stage,t){
+ stage.append(node("h3","墨を作って書こう"));
+ const model=node("div",undefined,"mechanism brush-model");
+ const tray=node("div",undefined,"ink-tray");tray.setAttribute("aria-hidden","true");
+ const stone=node("div",undefined,"ink-stone"),pool=node("span",undefined,"ink-pool"),stick=node("div","墨","ink-stick");stone.append(node("strong","すずり"),pool);tray.append(stone,stick);
+ const paper=node("canvas",undefined,"brush-paper");paper.id="brush-paper";paper.width=600;paper.height=300;paper.tabIndex=0;paper.setAttribute("aria-label","筆で書く簡略模型。指やマウスで線を書くか、下のボタンで文字を書けます。");
+ model.append(tray,paper);stage.append(model);
+ const ctx=paper.getContext("2d");ctx.strokeStyle="#24292d";ctx.fillStyle="#24292d";ctx.lineWidth=9;ctx.lineCap="round";ctx.lineJoin="round";
+ let wet=false,rubs=0,inked=false,done=false,pointer=null;
+ const progress=node("p","すずりに水を入れよう","progress-text");progress.id="brush-progress";
+ const controls=node("div",undefined,"controls");
+ const water=button("水を入れる","brush-water",()=>{if(wet)return;wet=true;draw();status("少しずつ墨をすってみよう。");rub.focus()});
+ const rub=button("墨をする","brush-rub",()=>{if(!wet||rubs>=3)return;rubs++;draw();status(rubs===3?"墨液ができたね！":"少しずつ水の色が変わるよ。");if(rubs===3)dip.focus()});
+ const dip=button("筆に墨をつける","brush-dip",()=>{if(rubs!==3||inked)return;inked=true;draw();status("紙に文字を書こう。");write.focus()});
+ const write=button("文字を書く","brush-write",()=>{if(!inked||done)return;ctx.font='bold 150px serif';ctx.fillText("山",80,205);complete()});
+ controls.append(water,rub,dip,write);stage.append(progress,controls,node("p","墨の濃さや水の量・回数は学習用のイメージだよ。","model-label"));
+ function draw(){pool.style.background=!wet?"#55595a":["#d8e9eb","#9da7ab","#555c60","#25292c"][rubs];water.disabled=wet||done;rub.disabled=!wet||rubs>=3||done;dip.disabled=rubs!==3||inked||done;write.disabled=!inked||done;progress.textContent=done?"文字を書けたよ":inked?"筆で文字を書こう":rubs===3?"筆に墨をつけよう":wet?"墨をする体験："+rubs+" / 3":"すずりに水を入れよう"}
+ function complete(){if(done)return;done=true;draw();status("墨液を作って筆で書く工夫を見つけたね！");finish(t);el("restart").focus()}
+ function point(e){const r=paper.getBoundingClientRect();return [(e.clientX-r.left-paper.clientLeft)*paper.width/paper.clientWidth,(e.clientY-r.top-paper.clientTop)*paper.height/paper.clientHeight]}
+ paper.addEventListener("pointerdown",e=>{if(!inked||done||pointer!==null||e.button!==0)return;pointer=e.pointerId;paper.setPointerCapture(pointer);const [x,y]=point(e);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.1,y+.1);ctx.stroke()});
+ paper.addEventListener("pointermove",e=>{if(pointer!==e.pointerId)return;const [x,y]=point(e);ctx.lineTo(x,y);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y)});
+ paper.addEventListener("pointerup",e=>{if(pointer===e.pointerId){pointer=null;ctx.beginPath();complete()}});for(const ev of ["pointercancel","lostpointercapture"])paper.addEventListener(ev,e=>{if(pointer===e.pointerId){pointer=null;ctx.beginPath()}});draw();
+}
+function chabudai(stage,t){
+ stage.append(node("h3","食事の場所と広い部屋"));
+ const model=node("div",undefined,"mechanism table-model");model.id="table-model";model.setAttribute("aria-hidden","true");
+ const room=node("div",undefined,"table-room"),top=node("div",undefined,"table-top"),legs=node("div",undefined,"table-legs");legs.append(node("span"),node("span"));room.append(top,legs);
+ const view=node("p","部屋を広く使えるよ");model.append(room,view);stage.append(model);
+ let step=0;
+ const progress=node("p","食事の準備をしよう","progress-text");progress.id="table-progress";
+ const controls=node("div",undefined,"controls");
+ const open=button("ちゃぶ台を出す","table-open",()=>advance(0,"低い食卓ができたよ。",set));
+ const set=button("食器を置く","table-set",()=>advance(1,"床に座って食事をする場所だね。",clear));
+ const clear=button("食器を片づける","table-clear",()=>advance(2,"食事が終わったら部屋を広く使えるかな？",fold));
+ const fold=button("ちゃぶ台をしまう","table-fold",()=>advance(3,"同じ部屋を広く使う工夫を見つけたね！",null));
+ controls.append(open,set,clear,fold);stage.append(progress,controls,node("p","折りたたみ式の一例を表す模型。実物の脚や金具を動かすときは大人に任せよう。","model-label"));
+ function advance(from,message,next){if(step!==from)return;step++;draw();status(message);if(step===4){finish(t);el("restart").focus()}else next.focus()}
+ function draw(){room.dataset.folded=String(step===0||step===4);top.replaceChildren();if(step===2)for(let i=0;i<3;i++)top.append(node("span","器","table-dish"));view.textContent=step===0||step===4?"床を広く使える":"食事に使える低い食卓";progress.textContent=["食事の準備","食器を置こう","食事のあと","部屋を広く使おう","体験完了"][step];[open,set,clear,fold].forEach((b,i)=>b.disabled=step!==i)}
+ draw();
+}
+function radio(stage,t){
+ stage.append(node("h3","つまみで放送を選ぼう"));
+ const model=node("div",undefined,"mechanism radio-model");model.id="radio-model";
+ const c=node("div",undefined,"radio-case"),scale=node("div",undefined,"radio-scale"),mark=node("span",undefined,"radio-marker");scale.setAttribute("aria-hidden","true");
+ [2,5,8].forEach((n,i)=>{const s=node("span",["A","B","C"][i]);s.style.left=(n*10)+"%";scale.append(s)});scale.append(mark);
+ const speaker=node("div",undefined,"radio-speaker"),message=node("span","放送を探そう","radio-message");message.id="radio-message";speaker.append(message);c.append(scale,speaker);model.append(c);stage.append(model);
+ let on=false,value=0,done=false;const heard=new Set(),stations={2:["A","ニュース（例）"],5:["B","音楽番組（例）"],8:["C","お話の番組（例）"]};
+ const progress=node("p","電源を入れよう","progress-text");progress.id="radio-progress";
+ const controls=node("div",undefined,"controls"),power=button("電源を入れる","radio-power",()=>{if(on)return;on=true;draw();status("つまみを動かして放送を探そう。");slider.focus()}),prev=button("左へ回す","radio-prev",()=>tune(value-1)),next=button("右へ回す","radio-next",()=>tune(value+1)),listen=button("この放送を選ぶ","radio-listen",()=>{if(!on||!stations[value]||done)return;heard.add(value);draw();if(heard.size===3){done=true;draw();status("つまみで放送を選べる工夫を見つけたね！");finish(t);el("restart").focus()}else{status("別の放送も探してみよう。");slider.focus()}});
+ const inputBox=node("div",undefined,"radio-controls"),slider=node("input");slider.type="range";slider.min="0";slider.max="10";slider.step="1";slider.value="0";slider.id="radio-tune";slider.setAttribute("aria-label","選局つまみ（学習用）");slider.addEventListener("input",()=>tune(Number(slider.value)));inputBox.append(slider);controls.append(power,prev,next,listen);stage.append(progress,inputBox,controls,node("p","架空の放送A・B・Cを使う無音の模型。実際の周波数や放送内容ではないよ。","model-label"));
+ function tune(n){if(!on||done)return;value=Math.max(0,Math.min(10,n));draw();status(stations[value]?"放送が見つかったよ。選んでみよう。":"放送を探してつまみを動かそう。")}
+ function draw(){mark.style.left=(value*10)+"%";slider.value=String(value);slider.disabled=!on||done;slider.setAttribute("aria-valuetext",!on?"電源が入っていない":stations[value]?stations[value][0]+"の放送":"放送を探している");message.textContent=!on?"電源が入っていない":stations[value]?stations[value][0]+"： "+stations[value][1]:"放送を探している…";power.disabled=on||done;prev.disabled=!on||value===0||done;next.disabled=!on||value===10||done;listen.disabled=!on||!stations[value]||heard.has(value)||done;progress.textContent=on?"見つけた放送："+heard.size+" / 3":"電源を入れよう"}
+ draw();
+}
+
+
+
+function randoseru(stage,t){
+ stage.append(node("h3","学校の持ち物を入れよう"));
+ const model=node("div",undefined,"mechanism pack-model");model.setAttribute("aria-hidden","true");const bag=node("div",undefined,"pack-bag"),flap=node("div","ランドセル","pack-flap"),inside=node("div",undefined,"pack-items");bag.id="pack-bag";bag.append(flap,inside);model.append(bag);stage.append(model);
+ const picked=new Set(),needs=["教科書","ノート","筆入れ"];let closed=false,done=false;
+ const progress=node("p","学用品：0 / 3","progress-text");progress.id="pack-progress";
+ const choices=node("div",undefined,"pack-choices"),buttons=[];
+ ["教科書","ノート","筆入れ","なべ"].forEach((name,i)=>{const b=button(name,"pack-item-"+i,()=>{if(closed||done||picked.has(name))return;if(!needs.includes(name)){status("学校で使う学用品を選ぼう。");return}picked.add(name);draw();status(picked.size===3?"持ち物がそろったね。かばんを閉じよう。":"学用品を入れたね。");if(picked.size===3)close.focus()});buttons.push(b);choices.append(b)});
+ const controls=node("div",undefined,"controls"),close=button("かばんを閉じる","pack-close",()=>{if(picked.size!==3||closed)return;closed=true;draw();status("背負って学校へ行こう。");go.focus()}),go=button("背負って登校する","pack-go",()=>{if(!closed||done)return;done=true;draw();status("学用品をまとめて背負う工夫を見つけたね！");finish(t);el("restart").focus()});controls.append(close,go);stage.append(progress,choices,controls,node("p","持ち物は学習用の一例。昔の子どもがみなランドセルを使っていたわけではないよ。","model-label"));
+ function draw(){inside.replaceChildren();for(const n of needs)if(picked.has(n))inside.append(node("span",n));bag.dataset.closed=String(closed);flap.textContent=done?"学校に着いたよ":closed?"かばんを閉じたよ":"ランドセル";buttons.forEach((b,i)=>b.disabled=closed||done||picked.has(needs[i]));close.disabled=picked.size!==3||closed;go.disabled=!closed||done;progress.textContent=done?"体験完了":"学用品："+picked.size+" / 3"}
+ draw();
+}
+function tossGame(stage,t,kind){
+ const ken=kind==="kendama",labels=ken?["左","まん中","右"]:["左の手","右の手"],xs=ken?[19,50,81]:[24,76],goals=ken?[2,0,1]:[1,0,1],ys=[74,34,15,34,74];
+ stage.append(node("h3",ken?"玉を皿で受け止めよう":"左右の手で受け止めよう"));
+ const model=node("div",undefined,"mechanism toss-model");model.dataset.game=kind;const field=node("div",undefined,"toss-field");field.id=kind+"-field";field.setAttribute("aria-hidden","true");const ball=node("div",undefined,"toss-ball");field.append(ball);
+ const cup=ken?node("div",undefined,"toss-cup"):null,hands=[];if(cup)field.append(cup);else xs.forEach(x=>{const h=node("div",undefined,"toss-hand");h.style.left=x+"%";hands.push(h);field.append(h)});
+ model.append(field);stage.append(model);
+ let slow=window.matchMedia("(prefers-reduced-motion: reduce)").matches,score=0,source=ken?1:0,target=goals[0],position=source,frame=0,phase="ready",timer=null;
+ const progress=node("p","成功：0 / 3","progress-text");progress.id=kind+"-progress";
+ const mode=node("div",undefined,"toss-mode"),toggle=button("1コマずつ",""+kind+"-slow",()=>{if(phase==="flight")return;slow=!slow;draw()});mode.append(toggle);
+ const positions=node("div",undefined,"toss-choices"+(ken?"":" two"));const buttons=labels.map((label,i)=>{const b=button(ken?label+"に皿を動かす":label+"で受ける",kind+"-pos-"+i,()=>{if(ken){if(phase==="done")return;position=i;draw()}else catchAt(i)});positions.append(b);return b});
+ const controls=node("div",undefined,"controls"),launch=button("玉を投げる",kind+"-launch",()=>{if(phase!=="ready")return;target=goals[score];frame=0;phase="flight";draw();status("玉の動きを見よう。");if(!slow)schedule()}),step=button("1コマ進める",kind+"-step",()=>{if(slow&&phase==="flight")advance()}),catchButton=ken?button("皿でキャッチ",kind+"-catch",()=>catchAt(position)):null;launch.className="primary";controls.append(launch,step);if(catchButton)controls.append(catchButton);stage.append(progress,mode,positions,controls,node("p","玉の動きを表した遊びの模型。落ちても何度でも挑戦できるよ。実際の物理や技の難しさを測るものではないよ。","model-label"));
+ function schedule(){if(timer!==null)clearTimeout(timer);timer=setTimeout(()=>{timer=null;if(field.isConnected&&phase==="flight"&&!slow){advance();if(phase==="flight")schedule()}},550)}
+ function advance(){if(phase!=="flight")return;frame++;if(frame>=4){frame=4;phase="catch";status(ken?"玉が下りてきたよ。皿の位置を合わせてキャッチ！":"玉が下りてきたよ。受ける手を選ぼう。")}draw()}
+ function catchAt(i){if(phase!=="catch"){if(phase==="flight")status("まだ玉が空中にいるよ。下りてくるのを待とう。");return}if(i!==target){phase="ready";frame=0;draw();status("もう一度！ 玉が下りる場所に注目しよう。");launch.focus();return}score++;source=target;position=source;frame=0;phase=score===3?"done":"ready";draw();if(phase==="done"){status("3回受け止めたね！");finish(t);el("restart").focus()}else{status("キャッチできたよ！ 次の玉を投げよう。");launch.focus()}}
+ function draw(){const flying=phase==="flight"||phase==="catch",x=flying?xs[source]+(xs[target]-xs[source])*frame/4:xs[source];ball.style.left=x+"%";ball.style.top=(flying?ys[frame]:74)+"%";field.dataset.phase=phase;field.dataset.frame=String(frame);field.dataset.target=String(target);if(cup)cup.style.left=xs[position]+"%";hands.forEach((h,i)=>h.dataset.ready=String(flying&&frame===4&&i===target));toggle.setAttribute("aria-pressed",String(slow));toggle.textContent=slow?"✓ 1コマずつ":"自動で動く";toggle.disabled=phase==="flight"||phase==="catch"||phase==="done";launch.disabled=phase!=="ready";step.hidden=!slow;step.disabled=phase!=="flight";if(catchButton)catchButton.disabled=phase!=="catch";buttons.forEach((b,i)=>{b.disabled=ken?phase==="done":phase!=="catch";if(ken)b.setAttribute("aria-pressed",String(position===i))});progress.textContent="成功："+score+" / 3"+(phase==="done"?" ・ クリア！":phase==="catch"?" ・ キャッチできるよ":phase==="flight"?" ・ 玉が空中":"")}
+ draw();
+}
+function kendama(stage,t){tossGame(stage,t,"kendama")}
+function otedama(stage,t){tossGame(stage,t,"otedama")}
+function tv(stage,t){
+ stage.append(node("h3","同じ映像を見くらべよう"));
+ const model=node("div",undefined,"mechanism tv-model"),cabinet=node("div",undefined,"tv-case"),screen=node("div",undefined,"tv-screen");screen.id="tv-screen";
+ const scene=node("div",undefined,"tv-scene");scene.id="tv-scene";scene.setAttribute("aria-hidden","true");scene.append(node("div",undefined,"tv-sun"),node("div",undefined,"tv-hill"),node("div",undefined,"tv-house"),node("span","A","tv-channel-label"));
+ const off=node("div","電源が切れているよ","tv-off");screen.append(scene,off);cabinet.append(screen);model.append(cabinet);stage.append(model);
+ let on=false,channel=0,mode="mono",done=false;const seen=new Set(),names=["A","B","C"];
+ const progress=node("p","電源を入れよう","progress-text");progress.id="tv-progress";
+ const controls=node("div",undefined,"controls"),power=button("電源を入れる","tv-power",()=>{if(on)return;on=true;draw();status("放送を選んで、同じ映像を白黒とカラーで見くらべよう。");channels[0].focus()});
+ const channels=names.map((name,i)=>button("放送 "+name,"tv-channel-"+i,()=>{if(!on||done)return;channel=i;draw();status("放送 "+name+" を選んだよ。")}));
+ const mono=button("昔の白黒映像","tv-mono",()=>{if(on&&!done){mode="mono";draw()}}),color=button("カラー映像と比較","tv-color",()=>{if(on&&!done){mode="color";draw()}});
+ const observe=button("この映像を観察した","tv-observe",()=>{if(!on||done)return;seen.add(channel+"-"+mode);const complete=names.every((_,i)=>seen.has(i+"-mono")&&seen.has(i+"-color"));if(complete){done=true;draw();status("白黒は明るさ、カラーは色の違いも分かるね！");finish(t);el("restart").focus()}else{draw();status("同じ放送のもう一方の映像や、別の放送も見くらべよう。")}});observe.className="primary";
+ controls.append(power,...channels,mono,color,observe);stage.append(progress,controls,node("p","白黒テレビと後のカラー受像機を比較する模型。白黒テレビ本体にカラー切替があったという意味ではないよ。架空の静止画で実際の放送は流れません。","model-label"));
+ function draw(){scene.hidden=!on;off.hidden=on;scene.dataset.mode=mode;screen.dataset.channel=names[channel];scene.querySelector(".tv-channel-label").textContent=names[channel];power.disabled=on;channels.forEach((b,i)=>{b.disabled=!on||done;b.setAttribute("aria-pressed",String(on&&i===channel))});mono.disabled=!on||done;color.disabled=!on||done;mono.setAttribute("aria-pressed",String(on&&mode==="mono"));color.setAttribute("aria-pressed",String(on&&mode==="color"));observe.disabled=!on||done||seen.has(channel+"-"+mode);progress.textContent=on?"観察した映像："+seen.size+" / 6":"電源を入れよう"}
+ draw();
+}
+
 function render(){
- const t=selected,a=el("activity");a.replaceChildren();a.dataset.tool=t.id;const heading=node("h2",t.name);const f=node("figure");f.append(img(t),node("figcaption",t.name));const intro=node("div",undefined,"paper");intro.append(node("h3",t.action),node("p",t.intro));const exhibit=node("div",undefined,"exhibit");exhibit.append(f,intro);a.append(heading,exhibit);
- const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;const restart=button("もう一度","restart",()=>{render();const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone,senba,thresh,icebox,kama,andon,hibachi,iron,hoe,basket})[t.id](stage,t);
+ const t=selected,a=el("activity");a.replaceChildren();a.dataset.tool=t.id;const heading=node("h2",t.name);const f=node("figure");f.append(img(t),node("figcaption",t.name));const intro=node("div",undefined,"paper");intro.append(node("h3",t.action),node("p",t.intro));const exhibit=node("div",undefined,"exhibit");exhibit.append(f,intro);const back=button("↑ 道具を選び直す","activity-menu-return",()=>{const b=el("menu").querySelector('button[aria-pressed="true"]');if(b){b.focus({preventScroll:true});b.scrollIntoView({block:"center",behavior:"instant"})}});back.className="activity-menu-return";a.append(heading,back,exhibit);
+ const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;const restart=button("もう一度","restart",()=>{render();const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone,senba,thresh,icebox,kama,andon,hibachi,iron,hoe,basket,brush,chabudai,radio,randoseru,kendama,otedama,tv})[t.id](stage,t);
 }render();updateMenu();
 </script></body></html>
