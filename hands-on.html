@@ -219,9 +219,71 @@
 .basket-pick button{min-width:0;padding:9px 4px;min-height:55px}
 @media(max-width:360px){.hoe-field{gap:4px}.hoe-field button.hoe-soil{min-height:92px}.basket-pick{gap:4px}.basket-pick button{font-size:14px}}
 
+
+/* rc.58 — school life and traditional play; no timers or scores based on speed. */
+.chapter-filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chapter-filters button{flex:1 1 116px;min-height:48px;padding:8px 6px}
+#menu button[hidden]{display:none!important}
+#activity h2{scroll-margin-top:16px}
+.school-model{max-width:430px;margin:12px auto;background:#e9d9b9;color:#302923;border:2px solid #a68d67;border-radius:12px;padding:12px}
+.school-model p{margin:6px 0}
+.suzuri-model{display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:10px;align-items:center}
+.suzuri-stone{height:103px;position:relative;border:6px solid #595b56;border-radius:13px;background:#888b80;box-shadow:inset 0 0 0 2px #646760}
+.suzuri-stone::before{content:"";position:absolute;inset:13px 15px 40px;background:#999b90;border:1px solid #66685e;border-radius:6px}
+.suzuri-ink{position:absolute;left:14px;right:14px;bottom:7px;height:30px;background:#d5ded9;border:2px solid #5b635c;border-radius:5px;transition:background .2s}
+.suzuri-stick{position:absolute;top:5px;left:40%;width:24%;height:46px;border:2px solid #594c3e;background:#4b4139;border-radius:4px;transform:rotate(15deg)}
+.suzuri-pen{width:14px;height:85px;margin:0 auto;position:relative;border-radius:6px;background:#b58d58;border:1px solid #8a6840;transform:rotate(14deg)}
+.suzuri-pen::after{content:"";position:absolute;top:81px;left:-4px;right:-4px;height:32px;background:#b7a589;border:1px solid #806c54;border-radius:12px 12px 55% 55%}
+.suzuri-pen[data-loaded=true]::after{background:#302b28}
+.brush-paper{margin:14px 0 6px;padding:13px;display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));background:#fff6e4;border:1px solid #b9a07c;border-radius:8px}
+.brush-paper button{min-width:0;min-height:100px;background:#faf1dc;color:#302923;border:2px dashed #ad9673;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:7px}
+.brush-paper button:disabled{opacity:1}
+.brush-paper button[data-written=true]{border:2px solid #8b7657}
+.brush-paper .brush-mark{width:80%;max-width:120px;height:21px;display:block;background:#302b27;opacity:0;border-radius:50% 28% 34% 18%;transform:rotate(-9deg)}
+.brush-paper button[data-written=true] .brush-mark{opacity:1}
+.brush-paper button[data-line=thin] .brush-mark{height:6px;border-radius:40%}
+.school-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.school-items button{min-width:0;min-height:68px;padding:8px 3px}
+.school-bag{max-width:235px;min-height:185px;margin:8px auto;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:35px 16px 16px;border:5px solid #65392f;border-radius:20px 20px 12px 12px;background:#a7654e;box-shadow:inset 0 0 0 4px #b88768}
+.school-bag .bag-straps{position:absolute;top:22px;left:-22px;right:-22px;height:110px;border-left:10px solid #8d513f;border-right:10px solid #8d513f;border-radius:25px;pointer-events:none;z-index:-1}
+.school-bag .bag-flap{position:absolute;inset:0 0 auto;height:29px;border-radius:12px 12px 4px 4px;border:2px solid #6b4134;background:#c18b70;transition:height .2s}
+.school-bag[data-closed=true] .bag-flap{height:100%;z-index:1;box-shadow:inset 0 0 0 4px #d4a887}
+.school-bag .bag-flap::after{content:"";position:absolute;bottom:8px;left:44%;width:18px;height:10px;background:#c7a368;border:2px solid #816039;border-radius:4px}
+.school-bag .bag-items{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:5px;min-height:90px}
+.school-bag .bag-items span{font-weight:bold;padding:9px 5px;background:#f2e1ac;color:#302923;border:2px solid #8d7856;border-radius:4px;font-size:14px}
+.school-bag .bag-items span[data-item=notebook]{background:#e2dfcc}
+.school-bag .bag-items span[data-item=pencil]{background:#d4e0cb}
+.kendama-stage{position:relative;height:248px;max-width:290px;margin:auto;overflow:hidden}
+.kendama-ken{position:absolute;left:calc(50% - 15px);top:63px;width:30px;height:142px;border:2px solid #8f673d;border-radius:40% 40% 15px 15px;background:#c49a61;z-index:1}
+.kendama-ken::before{content:"";position:absolute;left:5px;top:-28px;width:16px;height:34px;border-radius:75% 75% 0 0;background:#c49a61;border:1px solid #8f673d}
+.kendama-cross{position:absolute;left:19%;right:19%;top:88px;height:32px;background:#c49a61;border:2px solid #8f673d;border-radius:12px;z-index:2}
+.kendama-cup{position:absolute;width:63px;height:25px;background:#d3ac74;border:2px solid #8f673d;border-radius:7px 7px 50% 50%;z-index:3}
+.kendama-cup.large{left:12%;top:83px}.kendama-cup.small{right:14%;top:87px;width:49px}
+.kendama-cup.base{left:calc(50% - 24px);top:196px;width:48px;transform:rotate(180deg)}
+.kendama-ball{position:absolute;width:47px;height:47px;left:calc(50% - 23px);top:195px;border:2px solid #87433a;background:#d58c70;border-radius:50%;z-index:4;transition:top .2s,left .2s}
+.kendama-ball::after{content:"";position:absolute;width:12px;height:7px;bottom:5px;left:15px;background:#75483d;border-radius:50%}
+.kendama-stage[data-position=ready] .kendama-ball{left:4%;top:182px}
+.kendama-stage[data-position=air] .kendama-ball{top:4px}
+.kendama-stage[data-position=large] .kendama-ball{left:calc(12% + 8px);top:39px}
+.kendama-stage[data-position=small] .kendama-ball{left:auto;right:calc(14% + 1px);top:43px}
+.kendama-stage[data-position=base] .kendama-ken,.kendama-stage[data-position=base] .kendama-cross,.kendama-stage[data-position=base] .kendama-cup{transform:rotate(180deg)}
+.kendama-stage[data-position=base] .kendama-ken{top:75px}
+.kendama-stage[data-position=base] .kendama-cup.base{top:62px;transform:none}
+.kendama-stage[data-position=base] .kendama-ball{top:17px}
+.otedama-stage{position:relative;min-height:180px;max-width:320px;margin:auto;padding:10px}
+.otedama-hand{position:absolute;bottom:8px;width:84px;height:37px;border-radius:12px 12px 50% 50%;background:#c5a580;border:2px solid #967651;display:grid;place-items:center;color:#382c21;font-weight:bold}
+.otedama-hand.left{left:5%}.otedama-hand.right{right:5%}
+.otedama-piece{width:42px;height:37px;position:absolute;bottom:41px;left:calc(5% + 21px);border:2px solid #876356;border-radius:44% 44% 38% 38%;background:repeating-linear-gradient(45deg,#c18b75 0 8px,#eed9ad 8px 13px);transition:left .2s,bottom .2s;z-index:2}
+.otedama-stage[data-location=air] .otedama-piece{bottom:132px;left:calc(50% - 21px)}
+.otedama-stage[data-location=right] .otedama-piece{left:calc(95% - 63px)}
+.otedama-cutaway{display:flex;align-items:center;justify-content:center;gap:8px;color:#48372b;font-size:14px}
+.otedama-cutaway i{display:block;width:45px;height:28px;border:1px solid #a18463;border-radius:40%;background:radial-gradient(circle at 25% 35%,#7c483c 0 3px,transparent 4px),radial-gradient(circle at 68% 48%,#7c483c 0 3px,transparent 4px),radial-gradient(circle at 45% 73%,#7c483c 0 3px,transparent 4px),#e7d4ae}
+@media(max-width:360px){.school-items button{font-size:14px}.school-model{padding:8px}.chapter-filters button{flex-basis:96px}.brush-paper{padding:7px;gap:6px}}
+@media(prefers-reduced-motion:reduce){.suzuri-ink,.bag-flap,.kendama-ball,.otedama-piece{transition:none!important}}
+
 </style></head><body><main>
 <nav class="nav"><a href="./index.html">← 探検隊にもどる</a><a href="./observe.html">道具の観察室</a></nav>
-<h1>昔の道具を動かそう</h1><p>道具を選んで、動かしてみよう。</p><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
+<h1>昔の道具を動かそう</h1><p>道具を選んで、動かしてみよう。</p><div id="chapter-filters" class="chapter-filters" role="group" aria-label="道具の場所を選ぶ"></div><p id="menu-count" class="note" role="status"></p><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
 <p class="note">画面内で仕組みを学ぶ簡略モデルです。回数・汚れ・粉の量は実測ではありません。実物の道具は大人と安全に観察しよう。絵は学習用イラストです。</p></main>
 <script>
 "use strict";
@@ -243,7 +305,11 @@ const tools=[
 {id:"hibachi",name:"火鉢（ひばち）",action:"熱の広がりを見る",intro:"炭・灰・周囲への熱の伝わり方に注目しよう。",fact:"火鉢は灰の上で炭を燃やして暖をとる道具。炭を使う暖房は一酸化炭素中毒や火災のおそれがある。電気ストーブなどは炭を使わずに暖をとる。"},
 {id:"iron",name:"炭火アイロン",action:"熱としわをくらべる",intro:"中の熱が金属の底へ伝わるしくみを見つけよう。",fact:"炭火アイロンは中の炭の熱で金属の底を熱し、衣服のしわをのばす道具。電気アイロンには電気で加熱し温度を調節するものがある。"},
 {id:"hoe",name:"鍬（くわ）",action:"土をたがやす",intro:"柄と刃の工夫を見て、固まった土をたがやす仕事を体験しよう。",fact:"鍬は柄の先の刃で土を掘り起こす農具。形や用途はさまざまで、今も使われている。耕うん機などを使うと広い畑を効率よくたがやせる。"},
-{id:"basket",name:"背負いかご",action:"荷物を運ぶ",intro:"かごに荷物を入れ、肩ひもで背負って運ぶ工夫を見つけよう。",fact:"背負いかごは肩ひもで荷物を背負えるので、両手を使いやすい。農作物や薪などを運ぶ道具で、地域や用途で形・材料が違う。車や運搬機も利用される。"}];
+{id:"basket",name:"背負いかご",action:"荷物を運ぶ",intro:"かごに荷物を入れ、肩ひもで背負って運ぶ工夫を見つけよう。",fact:"背負いかごは肩ひもで荷物を背負えるので、両手を使いやすい。農作物や薪などを運ぶ道具で、地域や用途で形・材料が違う。車や運搬機も利用される。"},
+{id:"brush",name:"筆とすずり",action:"墨をすって書く",intro:"すずりで墨をすり、筆に含ませて線をくらべよう。",fact:"すずりで水と固形の墨から墨液を作り、筆で文字や絵を書いた。筆の使い方で線の太さなどを変えられる。今も書写や絵に使われる。"},
+{id:"randoseru",name:"昔のランドセル",action:"学用品をしまう",intro:"かばんに学用品を入れ、ふたや肩ひもの工夫を見つけよう。",fact:"ランドセルは学用品を入れて背負う通学かばん。昔は風呂敷や肩掛けかばんを使う子どもも多かった。現在も素材・形・重さにさまざまな工夫がある。"},
+{id:"kendama",name:"けん玉",action:"皿に玉を乗せる",intro:"玉を上げて、形の違う皿に乗せるしくみを見よう。",fact:"けん玉はひもでつないだ玉を皿に乗せたり、玉の穴をけん先に合わせたりする遊び。動きやタイミングを工夫する。今も受け継がれている。"},
+{id:"otedama",name:"お手玉",action:"投げて受ける",intro:"布の袋を投げて左右の手で受ける遊びを体験しよう。",fact:"お手玉は布の小袋に小豆などの粒を入れた遊び道具。投げたり受けたりする遊びがあり、身近な材料を使う昔遊びとして今にも受け継がれている。"}];
 const el=id=>document.getElementById(id);
 function node(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n}
 function button(label,id,fn){const b=node("button",label);b.type="button";if(id)b.id=id;b.addEventListener("click",fn);return b}
@@ -252,8 +318,10 @@ function link(title,url){const a=node("a",title,"link");a.href=url;return a}
 function status(message){el("model-status").textContent=message}
 let selected=tools.find(t=>t.id===new URLSearchParams(location.search).get("tool"))||tools[0];const completed=new Set();
 function finish(t){completed.add(t.id);updateMenu();const fact=el("fact");fact.hidden=false;fact.textContent="✓ 工夫を発見！ "+t.fact}
-function updateMenu(){for(const b of el("menu").children){b.setAttribute("aria-pressed",String(b.dataset.tool===selected.id));b.querySelector("small").textContent=completed.has(b.dataset.tool)?"✓ 体験済み":tools.find(t=>t.id===b.dataset.tool).action}}
-function choose(t){selected=t;render();updateMenu()}
+const groups=[["all","すべて",tools.map(t=>t.id)],["home","古民家",["kama","wash","andon","hibachi","iron"]],["farm","農村",["senba","tomi","mill","hoe","basket","thresh"]],["school","学校",["slate","abacus","brush","randoseru","kendama","otedama"]],["town","商店街",["phone","gramophone","sewing","icebox"]]];let menuGroup="all";
+function updateMenu(){const ids=groups.find(g=>g[0]===menuGroup)[2];for(const b of el("menu").children){b.hidden=!ids.includes(b.dataset.tool);b.setAttribute("aria-pressed",String(b.dataset.tool===selected.id));b.querySelector("small").textContent=completed.has(b.dataset.tool)?"✓ 体験済み":tools.find(t=>t.id===b.dataset.tool).action}for(const b of el("chapter-filters").children)b.setAttribute("aria-pressed",String(b.dataset.group===menuGroup));el("menu-count").textContent=ids.length+"種類 ・ 体験済み "+ids.filter(id=>completed.has(id)).length}
+function choose(t){selected=t;render();updateMenu();const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus({preventScroll:true});h.scrollIntoView({block:"start",behavior:"instant"})}
+for(const [id,label] of groups){const b=button(label,"chapter-"+id,()=>{menuGroup=id;updateMenu()});b.dataset.group=id;el("chapter-filters").append(b)}
 for(const t of tools){const b=button("",null,()=>choose(t));b.dataset.tool=t.id;b.append(img(t,true),node("span",t.name),node("small",t.action));el("menu").append(b)}
 function slate(stage,t){
  stage.append(node("h3","① 書いてみよう"));
@@ -503,8 +571,58 @@ function basket(stage,t){
  draw();
 }
 
+
+function brush(stage,t){
+ stage.append(node("h3","墨をすって、2種類の線を書こう"));
+ const model=node("div",undefined,"school-model"),layout=node("div",undefined,"suzuri-model"),stone=node("div",undefined,"suzuri-stone"),ink=node("div",undefined,"suzuri-ink"),stick=node("div",undefined,"suzuri-stick"),pen=node("div",undefined,"suzuri-pen");model.id="brush-model";layout.setAttribute("aria-hidden","true");stone.append(ink,stick);layout.append(stone,pen);model.append(layout);stage.append(model);
+ let wet=false,rubs=0,loaded=false;const lines=new Set();
+ const progress=node("p","すずりに水を入れよう","progress-text");progress.id="brush-progress";
+ const controls=node("div",undefined,"controls"),paper=node("div",undefined,"brush-paper");
+ const water=button("水を入れる","brush-water",()=>{if(wet)return;wet=true;draw();status("墨をすってみよう。");rub.focus()});
+ const rub=button("墨をする","brush-rub",()=>{if(!wet||rubs>=3)return;rubs++;draw();status(rubs===3?"墨液ができたよ。筆に含ませよう。":"水の色が変わっていくよ。");if(rubs===3)load.focus()});
+ const load=button("筆に墨を含ませる","brush-load",()=>{if(rubs!==3||loaded)return;loaded=true;draw();status("紙の上で、太い線と細い線をくらべよう。");marks[0].focus()});controls.append(water,rub,load);
+ const marks=[];for(const [id,label] of [["thick","太い線"],["thin","細い線"]]){const b=button("","brush-"+id,()=>{if(!loaded||lines.has(id))return;lines.add(id);draw();status(lines.size===2?"線の違いを見つけたね！":"もう一つの線も書いてみよう。");if(lines.size===2){finish(t);el("restart").focus()}else marks.find(x=>!x.disabled)?.focus()});b.dataset.line=id;b.append(node("strong",label),node("span",undefined,"brush-mark"));marks.push(b);paper.append(b)}
+ model.append(paper);stage.append(progress,controls,node("p","墨の色や線の変化を示す模型だよ。水の量・すり方・回数は実測ではないよ。筆の当て方などで線の太さも変わるよ。","model-label"));
+ function draw(){model.dataset.rubs=String(rubs);model.dataset.loaded=String(loaded);ink.style.background=wet?["#b9c6bf","#838984","#515450","#302c29"][rubs]:"#d5ded9";pen.dataset.loaded=String(loaded);water.disabled=wet;rub.disabled=!wet||rubs>=3;load.disabled=rubs!==3||loaded;marks.forEach(b=>{const written=lines.has(b.dataset.line);b.dataset.written=String(written);b.disabled=!loaded||written;b.querySelector("strong").textContent=(written?"✓ ":"")+(b.dataset.line==="thick"?"太い線":"細い線")});progress.textContent=!wet?"すずりに水を入れよう":rubs!==3?"墨をする： "+rubs+" / 3":!loaded?"筆に墨を含ませよう":"書いた線： "+lines.size+" / 2"}
+ draw();
+}
+function randoseru(stage,t){
+ stage.append(node("h3","学用品を入れてふたをしよう"));
+ const model=node("div",undefined,"school-model"),bag=node("div",undefined,"school-bag"),straps=node("div",undefined,"bag-straps"),flap=node("div",undefined,"bag-flap"),inside=node("div",undefined,"bag-items");bag.id="school-bag";bag.setAttribute("aria-hidden","true");bag.append(straps,inside,flap);model.append(bag,node("p","ふたと肩ひもの工夫（イメージ）"));stage.append(model);
+ const items=[["book","教科書"],["notebook","ノート"],["pencil","筆記具"]],packed=new Set();let closed=false,worn=false;
+ const progress=node("p","学用品を入れよう","progress-text");progress.id="school-bag-progress";const picks=node("div",undefined,"school-items"),controls=node("div",undefined,"controls"),keys=[];
+ for(const [id,label] of items){const b=button(label+"を入れる","school-bag-"+id,()=>{if(closed||packed.has(id))return;packed.add(id);draw();status(packed.size===3?"学用品がそろったね。ふたをしよう。":"かばんに入ったよ。");if(packed.size===3)close.focus();else keys.find(k=>!k.disabled)?.focus()});keys.push(b);picks.append(b)}
+ const close=button("ふたをする","school-bag-close",()=>{if(closed||packed.size!==3)return;closed=true;draw();status("ふたがあると中の物が落ちにくいね。");wear.focus()});
+ const wear=button("背負う工夫を見る","school-bag-wear",()=>{if(!closed||worn)return;worn=true;draw();status("肩ひもで背負うと両手を使いやすいよ。");finish(t);el("restart").focus()});close.className="primary";controls.append(close,wear);
+ stage.append(progress,picks,controls,node("p","学用品の種類は例だよ。昔の子ども全員がランドセルを使っていたわけではないよ。風呂敷や肩掛けかばんなども使われたよ。","model-label"));
+ function draw(){bag.dataset.closed=String(closed);bag.dataset.worn=String(worn);straps.style.zIndex=worn?"2":"0";inside.replaceChildren();for(const [id,label] of items){if(!packed.has(id))continue;const s=node("span",label);s.dataset.item=id;inside.append(s)}keys.forEach((b,i)=>{b.disabled=closed||packed.has(items[i][0]);b.textContent=(packed.has(items[i][0])?"✓ ":"")+items[i][1]+"を入れる"});close.disabled=closed||packed.size!==3;wear.disabled=!closed||worn;progress.textContent=worn?"通学かばんの工夫を発見！":closed?"背負う工夫を見よう":"学用品："+packed.size+" / 3"}
+ draw();
+}
+function kendama(stage,t){
+ stage.append(node("h3","3つの皿に玉を乗せよう"));
+ const model=node("div",undefined,"school-model"),board=node("div",undefined,"kendama-stage");board.id="kendama-board";board.setAttribute("aria-hidden","true");board.append(node("div",undefined,"kendama-ken"),node("div",undefined,"kendama-cross"),node("div",undefined,"kendama-cup large"),node("div",undefined,"kendama-cup small"),node("div",undefined,"kendama-cup base"),node("div",undefined,"kendama-ball"));model.append(board);stage.append(model);
+ const targets=[["large","大皿"],["small","小皿"],["base","中皿（底の皿）"]],found=new Set();let position="ready";
+ const progress=node("p","乗せた皿：0 / 3","progress-text");progress.id="kendama-progress";const controls=node("div",undefined,"controls"),choices=node("div",undefined,"school-items"),keys=[];
+ const lift=button("玉を上げる","kendama-lift",()=>{if(position==="air"||found.size===3)return;position="air";draw();status("乗せる皿を選ぼう。");keys.find(k=>!k.disabled)?.focus()});lift.className="primary";controls.append(lift);
+ for(const [id,label] of targets){const b=button(label,"kendama-"+id,()=>{if(position!=="air"||found.has(id))return;position=id;found.add(id);draw();status(found.size===3?"3つの皿を見つけたね！":label+"に乗ったよ。もう一度玉を上げよう。");if(found.size===3){finish(t);el("restart").focus()}else lift.focus()});keys.push(b);choices.append(b)}
+ stage.append(progress,controls,choices,node("p","タイミングを急がなくていい、皿の形と遊び方を学ぶ模型だよ。中皿はけんの底の皿なので、けんを持ち替えるイメージだよ。実際の技の難しさや物理の動きは再現していないよ。","model-label"));
+ function draw(){board.dataset.position=position;lift.disabled=position==="air"||found.size===3;keys.forEach((b,i)=>{b.disabled=position!=="air"||found.has(targets[i][0]);b.textContent=(found.has(targets[i][0])?"✓ ":"")+targets[i][1]});progress.textContent="乗せた皿："+found.size+" / 3"}
+ draw();
+}
+function otedama(stage,t){
+ stage.append(node("h3","左右の手で投げて受けよう"));
+ const model=node("div",undefined,"school-model"),board=node("div",undefined,"otedama-stage"),left=node("div","左の手","otedama-hand left"),right=node("div","右の手","otedama-hand right"),bag=node("div",undefined,"otedama-piece"),cut=node("div",undefined,"otedama-cutaway");board.id="otedama-board";board.setAttribute("aria-hidden","true");board.append(left,right,bag);cut.append(node("i"),node("span","布の袋の中には小豆などの粒"));model.append(board,cut);stage.append(model);
+ let hand="left",location="left",catches=0;
+ const progress=node("p","受け取った回数：0 / 4","progress-text");progress.id="otedama-progress";const controls=node("div",undefined,"controls");
+ const toss=button("お手玉を投げる","otedama-toss",()=>{if(location==="air"||catches>=4)return;location="air";draw();status("反対の手で受けてみよう。");(hand==="left"?catchRight:catchLeft).focus()});toss.className="primary";
+ function receive(next){if(location!=="air"||catches>=4)return;if(next===hand){status("反対の手を選んでみよう。");return}hand=next;location=next;catches++;draw();status(catches===4?"投げて受ける遊び方を見つけたね！":"受け取ったよ。次は反対の手へ。");if(catches===4){finish(t);el("restart").focus()}else toss.focus()}
+ const catchLeft=button("左の手で受ける","otedama-left",()=>receive("left")),catchRight=button("右の手で受ける","otedama-right",()=>receive("right"));controls.append(toss,catchLeft,catchRight);stage.append(progress,controls,node("p","時間制限なし。交互に4回受け取る例だよ。昔のお手玉にはいろいろな遊び方があるよ。実際に遊ぶときは周囲に気をつけよう。","model-label"));
+ function draw(){board.dataset.location=location;board.dataset.hand=hand;toss.disabled=location==="air"||catches>=4;catchLeft.disabled=location!=="air"||catches>=4;catchRight.disabled=location!=="air"||catches>=4;progress.textContent="受け取った回数："+catches+" / 4"}
+ draw();
+}
+
 function render(){
  const t=selected,a=el("activity");a.replaceChildren();a.dataset.tool=t.id;const heading=node("h2",t.name);const f=node("figure");f.append(img(t),node("figcaption",t.name));const intro=node("div",undefined,"paper");intro.append(node("h3",t.action),node("p",t.intro));const exhibit=node("div",undefined,"exhibit");exhibit.append(f,intro);a.append(heading,exhibit);
- const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;const restart=button("もう一度","restart",()=>{render();const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone,senba,thresh,icebox,kama,andon,hibachi,iron,hoe,basket})[t.id](stage,t);
+ const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;const restart=button("もう一度","restart",()=>{render();const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone,senba,thresh,icebox,kama,andon,hibachi,iron,hoe,basket,brush,randoseru,kendama,otedama})[t.id](stage,t);
 }render();updateMenu();
 </script></body></html>
