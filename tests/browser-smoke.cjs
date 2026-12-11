@@ -211,9 +211,26 @@ async function main(){
     // Offline hands-on models, accessible button alternatives, and non-persistence.
     await page.locator('#detail a[href="./hands-on.html?tool=wash"]').click();await page.waitForURL("**/hands-on.html?tool=wash");
     assert.equal(await page.locator("#activity").getAttribute("data-tool"),"wash");await fit(page,"hands-on wash");
+    // Illustrated galleries retain all 24 tool IDs, filter without altering the active model, and work offline.
+    assert.equal(await page.locator("#chapter-picker button").count(),4);
+    assert.equal(await page.locator("#menu button[data-tool]:visible").count(),24);
+    assert(await page.locator("#chapter-picker img").evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>i.decode()));return imgs.every(i=>i.naturalWidth>0)}));
+    for(const [chapter,count] of [[1,5],[2,6],[3,6],[4,7]]){
+     await click(page,'#chapter-picker button[data-gallery-filter="'+chapter+'"]');
+     assert.equal(await page.locator("#menu button[data-tool]:visible").count(),count);
+     assert.equal(await page.locator('#chapter-picker button[aria-pressed="true"]').getAttribute("data-gallery-filter"),String(chapter));
+     assert.equal(await page.locator("#activity").getAttribute("data-tool"),"wash","filter does not reset active tool");
+     await fit(page,"gallery "+chapter);
+    }
+    await click(page,"#activity-menu-return");assert.equal(await page.locator('#chapter-picker button[aria-pressed="true"]').getAttribute("data-gallery-filter"),"1");assert(await page.locator('#menu button[data-tool="wash"]').evaluate(b=>document.activeElement===b));
+    await click(page,"#chapter-all");assert.equal(await page.locator("#menu button[data-tool]:visible").count(),24);
+    const galleryViewport=page.viewportSize();for(const width of [320,768]){await page.setViewportSize({width,height:850});await fit(page,"gallery "+width);assert(await page.locator("#chapter-picker button,#menu button[data-tool]").evaluateAll(bs=>bs.every(b=>{const r=b.getBoundingClientRect();return r.width>=44&&r.height>=44&&b.scrollWidth<=b.clientWidth+2})));}await page.setViewportSize(galleryViewport);
     assert(await page.locator("#wash-up").isDisabled());assert(await page.locator("#wash-rinse").isDisabled());
     for(const direction of ["down","up","down","up"])await click(page,"#wash-"+direction);
     assert.match(await page.locator("#wash-progress").innerText(),/4 \/ 4/);await click(page,"#wash-rinse");assert(await page.locator("#fact").isVisible());
+    assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"1");assert.match(await page.locator("#chapter-progress-1").innerText(),/1 \/ 5/);assert(await page.locator("#activity-next").isVisible());
+    await click(page,"#activity-next");assert.equal(await page.locator("#activity").getAttribute("data-tool"),"kama");assert(!(await page.locator("#activity-follow").isVisible()));
+    await click(page,'#menu button[data-tool="wash"]');
     await click(page,"#restart");assert(await page.locator("#wash-rinse").isDisabled());assert(!(await page.locator("#fact").isVisible()));
     await click(page,'#menu button[data-tool="slate"]');await fit(page,"hands-on slate");assert(await page.locator("#slate-erase").isDisabled());await click(page,"#slate-write");assert(!(await page.locator("#slate-erase").isDisabled()));
     const pixels=()=>page.locator("#slate-board").evaluate(c=>c.getContext("2d").getImageData(0,0,c.width,c.height).data.some((x,i)=>i%4===3&&x>0));assert(await pixels());await click(page,"#slate-erase");assert(!(await pixels()));assert(await page.locator("#fact").isVisible());
@@ -308,6 +325,9 @@ async function main(){
     for(let i=0;i<3;i++){await click(page,"#tv-channel-"+i);await click(page,"#tv-mono");assert.equal(await page.locator("#tv-scene").getAttribute("data-mode"),"mono");await click(page,"#tv-observe");assert(await page.locator("#tv-observe").isDisabled());await click(page,"#tv-color");assert.equal(await page.locator("#tv-scene").getAttribute("data-mode"),"color");await click(page,"#tv-observe")}
     assert(await page.locator("#fact").isVisible());assert.match(await page.locator("#tv-progress").innerText(),/6 \/ 6/);
     assert.equal(await page.locator('#menu button small').filter({hasText:"体験済み"}).count(),24);
+    assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"24");
+    assert(!(await page.locator("#activity-next").isVisible()));assert.match(await page.locator("#activity-next-message").innerText(),/全24種類/);
+    for(const [chapter,count] of [[1,5],[2,6],[3,6],[4,7]])assert.match(await page.locator("#chapter-progress-"+chapter).innerText(),new RegExp(count+" / "+count));
     assert.equal(await page.locator("#menu button[data-tool]").count(),24);await click(page,"#activity-menu-return");assert(await page.locator('#menu button[data-tool="tv"]').evaluate(b=>document.activeElement===b));
     for(const id of ["brush","chabudai","radio","randoseru","kendama","otedama","tv"]){await click(page,'#menu button[data-tool="'+id+'"]');await page.locator('a[href="./worksheet.html?tool='+id+'"]').click();await page.waitForURL("**/worksheet.html?tool="+id);assert(await page.locator('#relatedActivities a[href="./hands-on.html?tool='+id+'"]').isVisible());await page.locator('#relatedActivities a[href="./observe.html?tool='+id+'"]').click();await page.waitForURL("**/observe.html?tool="+id);await page.locator('#detail a[href="./hands-on.html?tool='+id+'"]').click();await page.waitForURL("**/hands-on.html?tool="+id);assert.equal(await page.locator("#activity").getAttribute("data-tool"),id)}
     for(const id of ["icebox","senba","thresh","kama","andon","hibachi","iron","hoe","basket"]){await click(page,'#menu button[data-tool="'+id+'"]');await page.locator('a[href="./worksheet.html?tool='+id+'"]').click();await page.waitForURL("**/worksheet.html?tool="+id);assert(await page.locator('#relatedActivities a[href="./hands-on.html?tool='+id+'"]').isVisible());await page.locator('#relatedActivities a[href="./observe.html?tool='+id+'"]').click();await page.waitForURL("**/observe.html?tool="+id);await page.locator('#detail a[href="./hands-on.html?tool='+id+'"]').click();await page.waitForURL("**/hands-on.html?tool="+id);assert.equal(await page.locator("#activity").getAttribute("data-tool"),id)}await click(page,'#menu button[data-tool="phone"]');

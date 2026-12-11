@@ -286,9 +286,59 @@
 .tv-screen[data-channel=C] .tv-scene{background:linear-gradient(#ddbc91 0 62%,#6b9270 62%)}.tv-screen[data-channel=C] .tv-house{right:40%;background:#b9d0cd}
 @media(prefers-reduced-motion:reduce){.toss-ball,.toss-cup{transition:none}}
 
+
+/* rc.59: illustrated chapter galleries and compact, touch-first activity entry. */
+main{max-width:1000px}
+.gallery-intro{margin:12px 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.gallery-intro h2{font-size:clamp(22px,4vw,30px);margin:0}
+.gallery-intro p{margin:0;color:#e3cda7;font-weight:bold;font-size:15px}
+#gallery-progress{display:block;width:100%;height:12px;margin:4px 0 14px;accent-color:#dcb277}
+.chapter-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.chapter-picker button{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;overflow:hidden;padding:0;min-width:0;border-radius:12px}
+.chapter-picker img,.chapter-picker .chapter-art-missing{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#354053}
+.chapter-picker .chapter-art-missing{display:grid;place-items:center;font-weight:bold;text-align:center;padding:6px;color:#f5e8ce}
+.chapter-picker .chapter-label{display:grid;gap:3px;padding:9px 10px}
+.chapter-picker strong{font-size:clamp(16px,2.3vw,19px);line-height:1.35}
+.chapter-picker small{font-size:14px;font-weight:bold}
+.chapter-picker button[aria-pressed=true]{border:2px solid #ffe0a2;box-shadow:0 0 0 2px #9b794e}
+.chapter-picker button[aria-pressed=true] .chapter-label{background:#e5bb77;color:#202428}
+.chapter-filter-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chapter-filter-row p{font-size:15px;font-weight:bold;margin:0}
+#chapter-all{min-height:48px}
+#menu.menu{display:block}
+.tool-chapter{margin:15px 0 22px}
+.tool-chapter-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid #b19061;padding:0 0 7px;margin-bottom:10px}
+.tool-chapter-heading h3{margin:0;font-size:20px}
+.tool-chapter-heading span{font-size:14px;font-weight:bold;color:#edd6b0}
+.tool-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#menu .tool-card{display:grid;grid-template-rows:auto 1fr auto;align-content:start;justify-items:stretch;gap:5px;padding:8px;text-align:center;border-radius:12px;min-width:0}
+#menu .tool-card img,#menu .tool-card .missing{display:block;width:100%;height:clamp(76px,15vw,130px);object-fit:contain;border-radius:8px;background:#ecdfc4;padding:4px;color:#302923}
+#menu .tool-card .missing{display:grid;place-items:center;overflow-wrap:anywhere;font-size:14px}
+#menu .tool-card span.tool-name{font-size:clamp(16px,2vw,19px);font-weight:bold;line-height:1.4;align-self:center;min-width:0}
+#menu .tool-card small{font-size:14px;line-height:1.4}
+#menu .tool-card[data-complete=true] small{font-weight:bold}
+#menu .tool-card[aria-pressed=true]{background:#e5bb77;color:#202428;border-color:#ffe0a2;outline:1px solid #ffe0a2}
+.activity-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.activity-heading h2{margin:0;font-size:clamp(24px,4vw,36px);min-width:0}
+.activity-heading .activity-menu-return{margin:0}
+.activity-chapter{font-size:14px;color:#f2cb88;font-weight:bold;margin:0 0 5px}
+#activity .activity-intro{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;align-items:center;background:#f3e6c7;color:#282a2c;border:1px solid #c7ad81;border-radius:12px;padding:9px}
+#activity .activity-intro figure{margin:0;padding:0;background:transparent;color:inherit}
+#activity .activity-intro figure img{width:100%;height:76px;object-fit:contain}
+#activity .activity-intro figcaption{font-size:12px;line-height:1.3}
+#activity .activity-intro .paper{background:transparent;padding:0;border:0}
+#activity .activity-intro h3{font-size:18px;margin:0 0 4px}
+#activity .activity-intro p{font-size:15px;margin:0;line-height:1.5}
+#activity .stage{margin:12px 0}
+.activity-follow{display:grid;gap:6px;margin-top:12px}
+.activity-follow p{font-weight:bold;margin:0}
+.activity-follow button{min-height:52px;text-align:left}
+@media(max-width:700px){.chapter-picker,.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.chapter-picker .chapter-label{padding:8px}.chapter-picker strong{font-size:17px}}
+@media(max-width:360px){.chapter-picker,.tool-grid{gap:7px}.chapter-picker strong{font-size:16px}.chapter-picker small,#menu .tool-card small{font-size:13px}#activity .activity-intro{grid-template-columns:65px minmax(0,1fr);gap:8px}#activity .activity-intro figure img{height:60px}.activity-heading .activity-menu-return{font-size:14px;padding:7px 10px}}
+
 </style></head><body><main>
 <nav class="nav"><a href="./index.html">← 探検隊にもどる</a><a href="./observe.html">道具の観察室</a></nav>
-<h1>昔の道具を動かそう</h1><p>道具を選んで、動かしてみよう。</p><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
+<h1>昔の道具を動かそう</h1><p>好きな場所から、道具のひみつを見つけよう。</p><div class="gallery-intro"><h2>どこを体験する？</h2><p id="gallery-count" role="status">このページで体験：0 / 24</p></div><progress id="gallery-progress" value="0" max="24" aria-label="このページで体験した道具の数"></progress><div id="chapter-picker" class="chapter-picker" role="group" aria-label="体験する場所"></div><div class="chapter-filter-row"><p id="gallery-filter-label">すべての道具</p><button type="button" id="chapter-all" aria-controls="menu" aria-pressed="true">すべて表示</button></div><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
 <p class="note">画面内で仕組みを学ぶ簡略モデルです。回数・汚れ・粉の量は実測ではありません。実物の道具は大人と安全に観察しよう。絵は学習用イラストです。</p></main>
 <script>
 "use strict";
@@ -324,12 +374,62 @@ function button(label,id,fn){const b=node("button",label);b.type="button";if(id)
 function img(t,decorative=false){const i=node("img");i.alt=decorative?"":t.name+"の学習用イラスト";i.addEventListener("error",()=>i.replaceWith(node("span",t.name+"（画像なし）","missing")),{once:true});i.src="./assets/tool-"+t.id+".webp";return i}
 function link(title,url){const a=node("a",title,"link");a.href=url;return a}
 function status(message){el("model-status").textContent=message}
-let selected=tools.find(t=>t.id===new URLSearchParams(location.search).get("tool"))||tools[0];const completed=new Set();
-function finish(t){completed.add(t.id);updateMenu();const fact=el("fact");fact.hidden=false;fact.textContent="✓ 工夫を発見！ "+t.fact}
-function updateMenu(){for(const b of el("menu").children){b.setAttribute("aria-pressed",String(b.dataset.tool===selected.id));b.querySelector("small").textContent=completed.has(b.dataset.tool)?"✓ 体験済み":tools.find(t=>t.id===b.dataset.tool).action}}
+const galleries=[
+ {id:1,name:"古民家",art:"map",ids:["kama","wash","hibachi","andon","iron"]},
+ {id:2,name:"農村",art:"map-farm",ids:["senba","tomi","mill","hoe","basket","thresh"]},
+ {id:3,name:"夜の学校",art:"map-school",ids:["slate","abacus","brush","randoseru","kendama","otedama"]},
+ {id:4,name:"昭和の商店街",art:"map-town",ids:["phone","tv","gramophone","chabudai","icebox","radio","sewing"]}
+];
+const byId=new Map(tools.map(t=>[t.id,t]));
+const ordered=galleries.flatMap(g=>g.ids.map(id=>byId.get(id)));
+const galleryFor=id=>galleries.find(g=>g.ids.includes(id));
+const initialTool=new URLSearchParams(location.search).get("tool");
+let selected=byId.get(initialTool)||ordered[0],activeGallery=0;
+const completed=new Set();
+function setGallery(id,focus=false){
+ if(id!==0&&!galleries.some(g=>g.id===id))return;
+ activeGallery=id;
+ for(const section of el("menu").querySelectorAll(".tool-chapter"))section.hidden=id!==0&&Number(section.dataset.gallery)!==id;
+ for(const b of el("chapter-picker").querySelectorAll("button"))b.setAttribute("aria-pressed",String(Number(b.dataset.galleryFilter)===id));
+ el("chapter-all").setAttribute("aria-pressed",String(id===0));
+ const g=galleries.find(x=>x.id===id);el("gallery-filter-label").textContent=g?g.name+"の道具（"+g.ids.length+"種類）":"すべての道具（"+ordered.length+"種類）";
+ if(focus){const h=el("menu").querySelector(id===0?".tool-chapter h3":'.tool-chapter[data-gallery="'+id+'"] h3');if(h){h.focus({preventScroll:true});h.scrollIntoView({block:"start",behavior:"instant"})}}
+}
+function nextTool(t){
+ const g=galleryFor(t.id),same=g.ids.map(id=>byId.get(id)).filter(x=>!completed.has(x.id));
+ return same[0]||ordered.find(x=>!completed.has(x.id))||null;
+}
+function finish(t){
+ completed.add(t.id);updateMenu();const fact=el("fact");fact.hidden=false;fact.textContent="✓ 工夫を発見！ "+t.fact;
+ const next=nextTool(t),follow=el("activity-follow"),b=el("activity-next");follow.hidden=false;
+ el("activity-next-message").textContent=next?"次の道具にも挑戦しよう。":"全24種類を体験したね！ 気になった道具をもう一度調べよう。";
+ b.hidden=!next;if(next)b.textContent="次の体験： "+next.name+" →";
+}
+function updateMenu(){
+ for(const b of el("menu").querySelectorAll("button[data-tool]")){const t=byId.get(b.dataset.tool),ok=completed.has(t.id);b.dataset.complete=String(ok);b.setAttribute("aria-pressed",String(t.id===selected.id));b.querySelector("small").textContent=ok?"✓ 体験済み":t.action}
+ for(const g of galleries){const n=g.ids.filter(id=>completed.has(id)).length;el("chapter-progress-"+g.id).textContent=n+" / "+g.ids.length+" 体験";el("group-progress-"+g.id).textContent=n+" / "+g.ids.length+" 体験"}
+ el("gallery-count").textContent="このページで体験："+completed.size+" / "+ordered.length;
+ el("gallery-progress").value=completed.size;
+}
 function focusActivity(){const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus({preventScroll:true});h.scrollIntoView({block:"start",behavior:"instant"})}
-function choose(t){selected=t;render();updateMenu();focusActivity()}
-for(const t of tools){const b=button("",null,()=>choose(t));b.dataset.tool=t.id;b.append(img(t,true),node("span",t.name),node("small",t.action));el("menu").append(b)}
+function choose(t){selected=t;if(activeGallery&&galleryFor(t.id).id!==activeGallery)setGallery(galleryFor(t.id).id);render();updateMenu();focusActivity()}
+function returnToMenu(){
+ const g=galleryFor(selected.id);if(activeGallery&&g.id!==activeGallery)setGallery(g.id);
+ const b=el("menu").querySelector('button[data-tool="'+selected.id+'"]');if(b){b.focus({preventScroll:true});b.scrollIntoView({block:"center",behavior:"instant"})}
+}
+function chapterPicture(g){
+ const i=node("img");i.alt="";i.decoding="async";i.addEventListener("error",()=>i.replaceWith(node("span",g.name,"chapter-art-missing")),{once:true});i.src="./assets/"+g.art+".webp";return i;
+}
+function buildGallery(){
+ for(const g of galleries){
+  const b=button("",null,()=>setGallery(g.id,true));b.dataset.galleryFilter=g.id;b.setAttribute("aria-controls","menu");b.setAttribute("aria-pressed","false");const label=node("span",undefined,"chapter-label"),n=node("small","0 / "+g.ids.length+" 体験");n.id="chapter-progress-"+g.id;label.append(node("strong",g.name),n);b.append(chapterPicture(g),label);el("chapter-picker").append(b);
+  const section=node("section",undefined,"tool-chapter");section.dataset.gallery=g.id;const head=node("div",undefined,"tool-chapter-heading"),h=node("h3",g.name),count=node("span","0 / "+g.ids.length+" 体験");h.id="gallery-heading-"+g.id;h.tabIndex=-1;count.id="group-progress-"+g.id;section.setAttribute("aria-labelledby",h.id);head.append(h,count);const grid=node("div",undefined,"tool-grid");
+  for(const id of g.ids){const t=byId.get(id),card=button("",null,()=>choose(t));card.dataset.tool=t.id;card.className="tool-card";const picture=img(t,true);picture.decoding="async";picture.loading="lazy";card.append(picture,node("span",t.name,"tool-name"),node("small",t.action));grid.append(card)}
+  section.append(head,grid);el("menu").append(section);
+ }
+ el("chapter-all").addEventListener("click",()=>setGallery(0,true));setGallery(0);
+}
+buildGallery();
 function slate(stage,t){
  stage.append(node("h3","① 書いてみよう"));
  const canvas=node("canvas",undefined,"slate-board");canvas.width=640;canvas.height=320;canvas.tabIndex=0;canvas.setAttribute("aria-label","石板の簡略モデル。指やマウスで線を書けます。下のボタンでも書けます。");canvas.id="slate-board";stage.append(canvas);
@@ -682,7 +782,12 @@ function tv(stage,t){
 }
 
 function render(){
- const t=selected,a=el("activity");a.replaceChildren();a.dataset.tool=t.id;const heading=node("h2",t.name);const f=node("figure");f.append(img(t),node("figcaption",t.name));const intro=node("div",undefined,"paper");intro.append(node("h3",t.action),node("p",t.intro));const exhibit=node("div",undefined,"exhibit");exhibit.append(f,intro);const back=button("↑ 道具を選び直す","activity-menu-return",()=>{const b=el("menu").querySelector('button[aria-pressed="true"]');if(b){b.focus({preventScroll:true});b.scrollIntoView({block:"center",behavior:"instant"})}});back.className="activity-menu-return";a.append(heading,back,exhibit);
- const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;const restart=button("もう一度","restart",()=>{render();const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone,senba,thresh,icebox,kama,andon,hibachi,iron,hoe,basket,brush,chabudai,radio,randoseru,kendama,otedama,tv})[t.id](stage,t);
-}render();updateMenu();
+ const t=selected,a=el("activity"),g=galleryFor(t.id);a.replaceChildren();a.dataset.tool=t.id;
+ const heading=node("h2",t.name),head=node("div",undefined,"activity-heading"),back=button("↑ 道具を選び直す","activity-menu-return",returnToMenu);back.className="activity-menu-return";head.append(heading,back);
+ const f=node("figure");f.append(img(t),node("figcaption",t.name));const intro=node("div",undefined,"paper");intro.append(node("h3",t.action),node("p",t.intro));const exhibit=node("div",undefined,"activity-intro");exhibit.append(f,intro);a.append(node("p",g.name+"の体験","activity-chapter"),head,exhibit);
+ const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;
+ const follow=node("div",undefined,"activity-follow");follow.id="activity-follow";follow.hidden=true;const message=node("p","");message.id="activity-next-message";const next=button("次の体験","activity-next",()=>{const n=nextTool(t);if(n)choose(n)});next.className="primary";follow.append(message,next);
+ const restart=button("もう一度","restart",()=>{render();focusActivity()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,follow,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone,senba,thresh,icebox,kama,andon,hibachi,iron,hoe,basket,brush,chabudai,radio,randoseru,kendama,otedama,tv})[t.id](stage,t);
+}
+render();updateMenu();if(byId.has(initialTool))requestAnimationFrame(focusActivity);
 </script></body></html>
