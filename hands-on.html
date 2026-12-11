@@ -107,6 +107,7 @@
 .phone-model .phone-stop{position:absolute;width:15px;height:30px;border-radius:4px;background:#d4bc91;right:8%;bottom:18%;transform:rotate(-34deg);pointer-events:none}
 .phone-model output{display:block;min-height:48px;font-size:25px;letter-spacing:.14em;font-variant-numeric:tabular-nums;text-align:center;padding:6px}
 .phone-model .phone-practice{text-align:center;margin:7px 0;font-weight:bold}
+@media(max-width:360px){.phone-model{padding:3px;border-width:2px}.phone-dial-model{width:100%}}
 @media(prefers-reduced-motion:reduce){.sew-headwheel,.sew-wheel,.sew-pedal{transition:none}.sew-model[data-step] .sew-needle{animation:none}}
 
 </style></head><body><main>
@@ -255,12 +256,12 @@ function phone(stage,t){
  const rotor=node("div",undefined,"phone-rotor");rotor.setAttribute("aria-hidden","true");dial.append(rotor);
  const digits=[],numbers=[1,2,3,4,5,6,7,8,9,0],angle=i=>-55-i*27;
  function pos(n,a,r){const rad=a*Math.PI/180;n.style.left=(50+r*Math.cos(rad))+"%";n.style.top=(50+r*Math.sin(rad))+"%"}
- numbers.forEach((n,i)=>{const hole=node("span");pos(hole,angle(i),37);rotor.append(hole);const b=button(String(n),"phone-digit-"+n,()=>pick(n,i));b.setAttribute("aria-label",n+" のダイヤルを回す");pos(b,angle(i),39);digits.push(b);dial.append(b)});
+ numbers.forEach((n,i)=>{const hole=node("span");pos(hole,angle(i),37);rotor.append(hole);const b=button(String(n),"phone-digit-"+n,()=>pick(n,i));b.setAttribute("aria-label",n+" のダイヤルを回す");pos(b,angle(i),42);digits.push(b);dial.append(b)});
  const stopMark=node("span",undefined,"phone-stop");stopMark.setAttribute("aria-hidden","true");dial.append(stopMark);model.append(dial);const output=node("output","―");output.id="phone-number";output.setAttribute("aria-label","選んだ数字");model.append(output);stage.append(model);
  let lifted=false,number="",correct=false,done=false;
  const controls=node("div",undefined,"controls");
  const hang=button("受話器をもどす","phone-hang",()=>{if(!lifted||done)return;lifted=false;if(correct){done=true;draw();status("番号を入れて受話器をもどせたね！");finish(t);el("restart").focus()}else{number="";draw();status("受話器を上げて、もう一度ためそう。");receiver.focus()}});
- const clear=button("番号をやり直す","phone-clear",()=>{if(!lifted||done)return;number="";correct=false;draw();status("1・2・3を一つずつ選ぼう。");digits[0].focus()});controls.append(clear,hang);stage.append(controls,node("p","数字を押すと円盤が回って戻る簡略模型。実物の寸法や数字の位置・速度は正確に再現していないよ。電話はかからず、数字の保存・送信もしないよ。","model-label"),link("実物資料を見る（文化遺産オンライン）","https://online.bunka.go.jp/heritages/detail/274016"));
+ const clear=button("番号をやり直す","phone-clear",()=>{if(!lifted||done)return;number="";correct=false;draw();status("1・2・3を一つずつ選ぼう。");digits[0].focus()});controls.append(clear,hang);stage.append(controls,node("p","数字を押すと円盤が回って戻る簡略模型。実物の寸法や数字の位置・速度は正確に再現していないよ。電話はかからず、数字の保存・送信もしないよ。","model-label"),link("実物資料を見る（文化遺産オンライン・通信が必要）","https://online.bunka.go.jp/heritages/detail/274016"));
  function draw(){model.dataset.lifted=String(lifted);receiver.textContent=lifted?"受話器を上げたよ":done?"受話器をもどしたよ":"受話器を上げる";receiver.disabled=lifted||done;digits.forEach(b=>b.disabled=!lifted||done||number.length>=3);output.textContent=number||"―";hang.disabled=!lifted||done;clear.disabled=!lifted||done||!number}
  function pick(n,i){if(!lifted||done||number.length>=3)return;number+=String(n);correct=number==="123";for(const animation of rotor.getAnimations?.()||[])animation.cancel();if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches&&typeof rotor.animate==="function"){const turn=(32-angle(i)+360)%360;rotor.animate([{transform:"rotate(0deg)"},{transform:"rotate("+turn+"deg)",offset:.42},{transform:"rotate(0deg)"}],{duration:400+turn,easing:"ease-in-out"})}draw();if(number.length===3){status(correct?"練習番号がそろったね。受話器をもどそう。":"番号がちがうよ。やり直してみよう。");(correct?hang:clear).focus()}else{status("次の数字を選ぼう。")}}
  draw();
