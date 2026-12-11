@@ -35,6 +35,45 @@
 @media(max-width:540px){.menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.abacus-frame button.bead{transition:none}}
 
+
+/* rc.53: interactive mechanism models, not scaled engineering drawings. */
+.menu{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:540px){.menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mechanism{margin:12px auto;max-width:440px;padding:14px;background:#f0e2c5;color:#302923;border:2px solid #b79a69;border-radius:12px}
+.mechanism p{margin:4px 0;font-weight:bold;text-align:center}
+.tomi-hopper{width:48%;min-height:52px;margin:auto;display:grid;place-items:center;background:#b08b57;border:3px solid #725132;border-radius:5px 5px 16px 16px}
+.tomi-mix{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;padding:5px;min-height:36px}
+.kernel,.husk{display:inline-block;width:10px;height:17px;border:1px solid #825622;border-radius:55% 45%;background:#c08b38;transform:rotate(25deg)}
+.husk{width:13px;height:9px;border-color:#856d4d;border-radius:3px;background:#d6c39c;transform:rotate(-20deg)}
+.tomi-body{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:9px;align-items:center;background:#bda078;border:3px solid #735336;border-radius:10px;padding:10px;margin:3px 0}
+.tomi-wheel{aspect-ratio:1;position:relative;width:100%;border:5px solid #65462e;background:#ece0c2;border-radius:50%;transform:rotate(var(--rotation,0deg));transition:transform .35s}
+.tomi-wheel::before,.tomi-wheel::after{content:"";position:absolute;left:44%;top:8%;height:84%;width:12%;border-radius:4px;background:#785436}
+.tomi-wheel::after{transform:rotate(90deg)}
+.wind-lane{min-width:0;min-height:80px;display:grid;align-items:center;padding:5px;border:1px dashed #8d7450;border-radius:8px}
+.wind-lane strong{font-size:clamp(15px,5vw,25px);color:#35576b;letter-spacing:.04em;overflow-wrap:anywhere;text-align:center}
+.wind-lane[data-active=true]{background:#f2e8d6}
+.tomi-bins{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.tomi-bin{min-width:0;padding:7px;border:2px solid #987c54;background:#e7d5b0;border-radius:8px;text-align:center}
+.tomi-bin .tomi-mix{min-height:48px}
+.gram-model{position:relative;overflow:hidden}
+.gram-deck{position:relative;max-width:300px;aspect-ratio:1.35;margin:auto;background:#886140;border:6px solid #5e402b;border-radius:12px}
+.gram-record{position:absolute;left:7%;top:8%;width:64%;aspect-ratio:1;border:3px solid #302d2b;border-radius:50%;background:repeating-radial-gradient(circle at center,#242329 0 5px,#4a4546 5px 6px,#242329 6px 9px);box-shadow:0 4px 8px #21170d88}
+.gram-record::before{content:"";position:absolute;inset:36%;border:2px solid #b39056;background:#caa05d;border-radius:50%}
+.gram-record::after{content:"";position:absolute;width:8px;height:8px;background:#f3d396;border-radius:50%;left:48%;top:8%}
+.gram-deck[data-playing=true] .gram-record{animation:record-spin 1.6s linear infinite}
+.gram-arm{position:absolute;z-index:1;left:75%;top:12%;height:10px;width:41%;transform-origin:8% 50%;transform:rotate(100deg);border-radius:6px;background:#dac7a6;border:2px solid #574e40;transition:transform .3s}
+.gram-arm::after{content:"";position:absolute;right:0;top:0;width:9px;height:16px;background:#4e4236;border-radius:3px}
+.gram-deck[data-needle=true] .gram-arm{transform:rotate(145deg)}
+.gram-deck[data-playing=true] .gram-arm::after{animation:needle-vibration .18s ease-in-out infinite}
+.gram-horn{width:80px;height:48px;margin:0 0 -3px auto;background:linear-gradient(90deg,#8e632f,#efd095,#b48542);border:3px solid #987044;border-radius:65% 12% 12% 65%;transform:rotate(-12deg)}
+.gram-spring{display:flex;justify-content:center;gap:6px;margin:10px 0}
+.gram-spring span{display:grid;place-items:center;width:38px;height:25px;border-radius:5px;background:#dfcfad;border:1px solid #9f855d}
+.gram-spring span[data-full=true]{background:#d29b50;color:#322718;font-weight:bold}
+.gram-sound{min-height:3em;padding:6px;border:1px dashed #9d8052;border-radius:8px;text-align:center}
+@keyframes record-spin{to{transform:rotate(360deg)}}
+@keyframes needle-vibration{50%{transform:translateY(1px)}}
+@media(prefers-reduced-motion:reduce){.tomi-wheel,.gram-arm{transition:none}.gram-deck[data-playing=true] .gram-record,.gram-deck[data-playing=true] .gram-arm::after{animation:none}}
+
 </style></head><body><main>
 <nav class="nav"><a href="./index.html">← 探検隊にもどる</a><a href="./observe.html">道具の観察室</a></nav>
 <h1>昔の道具を動かそう</h1><p>道具を選んで、動かしてみよう。</p><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
@@ -46,7 +85,9 @@ const tools=[
 {id:"slate",name:"石板",action:"書く・消す",intro:"書いたものを消して、同じ板をくり返し使う工夫を見つけよう。",fact:"石筆で石板に文字を書き、消してくり返し練習した。紙のノートは書いた記録を残しやすい。"},
 {id:"wash",name:"洗濯板",action:"こする",intro:"板のぎざぎざと手の動きが、服の汚れを落とすことに役立つよ。",fact:"洗濯板は人の手で衣服をこすって洗う道具。洗濯機では洗う・すすぐ・脱水する作業を機械が行う。"},
 {id:"mill",name:"石臼",action:"回す",intro:"上の石を回すと、石の間で穀物がすりつぶされるよ。",fact:"ひき臼は上の石を回して穀物などを粉にする道具。現在は動力を使う製粉機などもある。石臼も用途に応じて使われる。"},
-{id:"abacus",name:"そろばん",action:"玉を動かす",intro:"五玉と一玉を動かして、十の位と一の位で数を作ろう。",fact:"そろばんは中央のはりに寄せた玉で数を表し、位ごとに計算する道具。電卓では数字や記号のキーで計算できる。そろばんも今なお使われている。"}];
+{id:"abacus",name:"そろばん",action:"玉を動かす",intro:"五玉と一玉を動かして、十の位と一の位で数を作ろう。",fact:"そろばんは中央のはりに寄せた玉で数を表し、位ごとに計算する道具。電卓では数字や記号のキーで計算できる。そろばんも今なお使われている。"},
+{id:"tomi",name:"唐箕（とうみ）",action:"風を起こす",intro:"ハンドルを回して風を起こし、もみと軽いくずを分けよう。",fact:"唐箕は風を利用して穀物を選別する道具。重さや風の受け方の違いで、穀物と軽いくずを分ける。現在は動力で動く選別機も使われている。"},
+{id:"gramophone",name:"蓄音機（ちくおんき）",action:"音のしくみ",intro:"ぜんまいを巻き、回るレコードに針をのせる機械式蓄音機のしくみを体験しよう。",fact:"機械式蓄音機では、レコードのみぞを針でたどり、振動を音にして聞いた。ラッパの形などで音を伝えた。電気を使う再生機やデジタル再生など、音を聞く方法も変化した。"}];
 const el=id=>document.getElementById(id);
 function node(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n}
 function button(label,id,fn){const b=node("button",label);b.type="button";if(id)b.id=id;b.addEventListener("click",fn);return b}
@@ -119,8 +160,43 @@ function abacus(stage,t){
  });check.className="primary";controls.append(reset,check);stage.append(controls,node("p","上の五玉は5、下の一玉は1。中央のはりに近づけた玉を数えるよ。十の位は10倍だよ。","model-label"));draw();
 }
 
+
+function tomi(stage,t){
+ stage.append(node("h3","風で分けてみよう"));
+ const model=node("div",undefined,"mechanism");model.setAttribute("aria-hidden","true");
+ const hopper=node("div",undefined,"tomi-hopper"),mix=node("div",undefined,"tomi-mix");hopper.append(node("strong","もみ・くず"),mix);
+ const body=node("div",undefined,"tomi-body"),wheel=node("div",undefined,"tomi-wheel"),wind=node("div",undefined,"wind-lane");wheel.id="tomi-wheel";wind.append(node("strong","風 →"),node("p","軽いくずを送る"));body.append(wheel,wind);
+ const bins=node("div",undefined,"tomi-bins"),heavy=node("div",undefined,"tomi-bin"),light=node("div",undefined,"tomi-bin"),heavyItems=node("div",undefined,"tomi-mix"),lightItems=node("div",undefined,"tomi-mix");
+ heavy.append(node("strong","もみ"),heavyItems);light.append(node("strong","軽いくず"),lightItems);bins.append(heavy,light);model.append(hopper,body,bins);stage.append(model);
+ let loaded=false,turns=0;
+ const progress=node("p","もみと軽いくずを入れよう","progress-text");progress.id="tomi-progress";
+ const controls=node("div",undefined,"controls");
+ const load=button("もみ・くずを入れる","tomi-load",()=>{if(loaded)return;loaded=true;draw();status("ハンドルを回して風を起こそう。");turn.focus()});
+ const turn=button("ハンドルを回す","tomi-turn",()=>{if(!loaded||turns>=3)return;turns++;draw();if(turns===3){status("風でもみと軽いくずを分けられたね！");finish(t);el("restart").focus()}else{status("軽いくずが風に運ばれているよ。")}});turn.className="primary";controls.append(load,turn);
+ stage.append(progress,controls,node("p","風で分ける考え方を示す簡略モデル。粒の数・風の強さ・回す回数は実測ではないよ。","model-label"));
+ function pieces(target,count,cls){target.replaceChildren();for(let i=0;i<count;i++)target.append(node("span",undefined,cls))}
+ function draw(){mix.replaceChildren();if(loaded){for(let i=0;i<3-turns;i++)mix.append(node("span",undefined,"kernel"),node("span",undefined,"husk"))}pieces(heavyItems,turns,"kernel");pieces(lightItems,turns,"husk");wheel.style.setProperty("--rotation",turns*180+"deg");wind.dataset.active=String(loaded&&turns>0);load.disabled=loaded;turn.disabled=!loaded||turns>=3;progress.textContent=loaded?"風を起こす体験： "+turns+" / 3　もみ "+turns+" ・ くず "+turns:"もみと軽いくずを入れよう"}
+ draw();
+}
+function gramophone(stage,t){
+ stage.append(node("h3","レコードを回してみよう"));
+ const model=node("div",undefined,"mechanism gram-model");model.setAttribute("aria-hidden","true");const horn=node("div",undefined,"gram-horn"),deck=node("div",undefined,"gram-deck"),record=node("div",undefined,"gram-record"),arm=node("div",undefined,"gram-arm");deck.id="gram-deck";deck.append(record,arm);
+ const spring=node("div",undefined,"gram-spring");for(let i=0;i<3;i++)spring.append(node("span","○"));
+ const sound=node("div","レコードは止まっているよ","gram-sound");model.append(horn,deck,node("p","ぜんまいにためた力（イメージ）"),spring,sound);stage.append(model);
+ let wound=0,playing=false,needle=false,heard=false,done=false;
+ const progress=node("p","ぜんまいを巻こう","progress-text");progress.id="gram-progress";
+ const controls=node("div",undefined,"controls");
+ const crank=button("ぜんまいを巻く","gram-crank",()=>{if(wound>=3||done)return;wound++;draw();status(wound===3?"次はレコードを回そう。":"ぜんまいに力をためているよ。");if(wound===3)spin.focus()});
+ const spin=button("レコードを回す","gram-spin",()=>{if(wound<3||playing||done)return;playing=true;draw();status("回るレコードに針をのせよう。");lower.focus()});
+ const lower=button("針をのせる","gram-needle",()=>{if(!playing||needle||done)return;needle=true;heard=true;draw();status("みぞで針が振動し、音が伝わるしくみだよ。");stop.focus()});
+ const stop=button("針を上げて止める","gram-stop",()=>{if(!playing||!needle||done)return;playing=false;needle=false;done=true;draw();status("蓄音機で音を聞くしくみが分かったね！");if(heard)finish(t);el("restart").focus()});spin.className="primary";controls.append(crank,spin,lower,stop);
+ stage.append(progress,controls,node("p","ぜんまい式・円盤型の簡略モデル。音は再生しないよ。回転速度・針の動き・巻く回数は実測ではないよ。","model-label"));
+ function draw(){deck.dataset.playing=String(playing);deck.dataset.needle=String(needle);Array.from(spring.children).forEach((s,i)=>{s.dataset.full=String(i<wound&&!done);s.textContent=i<wound&&!done?"●":"○"});crank.disabled=wound>=3||done;spin.disabled=wound<3||playing||done;lower.disabled=!playing||needle||done;stop.disabled=!playing||!needle||done;sound.textContent=needle?"みぞ → 針の振動 → 音":playing?"レコードが回っているよ":done?"針を上げて停止":"レコードは止まっているよ";progress.textContent=done?"体験完了":needle?"針がみぞをたどる":playing?"レコードが回転中":"ぜんまい： "+wound+" / 3"}
+ draw();
+}
+
 function render(){
  const t=selected,a=el("activity");a.replaceChildren();a.dataset.tool=t.id;const heading=node("h2",t.name);const f=node("figure");f.append(img(t),node("figcaption",t.name));const intro=node("div",undefined,"paper");intro.append(node("h3",t.action),node("p",t.intro));const exhibit=node("div",undefined,"exhibit");exhibit.append(f,intro);a.append(heading,exhibit);
- const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;const restart=button("もう一度","restart",()=>{render();const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,nav);({slate,wash,mill,abacus})[t.id](stage,t);
+ const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;const restart=button("もう一度","restart",()=>{render();const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,nav);({slate,wash,mill,abacus,tomi,gramophone})[t.id](stage,t);
 }render();updateMenu();
 </script></body></html>
