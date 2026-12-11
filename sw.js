@@ -1,6 +1,6 @@
 /* Offline shell, same-origin only. User data remains in localStorage. */
 "use strict";
-const RELEASE="1.0.0-rc.51";
+const RELEASE="1.0.0-rc.52";
 const ROOT=new URL(self.registration.scope);
 const PREFIX="tsukumogami:"+ROOT.pathname+":";
 const SHELL=PREFIX+"shell:"+RELEASE;

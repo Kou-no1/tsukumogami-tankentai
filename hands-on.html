@@ -17,6 +17,24 @@
  body:not(.bright) .nav a{color:#f4d7a2}
  button:focus-visible,a:focus-visible,canvas:focus-visible{outline-color:#ffdc92}
 }
+
+/* Two-column soroban: one five-bead above, four one-beads below. */
+.menu{grid-template-columns:repeat(4,minmax(0,1fr))}
+.abacus-task{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;font-size:18px}
+.abacus-task strong,.abacus-task output{font-size:32px;font-variant-numeric:tabular-nums;line-height:1.2}
+.abacus-task span{display:grid;place-items:center;min-width:100px;padding:8px;border:1px solid #b99b71;border-radius:8px}
+.abacus-frame{margin:12px auto;max-width:340px;padding:9px 12px 12px;background:#65452e;border:4px solid #b18a52;border-radius:12px;box-shadow:0 5px 10px #080c1940}
+.abacus-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.abacus-column{text-align:center;min-width:0;color:#f8ead1;font-weight:bold}
+.abacus-upper,.abacus-lower{position:relative;background:linear-gradient(90deg,transparent calc(50% - 3px),#b49a71 calc(50% - 3px),#b49a71 calc(50% + 3px),transparent calc(50% + 3px)),#302a26;border-radius:4px}
+.abacus-upper{height:78px}.abacus-lower{height:214px}
+.abacus-bar{height:11px;background:#c19860;border:2px solid #805d39}
+.abacus-frame button.bead{position:absolute;display:grid;place-items:center;left:50%;transform:translateX(-50%);width:min(100%,88px);height:44px;min-height:44px;padding:0;border-radius:46% 46% 43% 43%;border:2px solid #a17645;background:linear-gradient(#d8b585,#9f6d3d);color:#1e1914;line-height:1;font-size:17px;transition:top .13s}
+.abacus-frame button.bead[aria-pressed=true]{background:linear-gradient(#ffe0a0,#d59b4d);border-color:#ffe4b5;color:#29201a;box-shadow:0 0 0 2px #f6d7a455}
+.abacus-column-label{padding:6px 0}.abacus-digit{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+@media(max-width:540px){.menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.abacus-frame button.bead{transition:none}}
+
 </style></head><body><main>
 <nav class="nav"><a href="./index.html">← 探検隊にもどる</a><a href="./observe.html">道具の観察室</a></nav>
 <h1>昔の道具を動かそう</h1><p>道具を選んで、動かしてみよう。</p><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
@@ -27,7 +45,8 @@ if(location.protocol==="http:"&&location.hostname==="manabitane.jp"&&location.pa
 const tools=[
 {id:"slate",name:"石板",action:"書く・消す",intro:"書いたものを消して、同じ板をくり返し使う工夫を見つけよう。",fact:"石筆で石板に文字を書き、消してくり返し練習した。紙のノートは書いた記録を残しやすい。"},
 {id:"wash",name:"洗濯板",action:"こする",intro:"板のぎざぎざと手の動きが、服の汚れを落とすことに役立つよ。",fact:"洗濯板は人の手で衣服をこすって洗う道具。洗濯機では洗う・すすぐ・脱水する作業を機械が行う。"},
-{id:"mill",name:"石臼",action:"回す",intro:"上の石を回すと、石の間で穀物がすりつぶされるよ。",fact:"ひき臼は上の石を回して穀物などを粉にする道具。現在は動力を使う製粉機などもある。石臼も用途に応じて使われる。"}];
+{id:"mill",name:"石臼",action:"回す",intro:"上の石を回すと、石の間で穀物がすりつぶされるよ。",fact:"ひき臼は上の石を回して穀物などを粉にする道具。現在は動力を使う製粉機などもある。石臼も用途に応じて使われる。"},
+{id:"abacus",name:"そろばん",action:"玉を動かす",intro:"五玉と一玉を動かして、十の位と一の位で数を作ろう。",fact:"そろばんは中央のはりに寄せた玉で数を表し、位ごとに計算する道具。電卓では数字や記号のキーで計算できる。そろばんも今なお使われている。"}];
 const el=id=>document.getElementById(id);
 function node(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n}
 function button(label,id,fn){const b=node("button",label);b.type="button";if(id)b.id=id;b.addEventListener("click",fn);return b}
@@ -66,8 +85,42 @@ function mill(stage,t){
  const controls=node("div",undefined,"controls"),feed=button("穀物を入れる","mill-feed",()=>{fed=true;draw();status("次は上の石を回そう。");turn.focus()}),turn=button("上の石を回す","mill-turn",()=>{if(!fed||turns>=3)return;turns++;draw();status(turns===3?"粉ができた！":"上の石と下の石の間ですりつぶしているよ。");if(turns===3){finish(t);el("restart").focus()}});controls.append(feed,turn);stage.append(progress,controls,node("p","3回は体験用の目安。実際の製粉量や時間を示すものではないよ。","model-label"));
  function draw(){grain.replaceChildren();for(let i=0;i<(fed?6-turns*2:0);i++)grain.append(node("span"));disc.style.setProperty("--angle",turns*120+"deg");flour.dataset.filled=String(turns===3);flour.textContent=turns===3?"粉ができた！":"粉の受け皿";feed.disabled=fed;turn.disabled=!fed||turns>=3;progress.textContent=fed?"上の石を回す体験："+turns+" / 3":"穀物を入れよう"}draw();
 }
+
+function abacus(stage,t){
+ stage.append(node("h3","玉を動かして、数を作ろう"));
+ const task=node("div",undefined,"abacus-task"),goalBox=node("span","目標の数"),goal=node("strong","27"),valueBox=node("span","今の数"),value=node("output","0");
+ goal.id="abacus-goal";value.id="abacus-value";value.setAttribute("aria-live","polite");goalBox.append(goal);valueBox.append(value);task.append(goalBox,valueBox);stage.append(task);
+ const frame=node("div",undefined,"abacus-frame"),cols=node("div",undefined,"abacus-columns");frame.append(cols);stage.append(frame);
+ const goals=[27,54];let round=0,done=false;const rods=[{place:"十の位",weight:10,upper:false,lower:0},{place:"一の位",weight:1,upper:false,lower:0}];
+ const views=[];
+ function total(){return rods.reduce((n,r)=>n+r.weight*((r.upper?5:0)+r.lower),0)}
+ function draw(){
+  rods.forEach((r,i)=>{const v=views[i],digit=(r.upper?5:0)+r.lower;v.digit.textContent=String(digit);
+   v.upper.style.top=r.upper?"34px":"0px";v.upper.setAttribute("aria-pressed",String(r.upper));v.upper.disabled=done;
+   v.lower.forEach((b,j)=>{const active=j<r.lower;b.style.top=(j*44+(active?0:38))+"px";b.setAttribute("aria-pressed",String(active));b.disabled=done});
+  });value.textContent=String(total());goal.textContent=String(goals[round]);check.disabled=done;reset.disabled=done;check.textContent=done?"クリア！":"できた！";
+ }
+ function move(){draw();status("はりに近い玉を数えるよ。")}
+ for(const [i,r] of rods.entries()){
+  const col=node("div",undefined,"abacus-column");col.setAttribute("role","group");col.setAttribute("aria-label",r.place);
+  const label=node("div",r.place,"abacus-column-label"),digit=node("strong","0","abacus-digit");label.append(digit);
+  const up=node("div",undefined,"abacus-upper"),bar=node("div",undefined,"abacus-bar"),low=node("div",undefined,"abacus-lower");bar.setAttribute("aria-hidden","true");
+  const upper=button("5","abacus-"+i+"-upper",()=>{r.upper=!r.upper;move()});upper.className="bead";upper.setAttribute("aria-label",r.place+"の五玉");up.append(upper);
+  const lower=[];for(let j=0;j<4;j++){const b=button("1","abacus-"+i+"-lower-"+(j+1),()=>{r.lower=j<r.lower?j:j+1;move()});b.className="bead";b.setAttribute("aria-label",r.place+"の一玉 "+(j+1)+"番目");lower.push(b);low.append(b)}
+  col.append(label,up,bar,low);cols.append(col);views.push({digit,upper,lower});
+ }
+ const controls=node("div",undefined,"controls");
+ const reset=button("0にする","abacus-reset",()=>{for(const r of rods){r.upper=false;r.lower=0}draw();status("玉をはりからはなしたよ。")});
+ const check=button("できた！","abacus-check",()=>{
+  if(done)return;
+  if(total()!==goals[round]){status("もう少し！ 今の数と目標の数をくらべよう。");return}
+  if(round===0){round++;for(const r of rods){r.upper=false;r.lower=0}draw();status("27ができたね！ 次は54を作ろう。");views[0].upper.focus();return}
+  done=true;draw();status("2つの数を作れたね！");finish(t);el("restart").focus();
+ });check.className="primary";controls.append(reset,check);stage.append(controls,node("p","上の五玉は5、下の一玉は1。中央のはりに近づけた玉を数えるよ。十の位は10倍だよ。","model-label"));draw();
+}
+
 function render(){
  const t=selected,a=el("activity");a.replaceChildren();a.dataset.tool=t.id;const heading=node("h2",t.name);const f=node("figure");f.append(img(t),node("figcaption",t.name));const intro=node("div",undefined,"paper");intro.append(node("h3",t.action),node("p",t.intro));const exhibit=node("div",undefined,"exhibit");exhibit.append(f,intro);a.append(heading,exhibit);
- const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;const restart=button("もう一度","restart",()=>{render();const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,nav);({slate,wash,mill})[t.id](stage,t);
+ const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;const restart=button("もう一度","restart",()=>{render();const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,nav);({slate,wash,mill,abacus})[t.id](stage,t);
 }render();updateMenu();
 </script></body></html>

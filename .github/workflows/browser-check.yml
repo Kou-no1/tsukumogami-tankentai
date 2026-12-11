@@ -8,6 +8,7 @@ on:
       - worksheet.html
       - practice.html
       - observe.html
+      - hands-on.html
       - sw.js
       - manifest.webmanifest
       - 'assets/**'
@@ -20,6 +21,7 @@ on:
       - worksheet.html
       - practice.html
       - observe.html
+      - hands-on.html
       - sw.js
       - manifest.webmanifest
       - 'assets/**'
