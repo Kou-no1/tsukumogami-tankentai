@@ -138,6 +138,56 @@
 .ice-state{display:block;text-align:center;padding:8px;font-weight:bold;border:1px dashed #9c805a;border-radius:8px;margin-top:8px}
 @media(prefers-reduced-motion:reduce){.farm-drum,.farm-stalk{transition:none}}
 
+
+/* rc.56: observation-only domestic heat and light models. */
+@media(min-width:720px){.menu{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.domestic-diagram{position:relative;max-width:330px;margin:8px auto 12px;padding:20px 8px 8px;text-align:center;min-height:208px}
+.domestic-diagram [data-part]{transition:box-shadow .2s,outline-color .2s;outline:2px solid transparent;outline-offset:4px}
+.domestic-diagram [data-part].highlight{outline-color:#315d83;box-shadow:0 0 0 7px #315d8326}
+.domestic-diagram .marker-label{font-size:14px;font-weight:bold;color:#302923;margin:4px 0}
+.heat-model .model-feedback{margin-top:10px;min-height:3em;background:#fff4d9;border-radius:8px;padding:10px;color:#302923;font-weight:bold}
+.domestic-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px;margin:10px 0}
+.domestic-controls button{min-height:56px;text-align:center}
+.domestic-controls button[data-found=true]{border:2px solid #99c4b4}
+.domestic-controls button[aria-pressed=true]{outline:2px solid #f2cd91;outline-offset:2px}
+.andon-room{background:#434c62;border-radius:9px;padding:10px}
+.andon-room[data-light=true]{background:radial-gradient(ellipse,#e9c57e,#847359 53%,#414b60 95%)}
+.andon-shade{position:relative;width:120px;height:142px;margin:auto;border:7px solid #815b37;background:#ddd4b6;border-radius:6px;box-shadow:inset 0 0 0 2px #b89c68}
+.andon-shade::before,.andon-shade::after{content:"";position:absolute;inset:0 46%;background:#a58354}
+.andon-shade::after{inset:46% 0}
+.andon-room[data-light=true] .andon-shade{background:radial-gradient(ellipse,#fff3bb,#e6b765)}
+.andon-room[data-paper=false] .andon-shade{background:transparent}
+.andon-room[data-paper=false] .andon-shade::after,.andon-room[data-paper=false] .andon-shade::before{display:none}
+.andon-source{position:absolute;z-index:1;bottom:9%;left:29%;width:42%;height:27px;border-radius:50%;border:2px solid #8a633e;background:#a68a57;color:#2d261c;font-size:12px;display:grid;place-items:center}
+.andon-room[data-light=true] .andon-source{box-shadow:0 -6px 28px #ffe5a0;background:#f1bd5d}
+.andon-base{height:12px;width:150px;margin:0 auto;background:#a1774a;border:2px solid #725234;border-radius:4px}
+.hibachi-bowl{position:relative;width:80%;max-width:210px;height:105px;border:4px solid #6e614d;border-radius:12px 12px 45% 45%;background:linear-gradient(90deg,#8b725a,#c3ad87,#8b725a);margin:38px auto 10px}
+.hibachi-ash{position:absolute;left:7%;right:7%;top:-15px;height:48px;border-radius:50%;border:2px solid #807664;background:#d6d2c3;display:flex;gap:5px;align-items:center;justify-content:center}
+.hibachi-coal{display:block;width:24px;height:19px;background:#4a4139;border:2px solid #76634c;border-radius:7px;transform:rotate(-13deg)}
+.hibachi-bowl[data-warm=true] .hibachi-coal{background:#996344;box-shadow:inset 0 0 8px #e9af61}
+.hibachi-rays{position:absolute;inset:0 6% auto;height:34px;display:flex;justify-content:space-around;color:#a9652e;font-size:24px;opacity:.25}
+.domestic-diagram[data-warm=true] .hibachi-rays{opacity:1}
+.iron-board{position:relative;width:95%;max-width:280px;margin:12px auto 0;background:#aab9c6;border:2px solid #637987;border-radius:9px;padding:8px;min-height:58px;display:flex;gap:7px;align-items:center;justify-content:center}
+.iron-board i{width:25px;height:18px;border-bottom:3px solid #657b8b;transform:skew(-28deg)}
+.iron-board[data-flat=true] i{height:4px;transform:none}
+.iron-body{position:relative;max-width:200px;width:78%;margin:22px auto 0;height:93px;border:3px solid #545658;border-radius:10% 18% 5% 5%;background:linear-gradient(90deg,#767d7a,#bfc4b9,#767d7a)}
+.iron-handle{position:absolute;left:17%;top:-26px;width:66%;height:25px;border:7px solid #795636;border-bottom:0;border-radius:35% 35% 0 0}
+.iron-chamber{position:absolute;left:12%;right:12%;top:15%;height:42%;background:#56473b;border:2px solid #7e6a50;border-radius:7px;display:flex;justify-content:center;align-items:center;gap:6px}
+.iron-body[data-warm=true] .iron-chamber{background:#8c5e42}
+.iron-sole{position:absolute;bottom:1px;left:-3%;right:-3%;height:12px;background:#c2c6bd;border:2px solid #535957;border-radius:4px}
+.iron-body[data-warm=true] .iron-sole{background:#e7b779}
+.kama-pot{position:relative;width:75%;height:112px;margin:4px auto 0;background:linear-gradient(90deg,#66716f,#b6bdb5,#6c7471);border:3px solid #535a58;border-radius:10px 10px 46% 46%;z-index:1}
+.kama-inside{position:absolute;inset:17% 14% 12%;background:#afcdd7;border:2px solid #76766a;border-radius:7px 7px 35% 35%;display:flex;flex-wrap:wrap;align-content:end;justify-content:center;gap:3px;padding:4px 7px 12px}
+.kama-inside i{width:8px;height:4px;border-radius:50%;background:#f8eed0;border:1px solid #c9a878}
+.kama-pot[data-cooked=true] .kama-inside{background:#efe1b9}
+.kama-pot[data-cooked=true] .kama-inside i{height:7px;background:#fff8e0}
+.kama-rim{position:absolute;left:-12%;right:-12%;top:16%;height:11px;border:2px solid #505754;border-radius:5px;background:#8b9188;z-index:2}
+.kama-lid{position:absolute;left:-2%;right:-2%;top:-15px;height:18px;border:2px solid #735434;border-radius:45% 45% 10% 10%;background:#bc955f}
+.kama-stove{position:relative;margin:-4px auto 0;width:87%;height:64px;border:3px solid #8b694b;border-radius:10px 10px 5px 5px;background:#bfa17a}
+.kama-heat{position:absolute;inset:15% 23%;background:#504638;color:#fff2d5;border:2px solid #735a3d;border-radius:45% 45% 8px 8px;display:grid;place-items:center;font-weight:bold}
+.kama-heat[data-warm=true]{background:#d8a263;color:#332b21}
+@media(prefers-reduced-motion:reduce){.domestic-diagram [data-part]{transition:none}}
+
 </style></head><body><main>
 <nav class="nav"><a href="./index.html">← 探検隊にもどる</a><a href="./observe.html">道具の観察室</a></nav>
 <h1>昔の道具を動かそう</h1><p>道具を選んで、動かしてみよう。</p><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
@@ -156,7 +206,11 @@ const tools=[
 {id:"phone",name:"黒電話",action:"ダイヤルを回す",intro:"受話器を上げ、練習番号をダイヤルで一つずつ入力してみよう。",fact:"ダイヤル式の黒電話は、数字の穴に指を入れて円盤を回し、元に戻る動きで番号を入力した。プッシュ式電話や携帯電話など、番号を入力する方法も変化した。"},
 {id:"senba",name:"千歯こき（せんばこき）",action:"穂からもみを取る",intro:"並んだ歯で稲の穂からもみを落とす工夫を見つけよう。",fact:"千歯こきは並んだ歯に稲の穂を通して、もみを取る脱穀の道具。風で選別する唐箕とは仕事が違うよ。"},
 {id:"thresh",name:"足踏み脱穀機",action:"足の力で脱穀",intro:"足で歯のついた胴を回すと、稲の穂からもみを落とせるしくみを見てみよう。",fact:"足踏み脱穀機は足の力で歯の付いた胴を回して脱穀する道具。千歯こきと目的は同じでも、回転を利用する工夫がある。"},
-{id:"icebox",name:"氷冷蔵庫",action:"氷で冷やす",intro:"上の段の氷で下の段の食べ物を冷やすしくみを見つけよう。",fact:"氷冷蔵庫には上の段に氷を入れて下の段を冷やすものがあり、氷を補充する手間があった。電気冷蔵庫が普及して、温度を保ちやすくなった。"}];
+{id:"icebox",name:"氷冷蔵庫",action:"氷で冷やす",intro:"上の段の氷で下の段の食べ物を冷やすしくみを見つけよう。",fact:"氷冷蔵庫には上の段に氷を入れて下の段を冷やすものがあり、氷を補充する手間があった。電気冷蔵庫が普及して、温度を保ちやすくなった。"},
+{id:"kama",name:"羽釜（はがま）",action:"熱とつばの工夫",intro:"釜を支えるつばや、熱が伝わって米が炊けるしくみを調べよう。",fact:"羽釜のつばは、かまどに釜を安定させる工夫。下からの熱で米を炊き、人が火加減を見守った。電気炊飯器には加熱を自動で調整するものが多い。"},
+{id:"andon",name:"行灯（あんどん）",action:"明かりをくらべる",intro:"油の明かりと紙の覆いの工夫を見つけよう。",fact:"行灯には油皿の芯の火を紙で囲むものがあり、周りをやわらかく照らした。電気照明では油を用意せず、スイッチなどで明かりをつけられる。"},
+{id:"hibachi",name:"火鉢（ひばち）",action:"熱の広がりを見る",intro:"炭・灰・周囲への熱の伝わり方に注目しよう。",fact:"火鉢は灰の上で炭を燃やして暖をとる道具。炭を使う暖房は一酸化炭素中毒や火災のおそれがある。電気ストーブなどは炭を使わずに暖をとる。"},
+{id:"iron",name:"炭火アイロン",action:"熱としわをくらべる",intro:"中の熱が金属の底へ伝わるしくみを見つけよう。",fact:"炭火アイロンは中の炭の熱で金属の底を熱し、衣服のしわをのばす道具。電気アイロンには電気で加熱し温度を調節するものがある。"}];
 const el=id=>document.getElementById(id);
 function node(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n}
 function button(label,id,fn){const b=node("button",label);b.type="button";if(id)b.id=id;b.addEventListener("click",fn);return b}
@@ -341,8 +395,57 @@ function icebox(stage,t){
  draw();
 }
 
+
+function observeHeat(stage,t,steps,diagram){
+ stage.append(node("h3","3つの工夫を見つけよう"));
+ const visual=node("div",undefined,"mechanism heat-model"),drawing=node("div",undefined,"domestic-diagram");drawing.id=t.id+"-diagram";drawing.setAttribute("aria-hidden","true");visual.append(drawing);
+ const message=node("p","調べたいところを選ぼう。","model-feedback");message.id=t.id+"-feedback";visual.append(message);stage.append(visual);
+ const draw=diagram(drawing),found=new Set(),buttons=[];
+ const progress=node("p","見つけた工夫：0 / 3","progress-text");progress.id=t.id+"-progress";
+ const controls=node("div",undefined,"domestic-controls");
+ steps.forEach((s,i)=>{const b=button(s.label,t.id+"-spot-"+i,()=>{
+  found.add(i);draw(i);drawing.dataset.observation=String(i);message.textContent=s.text;
+  buttons.forEach((key,j)=>{key.setAttribute("aria-pressed",String(i===j));key.dataset.found=String(found.has(j));key.textContent=(found.has(j)?"✓ ":"")+steps[j].label});
+  progress.textContent="見つけた工夫："+found.size+" / 3";
+  status(found.size===3?"3つの工夫を見つけたね！":s.text);
+  if(found.size===3)finish(t);
+ });b.setAttribute("aria-pressed","false");b.dataset.found="false";buttons.push(b);controls.append(b)});
+ stage.append(progress,controls,node("p","画面内の観察用模型だよ。点火・炭・熱い道具の実際の操作はしないでね。火や熱を使う実物は大人と安全に観察しよう。","model-label"));
+ function highlight(part){drawing.querySelectorAll("[data-part]").forEach(x=>x.classList.toggle("highlight",x.dataset.part===part))}
+ return highlight;
+}
+function part(cls,id,txt){const n=node("div",txt,cls);n.dataset.part=id;return n}
+function kama(stage,t){
+ const steps=[{label:"つばを見る",text:"釜のまわりのつばが、かまどのふちにかかって釜を支えるよ。"},{label:"熱の通り道を見る",text:"かまどから釜へ熱が伝わり、中の米と水が温まるよ。"},{label:"炊けた米を見る",text:"熱によって米が水を吸い、やわらかいごはんになるよ。"}];
+ let high;high=observeHeat(stage,t,steps,d=>{
+  const pot=node("div",undefined,"kama-pot"),inside=part("kama-inside","rice"),rim=part("kama-rim","rim"),lid=node("div",undefined,"kama-lid"),stove=node("div",undefined,"kama-stove"),heat=part("kama-heat","heat","熱源");for(let i=0;i<20;i++)inside.append(node("i"));pot.append(inside,rim,lid);stove.append(heat);d.append(pot,stove,node("p","かまどと羽釜の断面イメージ","marker-label"));
+  return i=>{pot.dataset.cooked=String(i===2);heat.dataset.warm=String(i===1);heat.textContent=i===1?"熱 ↑":"熱源";high(["rim","heat","rice"][i])}
+ });
+}
+function andon(stage,t){
+ const steps=[{label:"油皿を見る",text:"昔の行灯には油皿と芯の火を使うものがあったよ。ここでは火を使わない模型で見ているよ。"},{label:"明かりを見る",text:"暗い部屋を明かりが照らすよ。今の電気照明と明かりのもとが違うね。"},{label:"紙の覆いを見る",text:"紙の覆いを通ると光がやわらかく広がるよ。紙を通る光のイメージをくらべよう。"}];
+ let high;high=observeHeat(stage,t,steps,d=>{
+  const room=node("div",undefined,"andon-room"),shade=part("andon-shade","paper"),source=part("andon-source","source","油皿"),base=node("div",undefined,"andon-base");shade.append(source);room.append(shade,base);d.append(room,node("p","行灯の光と紙の覆いのイメージ","marker-label"));room.dataset.light="false";room.dataset.paper="true";
+  return i=>{room.dataset.light=String(i!==0);room.dataset.paper=String(i!==1);high(i===2?"paper":"source")}
+ });
+}
+function hibachi(stage,t){
+ const steps=[{label:"灰を見る",text:"火鉢の中には灰が入っているよ。灰は炭を置く場所になり、器に熱が伝わりにくくする役割もあるよ。"},{label:"炭を見る",text:"炭が燃えると熱が出るよ。実物には触らずに調べよう。"},{label:"熱の広がりを見る",text:"火鉢の周りに熱が伝わり、人が近くで暖をとったよ。部屋全体を同じように暖めるとは限らないよ。"}];
+ let high;high=observeHeat(stage,t,steps,d=>{
+  const rays=part("hibachi-rays","rays");rays.append(node("span","↖"),node("span","↑"),node("span","↗"));const bowl=node("div",undefined,"hibachi-bowl"),ash=part("hibachi-ash","ash"),coal=part("tomi-mix","coal");for(let i=0;i<3;i++)coal.append(node("i",undefined,"hibachi-coal"));ash.append(coal);bowl.append(ash);d.append(rays,bowl,node("p","火鉢と周りへの熱のイメージ","marker-label"));
+  return i=>{bowl.dataset.warm=String(i!==0);d.dataset.warm=String(i===2);high(["ash","coal","rays"][i])}
+ });
+}
+function iron(stage,t){
+ const steps=[{label:"中の炭を見る",text:"昔の炭火アイロンは中に熱い炭が入る構造だったよ。炭は画面内の観察だけにしよう。"},{label:"金属の底を見る",text:"中の熱が金属の底に伝わるよ。底が平らなことも工夫だね。"},{label:"しわの変化を見る",text:"熱と押す力で布のしわをのばすしくみだよ。電気アイロンは電気で熱をつくるね。"}];
+ let high;high=observeHeat(stage,t,steps,d=>{
+  const body=node("div",undefined,"iron-body"),handle=node("div",undefined,"iron-handle"),chamber=part("iron-chamber","coal"),sole=part("iron-sole","sole"),cloth=part("iron-board","cloth");for(let i=0;i<3;i++)chamber.append(node("i",undefined,"hibachi-coal"));for(let i=0;i<5;i++)cloth.append(node("i"));body.append(handle,chamber,sole);d.append(body,cloth,node("p","炭火アイロンの断面イメージ","marker-label"));
+  return i=>{body.dataset.warm=String(i!==0);cloth.dataset.flat=String(i===2);high(["coal","sole","cloth"][i])}
+ });
+}
+
 function render(){
  const t=selected,a=el("activity");a.replaceChildren();a.dataset.tool=t.id;const heading=node("h2",t.name);const f=node("figure");f.append(img(t),node("figcaption",t.name));const intro=node("div",undefined,"paper");intro.append(node("h3",t.action),node("p",t.intro));const exhibit=node("div",undefined,"exhibit");exhibit.append(f,intro);a.append(heading,exhibit);
- const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;const restart=button("もう一度","restart",()=>{render();const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone,senba,thresh,icebox})[t.id](stage,t);
+ const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;const restart=button("もう一度","restart",()=>{render();const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone,senba,thresh,icebox,kama,andon,hibachi,iron})[t.id](stage,t);
 }render();updateMenu();
 </script></body></html>
