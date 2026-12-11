@@ -11,7 +11,7 @@ const legacy=new URL(process.env.PUBLIC_LEGACY_URL||"https://kou-no1.github.io/t
 assert.equal(base.protocol,"https:");
 assert(base.pathname.endsWith("/")&&!base.username&&!base.password&&!base.search&&!base.hash,"base URL must be an HTTPS directory");
 const core={
- "index.html":"text/html","sw.js":"javascript",
+ "index.html":"text/html","worksheet.html":"text/html","practice.html":"text/html","observe.html":"text/html","hands-on.html":"text/html","sw.js":"javascript",
  "manifest.webmanifest":"json","assets/manifest.json":"json",
  "assets/icon.svg":"image/svg+xml","assets/icon-192.png":"image/png","assets/icon-512.png":"image/png"
 };

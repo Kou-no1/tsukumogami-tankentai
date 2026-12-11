@@ -182,7 +182,19 @@ async function main(){
     await click(page,'#chapters button[data-chapter="1"]');await click(page,'#topics button[data-id="wash"]');
     await page.locator('#relatedActivities a[href^="./practice.html?"]').click();await page.waitForURL("**/practice.html?tool=wash");assert.equal(await page.locator('#scene-menu button[aria-pressed="true"]').getAttribute("data-scene"),"wash");
     for(let n=0;n<3;n++)await click(page,"#step-"+n);await click(page,"#quiz-1");await page.locator('#activity a[href^="./observe.html?"]').click();await page.waitForURL("**/observe.html?tool=wash");assert.equal(await page.locator('#tools button[aria-pressed="true"]').getAttribute("data-tool"),"wash");assert.deepEqual(await readState(page),before,"reciprocal deep links preserve existing save");
-    assert.deepEqual(errors,[],"worksheet, practice and observation page errors");
+    // Offline hands-on models, accessible button alternatives, and non-persistence.
+    await page.locator('#detail a[href="./hands-on.html?tool=wash"]').click();await page.waitForURL("**/hands-on.html?tool=wash");
+    assert.equal(await page.locator("#activity").getAttribute("data-tool"),"wash");await fit(page,"hands-on wash");
+    assert(await page.locator("#wash-up").isDisabled());assert(await page.locator("#wash-rinse").isDisabled());
+    for(const direction of ["down","up","down","up"])await click(page,"#wash-"+direction);
+    assert.match(await page.locator("#wash-progress").innerText(),/4 \/ 4/);await click(page,"#wash-rinse");assert(await page.locator("#fact").isVisible());
+    await click(page,"#restart");assert(await page.locator("#wash-rinse").isDisabled());assert(!(await page.locator("#fact").isVisible()));
+    await click(page,'#menu button[data-tool="slate"]');await fit(page,"hands-on slate");assert(await page.locator("#slate-erase").isDisabled());await click(page,"#slate-write");assert(!(await page.locator("#slate-erase").isDisabled()));
+    const pixels=()=>page.locator("#slate-board").evaluate(c=>c.getContext("2d").getImageData(0,0,c.width,c.height).data.some((x,i)=>i%4===3&&x>0));assert(await pixels());await click(page,"#slate-erase");assert(!(await pixels()));assert(await page.locator("#fact").isVisible());
+    await click(page,'#menu button[data-tool="mill"]');await fit(page,"hands-on mill");assert(await page.locator("#mill-turn").isDisabled());await click(page,"#mill-feed");for(let i=0;i<3;i++)await click(page,"#mill-turn");assert(await page.locator("#mill-turn").isDisabled());assert.equal(await page.locator("#mill-flour").getAttribute("data-filled"),"true");assert(await page.locator("#fact").isVisible());
+    assert.equal(await page.locator('#menu button small').filter({hasText:"体験済み"}).count(),3);assert.deepEqual(await readState(page),before,"hands-on models preserve existing save");
+    await page.locator('a[href="./worksheet.html?tool=mill"]').click();await page.waitForURL("**/worksheet.html?tool=mill");assert(await page.locator('#relatedActivities a[href="./hands-on.html?tool=mill"]').isVisible());
+    assert.deepEqual(errors,[],"worksheet, practice, observation and hands-on page errors");
     console.log("PASS worksheets: 24 comparisons, 6 timelines, 4 life maps, 24 tool cards, museum draft, twelve A4 samples, offline");
    }finally{await context.close()}
   }

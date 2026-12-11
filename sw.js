@@ -1,12 +1,12 @@
 /* Offline shell, same-origin only. User data remains in localStorage. */
 "use strict";
-const RELEASE="1.0.0-rc.47";
+const RELEASE="1.0.0-rc.48";
 const ROOT=new URL(self.registration.scope);
 const PREFIX="tsukumogami:"+ROOT.pathname+":";
 const SHELL=PREFIX+"shell:"+RELEASE;
 const ART=PREFIX+"art:"+RELEASE;
 const abs=p=>new URL(p,ROOT).href;
-const CORE=["index.html","worksheet.html","practice.html","observe.html","manifest.webmanifest","assets/icon.svg","assets/icon-192.png","assets/icon-512.png","assets/manifest.json"];
+const CORE=["index.html","worksheet.html","practice.html","observe.html","hands-on.html","manifest.webmanifest","assets/icon.svg","assets/icon-192.png","assets/icon-512.png","assets/manifest.json"];
 const coreType=p=>p.endsWith(".html")?"text/html":p.endsWith(".json")||p.endsWith(".webmanifest")?"json":p.endsWith(".svg")||p.endsWith(".png")?"image/":null;
 const isArt=p=>typeof p==="string"&&/^assets\/(?:title|museum|festival|map(?:-[a-z]+)?|(?:room|yokai|restored|tool|rare-yokai|modern)-[a-z0-9-]+)\.webp$/.test(p);
 const safeResponse=(r,type)=>r&&r.ok&&(!type||(r.headers.get("content-type")||"").toLowerCase().includes(type));
@@ -65,7 +65,7 @@ self.addEventListener("fetch",e=>{
  if(req.method!=="GET"||url.origin!==ROOT.origin||!url.pathname.startsWith(ROOT.pathname))return;
  const path=url.pathname.slice(ROOT.pathname.length);
  if(req.mode==="navigate"){
-  if(path!==""&&path!=="index.html"&&path!=="worksheet.html"&&path!=="practice.html"&&path!=="observe.html")return;
+  if(path!==""&&path!=="index.html"&&path!=="worksheet.html"&&path!=="practice.html"&&path!=="observe.html"&&path!=="hands-on.html")return;
   e.respondWith(coreCached(req,path||"index.html"));return;
  }
  if(CORE.includes(path)||/^assets\/icon-(?:192|512)\.png$/.test(path)){
