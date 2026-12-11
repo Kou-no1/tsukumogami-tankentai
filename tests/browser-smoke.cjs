@@ -149,6 +149,9 @@ async function main(){
      const answer=[1,2,0,1,2,0][i];await click(page,"#quiz-"+((answer+1)%3));assert.equal(await page.locator("#result-heading").count(),0);
      await click(page,"#quiz-"+answer);assert(await page.locator("#result-heading").isVisible());assert.equal(await page.locator("#activity .complete").count(),0);
      assert.equal(await page.locator("#activity").evaluate(el=>el.classList.contains("complete")),true);
+     assert.match(await page.locator('#scene-menu button[data-scene="'+id+'"] .scene-progress').innerText(),/体験済み/);
+     if(i===0){await click(page,"#next-practice");assert.equal(await page.locator('#scene-menu button[aria-pressed="true"]').getAttribute("data-scene"),"slate");assert(await page.locator("#activity h2").evaluate(e=>document.activeElement===e));await click(page,'#scene-menu button[data-scene="wash"]');for(let n=0;n<3;n++)await click(page,"#step-"+n);await click(page,"#quiz-1")}
+     if(i===5){assert(await page.locator("#practice-complete").isVisible());assert.equal(await page.locator("#next-practice").count(),0)}
      await page.getByRole("button",{name:"もう一度",exact:true}).click();assert.equal(await page.locator(".progress .done").count(),0);
     }
     assert.match(await page.locator("#session-progress").innerText(),/6 \/ 6/);
@@ -166,6 +169,8 @@ async function main(){
       await click(page,'#choice-0');assert.match(await page.locator("#observation-status").innerText(),/工夫を発見/);
       assert.equal(await page.locator('#detail .button-link[href^="./worksheet.html?"]').getAttribute("href"),"./worksheet.html?tool="+id);observed++;
      }
+     if(c<4){await click(page,"#next-observation");assert.equal(await page.locator('#chapters button[aria-pressed="true"]').getAttribute("data-chapter"),String(c+1));assert(await page.locator("#detail h2").evaluate(e=>document.activeElement===e))}
+     else{assert(await page.locator("#observation-complete").isVisible());assert.equal(await page.locator("#next-observation").count(),0)}
     }
     assert.equal(observed,24);assert.match(await page.locator("#observation-progress").innerText(),/24 \/ 24/);assert.equal(await page.locator("#observation-meter .done").count(),24);
     const zoom=page.getByRole("button",{name:"大きく観察する",exact:true});await zoom.click();assert(await page.locator("#zoom").isVisible());
