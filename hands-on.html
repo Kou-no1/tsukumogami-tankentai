@@ -106,6 +106,40 @@
 .rotary-display output,.rotary-display strong{font-size:27px;font-variant-numeric:tabular-nums;line-height:1.3}
 @media(prefers-reduced-motion:reduce){.sew-wheel,.sew-needle,.sew-foot,.sew-fabric,.sew-pedal,.rotary-receiver{transition:none}}
 
+
+/* rc.55: domestic-life cutaway models, deliberately not real operating instructions. */
+@media(min-width:720px){.menu{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.kama-model{position:relative;max-width:330px;margin:auto;padding:14px 4px 6px}
+.kama-pot{position:relative;width:78%;height:122px;margin:0 auto;background:linear-gradient(90deg,#5f6667,#bac0b9 30%,#777e7c 80%);border:3px solid #484d4d;border-radius:12px 12px 50% 50%;overflow:visible;z-index:2}
+.kama-cutaway{position:absolute;inset:16% 13% 12%;overflow:hidden;border:2px solid #6e675a;border-radius:6px 6px 35% 35%;background:#ede0c7;display:grid;align-content:end}
+.kama-cutaway[data-water=true]{background:linear-gradient(#ede0c7 0 26%,#b0d3df 27% 100%)}
+.kama-rice{display:flex;flex-wrap:wrap;justify-content:center;align-content:end;gap:3px;padding:4px 10px 8px;min-height:44px}
+.kama-rice i{width:8px;height:4px;border-radius:50%;background:#f8eed0;border:1px solid #c9a878;transform:rotate(-12deg)}
+.kama-rice[data-cooked=true] i{width:10px;height:6px;background:#fff8e2}
+.kama-rim{position:absolute;top:18%;left:-11%;width:122%;height:10px;background:#7b817d;border:2px solid #484d4d;border-radius:4px;z-index:2}
+.kama-lid{position:absolute;left:-2%;top:-15px;width:104%;height:18px;border:2px solid #735434;border-radius:40% 40% 12% 12%;background:#bc955f;transform:translate(28px,-18px) rotate(-14deg);transform-origin:center;transition:transform .25s}
+.kama-lid::before{content:"";position:absolute;left:42%;top:-9px;width:16%;height:10px;background:#a07847;border:1px solid #795638;border-radius:5px}
+.kama-lid[data-closed=true]{transform:none}
+.kama-stove{position:relative;margin:-1px auto 0;width:92%;height:82px;border:3px solid #8b694b;border-radius:10px 10px 5px 5px;background:linear-gradient(90deg,#a88a65,#d5bb91,#9d7b56)}
+.kama-heat{position:absolute;top:20%;left:23%;width:54%;height:62%;border:2px solid #6c5442;border-radius:45% 45% 6px 6px;background:#443c33;color:#f5e8ce;display:grid;place-items:center;font-weight:bold}
+.kama-heat[data-heating=true]{background:radial-gradient(ellipse at center,#efc87e,#b66a3a 48%,#443c33 78%);color:#2d2019}
+.kama-vapor{position:absolute;left:42%;top:-32px;z-index:3;color:#fff;font-size:22px;font-weight:bold;text-shadow:0 1px 5px #6a7e88;letter-spacing:4px}
+.kama-vapor:not([hidden]){animation:kama-steam 1.6s ease-in-out infinite}
+@keyframes kama-steam{50%{transform:translateY(-5px);opacity:.55}}
+.icebox-model{max-width:290px;margin:auto;border:8px solid #805d3d;border-radius:12px;background:#ac885d;padding:8px}
+.icebox-compartment{position:relative;min-height:83px;display:grid;place-items:center;padding:8px;border:3px solid #aa9777;background:#e0d5bc;border-radius:4px;color:#302923}
+.icebox-compartment[data-cooling=true]{background:#c9e0e4}
+.icebox-divider{height:13px;display:grid;place-items:center;color:#f8ead1;font-size:10px;line-height:1}
+.icebox-block{width:68px;height:45px;border:2px solid #78a7b8;background:linear-gradient(145deg,#f6ffff,#b1d4e0);border-radius:6px;box-shadow:inset 0 0 0 4px #e5f5fa80;transform:scale(var(--ice,1));transition:transform .3s}
+.icebox-food{display:flex;gap:9px;align-items:center;justify-content:center}
+.icebox-food span{border:2px solid #6b6944;border-radius:8px;background:#e0bc73;color:#392e20;padding:5px 8px;font-weight:bold}
+.icebox-model .icebox-flow{text-align:center;color:#302923;font-weight:bold;font-size:13px;padding:2px 0}
+.icebox-model[data-cooled=true] .icebox-flow{color:#193f57;background:#c9e0e4;border-radius:4px}
+.icebox-meter{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:8px}
+.icebox-meter span{padding:4px 7px;border:1px solid #a68d62;border-radius:5px;background:#d4c4a1;color:#382b20;font-size:14px}
+.icebox-meter span[data-full=true]{background:#c9e0e4;color:#233d49;border-color:#6e99a7}
+@media(prefers-reduced-motion:reduce){.kama-vapor:not([hidden]){animation:none}.kama-lid,.icebox-block{transition:none}}
+
 </style></head><body><main>
 <nav class="nav"><a href="./index.html">← 探検隊にもどる</a><a href="./observe.html">道具の観察室</a></nav>
 <h1>昔の道具を動かそう</h1><p>道具を選んで、動かしてみよう。</p><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
@@ -121,7 +155,9 @@ const tools=[
 {id:"tomi",name:"唐箕（とうみ）",action:"風を起こす",intro:"ハンドルを回して風を起こし、もみと軽いくずを分けよう。",fact:"唐箕は風を利用して穀物を選別する道具。重さや風の受け方の違いで、穀物と軽いくずを分ける。現在は動力で動く選別機も使われている。"},
 {id:"gramophone",name:"蓄音機（ちくおんき）",action:"音のしくみ",intro:"ぜんまいを巻き、回るレコードに針をのせる機械式蓄音機のしくみを体験しよう。",fact:"機械式蓄音機では、レコードのみぞを針でたどり、振動を音にして聞いた。ラッパの形などで音を伝えた。電気を使う再生機やデジタル再生など、音を聞く方法も変化した。"},
 {id:"sewing",name:"足踏みミシン",action:"足で動かす",intro:"足で踏み板を動かすと、車輪やベルトを通して針が動くよ。",fact:"足踏みミシンは足の力で車輪を回し、ベルトなどを通して針を動かして布をぬう道具。電動ミシンではモーターを使って針などを動かすものが多い。"},
-{id:"phone",name:"黒電話",action:"ダイヤルを回す",intro:"受話器を上げ、数字を一つずつ回してから話すしくみを体験しよう。",fact:"ダイヤル式の電話は数字の穴に指を入れて円盤を回し、戻るときの信号で番号を伝えた。ボタン式電話や携帯電話では数字を押すなどの方法で番号を入力できる。"}];
+{id:"phone",name:"黒電話",action:"ダイヤルを回す",intro:"受話器を上げ、数字を一つずつ回してから話すしくみを体験しよう。",fact:"ダイヤル式の電話は数字の穴に指を入れて円盤を回し、戻るときの信号で番号を伝えた。ボタン式電話や携帯電話では数字を押すなどの方法で番号を入力できる。"},
+{id:"kama",name:"羽釜（はがま）",action:"ごはんが炊けるしくみ",intro:"羽釜のつばが釜を支え、下から熱が伝わって米が炊けるしくみを見よう。",fact:"羽釜のまわりのつばはかまどに釜を安定させる工夫。熱で米を炊く間、人が火加減を見守る必要があった。電気炊飯器には温度などを自動で調整する仕組みがある。"},
+{id:"icebox",name:"氷冷蔵庫",action:"氷で冷やす",intro:"上の段に氷を置く型の冷蔵庫で、下の食べ物を冷やす工夫を見つけよう。",fact:"氷冷蔵庫は氷が熱を受け取ってとけることで中を冷やした。氷がなくなると補充する必要があった。電気冷蔵庫は電気を使って内部から熱を外へ運び、冷やし続ける。"}];
 const el=id=>document.getElementById(id);
 function node(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n}
 function button(label,id,fn){const b=node("button",label);b.type="button";if(id)b.id=id;b.addEventListener("click",fn);return b}
@@ -266,8 +302,39 @@ function phone(stage,t){
  draw();
 }
 
+
+function kama(stage,t){
+ stage.append(node("h3","つばと熱の伝わり方を見よう"));
+ const model=node("div",undefined,"mechanism");model.setAttribute("aria-hidden","true");
+ const machine=node("div",undefined,"kama-model"),pot=node("div",undefined,"kama-pot"),cutaway=node("div",undefined,"kama-cutaway"),rice=node("div",undefined,"kama-rice"),rim=node("div",undefined,"kama-rim"),lid=node("div",undefined,"kama-lid"),stove=node("div",undefined,"kama-stove"),heat=node("div","熱","kama-heat"),vapor=node("span","≋ ≋","kama-vapor");
+ machine.id="kama-model";cutaway.append(rice);pot.append(cutaway,rim,lid,vapor);stove.append(heat);machine.append(pot,stove);model.append(machine,node("p","つば → かまどが釜を支える"));stage.append(model);
+ let phase=0;
+ const progress=node("p","中を観察しよう","progress-text");progress.id="kama-progress";const controls=node("div",undefined,"controls");
+ const load=button("米と水を入れた様子","kama-load",()=>{if(phase!==0)return;phase=1;draw();status("米と水が入ったね。ふたをした様子を見よう。");cover.focus()});
+ const cover=button("ふたをする","kama-cover",()=>{if(phase!==1)return;phase=2;draw();status("かまどから熱が伝わる様子を見よう。");warm.focus()});
+ const warm=button("熱が伝わる様子を見る","kama-heat",()=>{if(phase!==2)return;phase=3;draw();status("熱が伝わり、水蒸気が出ているね。");rest.focus()});
+ const rest=button("炊き上がった様子を見る","kama-rest",()=>{if(phase!==3)return;phase=4;draw();status("熱で米が炊けるしくみが分かったね！");finish(t);el("restart").focus()});
+ warm.className="primary";controls.append(load,cover,warm,rest);stage.append(progress,controls,node("p","中が見えるように描いた学習用模型だよ。火のつけ方・水の量・時間は示していないよ。実物の火や熱い釜には近づかず、大人と観察しよう。","model-label"));
+ function draw(){machine.dataset.phase=String(phase);cutaway.dataset.water=String(phase>=1&&phase<4);rice.replaceChildren();if(phase>=1)for(let i=0;i<24;i++)rice.append(node("i"));rice.dataset.cooked=String(phase===4);lid.dataset.closed=String(phase===2||phase===3);heat.dataset.heating=String(phase===3);heat.textContent=phase===3?"熱 ↑":"熱源";vapor.hidden=phase!==3;load.disabled=phase!==0;cover.disabled=phase!==1;warm.disabled=phase!==2;rest.disabled=phase!==3;progress.textContent=["中を観察しよう","米・水","ふたをした様子","熱が伝わる","炊き上がり（イメージ）"][phase]}
+ draw();
+}
+function icebox(stage,t){
+ stage.append(node("h3","氷で食べ物を冷やそう"));
+ const model=node("div",undefined,"mechanism");model.setAttribute("aria-hidden","true");
+ const box=node("div",undefined,"icebox-model"),top=node("div",undefined,"icebox-compartment"),bottom=node("div",undefined,"icebox-compartment"),ice=node("div",undefined,"icebox-block"),topLabel=node("strong","氷の段"),food=node("div",undefined,"icebox-food"),foodLabel=node("strong","食べ物の段"),flow=node("div","冷える様子","icebox-flow");
+ box.id="icebox-model";top.append(topLabel,ice);food.append(node("span","野菜"),node("span","飲み物"));bottom.append(foodLabel,food);box.append(top,flow,bottom);const meter=node("div",undefined,"icebox-meter");for(let i=0;i<3;i++)meter.append(node("span","○"));model.append(box,meter);stage.append(model);
+ let placed=false,amount=0,observed=0,done=false;
+ const progress=node("p","食べ物を入れよう","progress-text");progress.id="icebox-progress";const controls=node("div",undefined,"controls");
+ const load=button("食べ物を入れる","icebox-food",()=>{if(placed)return;placed=true;draw();status("氷を上の段に入れてみよう。");add.focus()});
+ const add=button("氷を入れる","icebox-add",()=>{if(!placed||amount>0||done)return;amount=3;if(observed>=3){done=true;draw();status("とけた氷は補充する必要があったんだね。");finish(t);el("restart").focus()}else{draw();status("氷が熱を受け取って、庫内が冷えるよ。");wait.focus()}});
+ const wait=button("時間がたった様子を見る","icebox-wait",()=>{if(amount<=0||done)return;amount--;observed++;draw();if(amount===0){status("氷がとけたね。冷やし続けるには補充しよう。");add.focus()}else{status("氷が少しずつとけているよ。")}});wait.className="primary";controls.append(load,add,wait);
+ stage.append(progress,controls,node("p","氷が熱を受け取ってとける仕組みを示す模型だよ。時間・温度・保存できる期間は実測ではないよ。食品の安全な保存方法を示すものではないよ。","model-label"));
+ function draw(){box.dataset.cooled=String(amount>0);box.dataset.ice=String(amount);top.dataset.cooling=String(amount>0);bottom.dataset.cooling=String(amount>0);ice.hidden=amount===0;ice.style.setProperty("--ice",String(.45+.55*amount/3));food.hidden=!placed;flow.textContent=amount>0?"庫内から氷へ熱が移る":"氷なし";Array.from(meter.children).forEach((s,i)=>{s.dataset.full=String(i<amount);s.textContent=i<amount?"氷 ●":"○"});load.disabled=placed||done;add.disabled=!placed||amount>0||done;add.textContent=observed>=3?"氷を補充する":"氷を入れる";wait.disabled=amount===0||done;progress.textContent=done?"補充できたよ":!placed?"食べ物を入れよう":amount>0?"氷の残り（イメージ）： "+amount+" / 3":observed>=3?"氷を補充しよう":"氷を入れよう"}
+ draw();
+}
+
 function render(){
  const t=selected,a=el("activity");a.replaceChildren();a.dataset.tool=t.id;const heading=node("h2",t.name);const f=node("figure");f.append(img(t),node("figcaption",t.name));const intro=node("div",undefined,"paper");intro.append(node("h3",t.action),node("p",t.intro));const exhibit=node("div",undefined,"exhibit");exhibit.append(f,intro);a.append(heading,exhibit);
- const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;const restart=button("もう一度","restart",()=>{render();const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone})[t.id](stage,t);
+ const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;const restart=button("もう一度","restart",()=>{render();const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone,kama,icebox})[t.id](stage,t);
 }render();updateMenu();
 </script></body></html>
