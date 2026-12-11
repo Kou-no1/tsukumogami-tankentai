@@ -202,7 +202,7 @@ async function main(){
     const zoom=page.getByRole("button",{name:"大きく観察する",exact:true});await zoom.click();assert(await page.locator("#zoom").isVisible());
     await click(page,"#zoomMore");assert.equal(await page.locator("#zoomMore").getAttribute("aria-pressed"),"true");
     await click(page,"#closeZoom");assert(!(await page.locator("#zoom").isVisible()));assert(await zoom.evaluate(el=>document.activeElement===el));
-    await page.locator("#detail .button-link").click();await page.waitForURL("**/worksheet.html?tool=sewing");
+    await page.locator('#detail .button-link[href="./worksheet.html?tool=sewing"]').click();await page.waitForURL("**/worksheet.html?tool=sewing");
     assert.match(await page.locator("#sheet h2").innerText(),/足踏みミシン/);
     assert.deepEqual(await readState(page),before,"observation and linked worksheet preserve save");
     await click(page,'#chapters button[data-chapter="1"]');await click(page,'#topics button[data-id="wash"]');
