@@ -609,8 +609,8 @@ nav{gap:8px}nav button{min-height:48px;font-size:16px}
  .home-hero{min-height:clamp(270px,43vw,475px);align-items:center;overflow:hidden;border:1px solid #b5935d;border-radius:18px}
  .home-hero::before{inset:10px;border-color:#dcb27777}
  .home-hero:after{background:linear-gradient(90deg,#080c1eea 0%,#080c1ed9 27%,#080c1e90 52%,#080c1e14 80%),linear-gradient(0deg,#080c1e9c,transparent 45%)}
- .home-hero .hero-text{max-width:min(100%,580px);padding:clamp(24px,5vw,60px);position:relative;z-index:3}
- .home-hero h1{font-size:clamp(31px,5.3vw,57px);line-height:1.25;letter-spacing:.065em;color:#fff1d4}
+ .home-hero .hero-text{max-width:min(100%,660px);padding:clamp(24px,4vw,48px);position:relative;z-index:3}
+ .home-hero h1{font-size:clamp(31px,4.8vw,54px);line-height:1.25;letter-spacing:.065em;color:#fff1d4}
  .home-hero .subtitle{font-size:clamp(16px,2.4vw,23px);color:#f4ca88}
  .home-hero .eyebrow{font-size:14px;color:#f4ca88}
  .home-hero .hero-text>p:last-child{font-size:clamp(16px,2vw,20px);color:#fff0d4;margin:12px 0 0;max-width:23em;text-shadow:0 2px 6px #050814}
@@ -628,15 +628,28 @@ nav{gap:8px}nav button{min-height:48px;font-size:16px}
  @media(max-width:600px){
   .home-hero{min-height:300px;align-items:end}
   .home-hero .hero-text{padding:20px 20px 24px;max-width:100%;padding-bottom:70px}
-  .home-hero h1{font-size:clamp(30px,7vw,42px)}
+  .home-hero h1{font-size:clamp(25px,7vw,42px)}
   .home-hero:after{background:linear-gradient(0deg,#080c1ef5 0%,#080c1ebd 36%,#080c1e24 78%),linear-gradient(90deg,#080c1e60,transparent)}
   .banner-control{right:14px;bottom:14px}
   .home-learn-grid{grid-template-columns:1fr}
  }
+ @media(max-width:600px) and (max-height:700px){
+  body:not(.bright) .top{padding:0 0 6px}
+  .home-hero{min-height:175px;align-items:center}
+  .home-hero .hero-text{padding:12px 14px 16px}
+  .home-hero .hero-text .eyebrow{font-size:12px}
+  .home-hero h1{font-size:clamp(23px,7vw,32px);line-height:1.25;letter-spacing:.035em}
+  .home-hero .subtitle{font-size:14px;margin:0}
+  .home-hero .hero-text>p:last-child{font-size:14px;line-height:1.4;margin:5px 0 0}
+  .home-hero:has(.banner-control:not([hidden])) .hero-text{padding-bottom:60px}
+  .banner-control{right:10px;bottom:10px;min-height:44px;font-size:12px;padding:5px 10px}
+  .home-entries{margin-top:10px;gap:10px}
+  .home-entries>h2{margin:0;font-size:20px}
+ }
  @media(prefers-reduced-motion:reduce){.banner-media video{display:none!important}}
  .calm .banner-media video{display:none!important}
 }
-</style></head><body><div class="shell"><header class="top"><button type="button" class="brand" data-view="home" aria-label="タイトルへ戻る">つくもがみ探検隊<small>忘れられた道具たち</small></button><nav aria-label="メニュー"><button data-view="museum">資料館</button><button data-view="map">探索</button><button data-view="book">図鑑</button><button data-view="friends">仲間</button><button data-view="settings">設定</button></nav></header><main id="app"></main><dialog id="art-viewer" aria-labelledby="art-viewer-title"><div class="art-viewer-head"><h2 id="art-viewer-title">イラストを大きく見る</h2><button type="button" data-art-viewer-close autofocus>閉じる</button></div><div class="art-viewer-stage" tabindex="0" aria-label="イラスト表示領域"><img id="art-viewer-image" alt=""></div><div class="art-viewer-actions" role="group" aria-label="表示倍率"><button type="button" data-art-scale="fit" aria-pressed="true">全体を見る</button><button type="button" data-art-scale="zoom" aria-pressed="false">拡大して見る</button></div><p class="note">拡大すると画像を上下左右に動かせるよ。学習用のイラストです。</p><p id="art-viewer-status" role="status"></p></dialog><footer>まなびたね · 全四章・終章 v1.0.0-rc.49　妖怪の名前と物語は創作です。</footer></div>
+</style></head><body><div class="shell"><header class="top"><button type="button" class="brand" data-view="home" aria-label="タイトルへ戻る">つくもがみ探検隊<small>忘れられた道具たち</small></button><nav aria-label="メニュー"><button data-view="museum">資料館</button><button data-view="map">探索</button><button data-view="book">図鑑</button><button data-view="friends">仲間</button><button data-view="settings">設定</button></nav></header><main id="app"></main><dialog id="art-viewer" aria-labelledby="art-viewer-title"><div class="art-viewer-head"><h2 id="art-viewer-title">イラストを大きく見る</h2><button type="button" data-art-viewer-close autofocus>閉じる</button></div><div class="art-viewer-stage" tabindex="0" aria-label="イラスト表示領域"><img id="art-viewer-image" alt=""></div><div class="art-viewer-actions" role="group" aria-label="表示倍率"><button type="button" data-art-scale="fit" aria-pressed="true">全体を見る</button><button type="button" data-art-scale="zoom" aria-pressed="false">拡大して見る</button></div><p class="note">拡大すると画像を上下左右に動かせるよ。学習用のイラストです。</p><p id="art-viewer-status" role="status"></p></dialog><footer>まなびたね · 全四章・終章 v1.0.0-rc.50　妖怪の名前と物語は創作です。</footer></div>
 <script>
 "use strict";
 // An app-level recovery link, not a replacement for server-side HTTPS enforcement.
@@ -1362,7 +1375,7 @@ function getBannerConfig(){
  return bannerConfigPromise;
 }
 function bannerMotionAllowed(){return !state.calm&&!bannerMotion.matches&&!navigator.connection?.saveData&&navigator.onLine&&!document.hidden}
-function stopBanner(){const v=app.querySelector(".banner-video");if(v){v.pause();v.removeAttribute("src");v.load()}}
+function stopBanner(){const v=app.querySelector(".banner-video");if(v&&v.hasAttribute("src")){v.pause();v.removeAttribute("src");v.load()}}
 async function syncBanner(){
  const host=app.querySelector(".home-hero"),media=host?.querySelector(".banner-media"),video=media?.querySelector("video"),poster=media?.querySelector("img"),control=host?.querySelector(".banner-control");
  if(!video||!control)return;
