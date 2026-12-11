@@ -188,6 +188,37 @@
 .kama-heat[data-warm=true]{background:#d8a263;color:#332b21}
 @media(prefers-reduced-motion:reduce){.domestic-diagram [data-part]{transition:none}}
 
+
+/* rc.57 — farm work: touch the soil and move a basket of goods. */
+.hoe-demo{position:relative;max-width:420px;margin:8px auto 16px;min-height:118px;padding:8px;background:#e1d3b7;border:2px solid #a38b65;border-radius:10px}
+.hoe-handle{position:absolute;left:18%;top:14px;width:64%;height:12px;background:#a57a4b;border:2px solid #745130;border-radius:7px;transform:rotate(24deg);transform-origin:left center}
+.hoe-blade{position:absolute;left:73%;top:52px;width:20%;height:46px;background:linear-gradient(110deg,#b2b8b2,#707a79);border:2px solid #515f5d;border-radius:6px 6px 4px 14px;transform:rotate(-23deg)}
+.hoe-part-label{position:absolute;z-index:1;padding:3px 6px;background:#fff0d4;border:1px solid #9f845a;border-radius:5px;color:#352b21;font-weight:bold;font-size:14px}
+.hoe-part-label.handle{top:2px;left:32%}.hoe-part-label.blade{bottom:3px;right:5%}
+.hoe-field{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px auto;max-width:420px}
+.hoe-field button.hoe-soil{min-width:0;min-height:105px;padding:8px 3px;display:grid;place-items:center;gap:5px;background:#b89a75;color:#2e241e;border:2px solid #7c5639}
+.hoe-field button.hoe-soil[data-turned=true]{background:#dfc6a0;color:#2b211b;opacity:1;border-color:#907047}
+.hoe-soil .soil-art{width:100%;height:42px;border-radius:5px;border:1px solid #785439;background:linear-gradient(170deg,#96754d 0 12%,#b3946b 13% 20%,#846343 21% 100%);position:relative;overflow:hidden}
+.hoe-soil[data-turned=true] .soil-art{background:repeating-linear-gradient(145deg,#6d4a2e 0 9px,#b78a60 10px 15px,#805437 16px 20px)}
+.hoe-soil strong{font-size:15px;line-height:1.45}
+.basket-model{max-width:410px;margin:10px auto 14px;padding:12px;background:#e5d7bb;color:#302923;border:2px solid #a68d67;border-radius:12px}
+.basket-route{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin-bottom:12px}
+.basket-route span{padding:8px 2px;border-radius:7px;border:1px solid #987b52;text-align:center;font-weight:bold}
+.basket-route span[data-current=true]{background:#fff4d9;border:2px solid #466e65}
+.basket-route b{font-size:24px}
+.basket-picture{display:flex;justify-content:center;align-items:center;min-height:154px;gap:5px}
+.basket-straps{display:flex;flex-direction:column;gap:12px;margin-right:-12px;z-index:1}
+.basket-straps i{width:35px;height:46px;border:6px solid #87633e;border-right:0;border-radius:60% 0 0 60%}
+.basket-weave{position:relative;min-width:0;width:68%;max-width:220px;min-height:140px;padding:16px 8px;display:flex;align-content:end;justify-content:center;flex-wrap:wrap;gap:6px;border:5px solid #88613c;border-radius:7px 7px 25% 25%;background:repeating-linear-gradient(0deg,transparent 0 8px,#916e46 9px 11px),repeating-linear-gradient(90deg,#cfb080 0 11px,#e1c693 12px 22px);box-shadow:inset 0 0 0 3px #e2c99a}
+.basket-weave span,.basket-unloaded span{font-weight:bold;padding:5px 7px;border:2px solid #817052;border-radius:6px;background:#fff0d0;color:#30271d}
+.basket-weave span[data-item=vegetable],.basket-unloaded span[data-item=vegetable]{background:#d6e5c4;border-color:#678366}
+.basket-weave span[data-item=wood],.basket-unloaded span[data-item=wood]{background:#d1ae82;border-color:#987149}
+.basket-weave span[data-item=grass],.basket-unloaded span[data-item=grass]{background:#e8dfab;border-color:#91884f}
+.basket-unloaded{min-height:46px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px;padding:5px;border:1px dashed #a78b62;border-radius:6px}
+.basket-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.basket-pick button{min-width:0;padding:9px 4px;min-height:55px}
+@media(max-width:360px){.hoe-field{gap:4px}.hoe-field button.hoe-soil{min-height:92px}.basket-pick{gap:4px}.basket-pick button{font-size:14px}}
+
 </style></head><body><main>
 <nav class="nav"><a href="./index.html">← 探検隊にもどる</a><a href="./observe.html">道具の観察室</a></nav>
 <h1>昔の道具を動かそう</h1><p>道具を選んで、動かしてみよう。</p><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
@@ -210,7 +241,9 @@ const tools=[
 {id:"kama",name:"羽釜（はがま）",action:"熱とつばの工夫",intro:"釜を支えるつばや、熱が伝わって米が炊けるしくみを調べよう。",fact:"羽釜のつばは、かまどに釜を安定させる工夫。下からの熱で米を炊き、人が火加減を見守った。電気炊飯器には加熱を自動で調整するものが多い。"},
 {id:"andon",name:"行灯（あんどん）",action:"明かりをくらべる",intro:"油の明かりと紙の覆いの工夫を見つけよう。",fact:"行灯には油皿の芯の火を紙で囲むものがあり、周りをやわらかく照らした。電気照明では油を用意せず、スイッチなどで明かりをつけられる。"},
 {id:"hibachi",name:"火鉢（ひばち）",action:"熱の広がりを見る",intro:"炭・灰・周囲への熱の伝わり方に注目しよう。",fact:"火鉢は灰の上で炭を燃やして暖をとる道具。炭を使う暖房は一酸化炭素中毒や火災のおそれがある。電気ストーブなどは炭を使わずに暖をとる。"},
-{id:"iron",name:"炭火アイロン",action:"熱としわをくらべる",intro:"中の熱が金属の底へ伝わるしくみを見つけよう。",fact:"炭火アイロンは中の炭の熱で金属の底を熱し、衣服のしわをのばす道具。電気アイロンには電気で加熱し温度を調節するものがある。"}];
+{id:"iron",name:"炭火アイロン",action:"熱としわをくらべる",intro:"中の熱が金属の底へ伝わるしくみを見つけよう。",fact:"炭火アイロンは中の炭の熱で金属の底を熱し、衣服のしわをのばす道具。電気アイロンには電気で加熱し温度を調節するものがある。"},
+{id:"hoe",name:"鍬（くわ）",action:"土をたがやす",intro:"柄と刃の工夫を見て、固まった土をたがやす仕事を体験しよう。",fact:"鍬は柄の先の刃で土を掘り起こす農具。形や用途はさまざまで、今も使われている。耕うん機などを使うと広い畑を効率よくたがやせる。"},
+{id:"basket",name:"背負いかご",action:"荷物を運ぶ",intro:"かごに荷物を入れ、肩ひもで背負って運ぶ工夫を見つけよう。",fact:"背負いかごは肩ひもで荷物を背負えるので、両手を使いやすい。農作物や薪などを運ぶ道具で、地域や用途で形・材料が違う。車や運搬機も利用される。"}];
 const el=id=>document.getElementById(id);
 function node(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n}
 function button(label,id,fn){const b=node("button",label);b.type="button";if(id)b.id=id;b.addEventListener("click",fn);return b}
@@ -444,8 +477,34 @@ function iron(stage,t){
  });
 }
 
+
+function hoe(stage,t){
+ stage.append(node("h3","土をたがやす工夫を見つけよう"));
+ const visual=node("div",undefined,"mechanism"),demo=node("div",undefined,"hoe-demo");demo.setAttribute("aria-hidden","true");
+ demo.append(node("div",undefined,"hoe-handle"),node("div",undefined,"hoe-blade"),node("span","柄","hoe-part-label handle"),node("span","刃","hoe-part-label blade"));
+ visual.append(demo,node("p","長い柄の先に土を掘り起こす刃があるよ。"));stage.append(visual);
+ const field=node("div",undefined,"hoe-field");field.setAttribute("role","group");field.setAttribute("aria-label","畑の3か所");
+ const progress=node("p","たがやした場所：0 / 3","progress-text");progress.id="hoe-progress";const turned=new Set(),cells=[];
+ function draw(){cells.forEach((b,i)=>{const ok=turned.has(i);b.dataset.turned=String(ok);b.disabled=ok;b.setAttribute("aria-label",(i+1)+"番目："+(ok?"たがやした土":"土をたがやす"));b.querySelector("strong").textContent=ok?"✓ たがやした土":"土をたがやす"});progress.textContent="たがやした場所："+turned.size+" / 3"}
+ for(let i=0;i<3;i++){const b=button("","hoe-soil-"+i,()=>{if(turned.has(i))return;turned.add(i);draw();status(turned.size===3?"全部たがやしたね！ 土を掘り起こす工夫を見つけたよ。":"固まった土がほぐれる様子だよ。");if(turned.size===3){finish(t);el("restart").focus()}else cells.find(x=>!x.disabled)?.focus()});b.className="hoe-soil";const art=node("span",undefined,"soil-art");art.setAttribute("aria-hidden","true");b.append(art,node("strong","土をたがやす"));cells.push(b);field.append(b)}
+ stage.append(field,progress,node("p","畑の3か所を押すと土の様子が変わるよ。回数や土の状態は実測ではないよ。実物の刃には触れず、大人と安全に観察しよう。","model-label"));draw();
+}
+function basket(stage,t){
+ stage.append(node("h3","かごで荷物を運んでみよう"));
+ const visual=node("div",undefined,"basket-model"),route=node("div",undefined,"basket-route"),farm=node("span","畑"),home=node("span","家"),picture=node("div",undefined,"basket-picture"),straps=node("div",undefined,"basket-straps"),weave=node("div",undefined,"basket-weave"),unloaded=node("div",undefined,"basket-unloaded");visual.id="basket-model";visual.setAttribute("aria-hidden","true");
+ route.append(farm,node("b","→"),home);straps.append(node("i"),node("i"));picture.append(straps,weave);visual.append(route,picture,node("p","編んだかごと肩ひも（イメージ）","model-label"),unloaded);stage.append(visual);
+ const items=[{id:"vegetable",name:"野菜"},{id:"wood",name:"薪（まき）"},{id:"grass",name:"草"}],loaded=new Set();let arrived=false,done=false;
+ const progress=node("p","かごに荷物を入れよう","progress-text");progress.id="basket-progress";
+ const picks=node("div",undefined,"basket-pick"),controls=node("div",undefined,"controls"),keys=[];
+ for(const item of items){const b=button(item.name+"を入れる","basket-"+item.id,()=>{if(arrived||loaded.has(item.id))return;loaded.add(item.id);draw();status(loaded.size===items.length?"荷物がそろったね。背負って運ぶ様子を見よう。":"かごに荷物が入ったよ。");if(loaded.size===items.length)carry.focus();else keys.find(k=>!k.disabled)?.focus()});keys.push(b);picks.append(b)}
+ const carry=button("背負って運ぶ","basket-carry",()=>{if(arrived||loaded.size!==items.length)return;arrived=true;draw();status("家に着いたよ。肩ひもがあると両手を使いやすいね。");empty.focus()});carry.className="primary";
+ const empty=button("荷物をおろす","basket-empty",()=>{if(!arrived||done)return;done=true;draw();status("背負いかごで荷物を運ぶ工夫を見つけたね！");finish(t);el("restart").focus()});controls.append(carry,empty);stage.append(progress,picks,controls,node("p","運ぶ仕事を表す簡略模型。荷物の量・重さ・安全に運べる限界を示すものではないよ。実物は無理に背負わず観察しよう。","model-label"));
+ function draw(){visual.dataset.arrived=String(arrived);farm.dataset.current=String(!arrived);home.dataset.current=String(arrived);weave.replaceChildren();unloaded.replaceChildren();for(const item of items){if(!loaded.has(item.id))continue;const piece=node("span",item.name);piece.dataset.item=item.id;(done?unloaded:weave).append(piece)}keys.forEach((b,i)=>{b.disabled=arrived||loaded.has(items[i].id);b.textContent=(loaded.has(items[i].id)?"✓ ":"")+items[i].name+"を入れる"});carry.disabled=arrived||loaded.size!==items.length;empty.disabled=!arrived||done;progress.textContent=done?"運び終えたよ":arrived?"家に着いたよ。荷物をおろそう。":"荷物："+loaded.size+" / 3"}
+ draw();
+}
+
 function render(){
  const t=selected,a=el("activity");a.replaceChildren();a.dataset.tool=t.id;const heading=node("h2",t.name);const f=node("figure");f.append(img(t),node("figcaption",t.name));const intro=node("div",undefined,"paper");intro.append(node("h3",t.action),node("p",t.intro));const exhibit=node("div",undefined,"exhibit");exhibit.append(f,intro);a.append(heading,exhibit);
- const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;const restart=button("もう一度","restart",()=>{render();const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone,senba,thresh,icebox,kama,andon,hibachi,iron})[t.id](stage,t);
+ const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;const restart=button("もう一度","restart",()=>{render();const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone,senba,thresh,icebox,kama,andon,hibachi,iron,hoe,basket})[t.id](stage,t);
 }render();updateMenu();
 </script></body></html>
