@@ -74,6 +74,42 @@
 @keyframes needle-vibration{50%{transform:translateY(1px)}}
 @media(prefers-reduced-motion:reduce){.tomi-wheel,.gram-arm{transition:none}.gram-deck[data-playing=true] .gram-record,.gram-deck[data-playing=true] .gram-arm::after{animation:none}}
 
+
+/* rc.54: large controls, illustrative mechanisms, no external connections. */
+@media(min-width:541px){.menu{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sew-model{position:relative;margin:12px auto;max-width:460px}
+.sew-head{position:relative;height:90px;margin:0 12px;border:3px solid #594334;background:#343c3a;border-radius:16px 18px 7px 7px;color:#f5e6c5}
+.sew-head strong{display:block;text-align:center;padding:12px 48px 0 12px}
+.sew-headwheel{position:absolute;width:52px;height:52px;right:9px;top:15px;border:5px solid #b9a37b;border-radius:50%;background:conic-gradient(#625044 0deg 12deg,#b9a37b 12deg 16deg,#625044 16deg 90deg,#b9a37b 90deg 94deg,#625044 94deg 180deg,#b9a37b 180deg 184deg,#625044 184deg 270deg,#b9a37b 270deg 274deg,#625044 274deg 360deg);transform:rotate(var(--sew-angle,0deg));transition:transform .35s}
+.sew-needle{position:absolute;width:8px;height:27px;left:22%;top:84px;background:#69645a;border:1px solid #423a30;border-radius:0 0 5px 5px;transform:translateY(0)}
+.sew-model[data-step] .sew-needle{animation:sew-stitch .38s ease-in-out}
+@keyframes sew-stitch{0%,100%{transform:translateY(0)}50%{transform:translateY(11px)}}
+.sew-cloth{min-height:62px;margin:25px 6px 0;padding:12px;background:#ceb5a6;border:2px solid #9c7c6a;border-radius:5px}
+.sew-stitches{display:flex;justify-content:space-around;align-items:center;height:30px;gap:6px}
+.sew-stitches span{width:18%;height:5px;border-radius:3px;background:#5b493a}
+.sew-stitches span[data-made=false]{background:transparent;border:1px dashed #886c60}
+.sew-table{height:11px;background:#a17c49;border:2px solid #66482e}
+.sew-drive{position:relative;height:118px;margin:0 24px;border:3px solid #655344;border-top:0}
+.sew-belt{position:absolute;right:23px;top:-8px;width:14px;height:92px;border:3px solid #53453b;border-radius:9px;transform:rotate(-11deg)}
+.sew-wheel{position:absolute;right:11px;top:24px;width:66px;height:66px;border-radius:50%;border:6px solid #605244;background:conic-gradient(#aa9169 0deg 35deg,#5d5143 35deg 45deg,#aa9169 45deg 125deg,#5d5143 125deg 135deg,#aa9169 135deg 215deg,#5d5143 215deg 225deg,#aa9169 225deg 305deg,#5d5143 305deg 315deg,#aa9169 315deg 360deg);transform:rotate(var(--sew-angle,0deg));transition:transform .35s}
+.sew-pedal{position:absolute;left:7px;bottom:15px;width:52%;height:27px;border:3px solid #6a5140;background:#bba17c;border-radius:6px;transform:rotate(-8deg);transition:transform .25s}
+.sew-model[data-direction=back] .sew-pedal{transform:rotate(8deg)}
+.sew-drive-label{position:absolute;top:15px;left:6px;width:52%;font-size:14px;overflow-wrap:anywhere}
+.phone-model{margin:12px auto;max-width:400px;background:#292c32;border:3px solid #9b805c;border-radius:22px;padding:12px;color:#f8ead1}
+.phone-receiver{min-height:48px;width:84%;margin:auto;display:block;border-radius:32px;background:#353a40;border:2px solid #a08c75;box-shadow:0 4px 3px #100f10;color:#f8ead1}
+.phone-model[data-lifted=true] .phone-receiver{background:#f0d5a6;color:#292522;border-color:#f6dfa9}
+.phone-dial-model{position:relative;margin:10px auto;width:min(100%,320px);aspect-ratio:1;border-radius:50%;border:2px solid #9f967e;background:#1a1e23}
+.phone-rotor{position:absolute;inset:5%;border-radius:50%;border:2px solid #a79b7d;background:radial-gradient(circle,#373a3c 0 30%,#aaa190 31% 34%,#54504a 35% 100%);pointer-events:none}
+.phone-rotor span{position:absolute;width:13%;aspect-ratio:1;border:2px solid #aaa08e;border-radius:50%;background:#242528;transform:translate(-50%,-50%)}
+.phone-dial-model button{position:absolute;transform:translate(-50%,-50%);width:16%;min-width:44px;max-width:53px;aspect-ratio:1;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;line-height:1;color:#30291e;background:#f1dfb8;border:2px solid #ae986d;font-size:20px}
+.phone-dial-model button:disabled{opacity:.62}
+.phone-dial-model button:not(:disabled):hover{color:#292522;background:#ffe0a2}
+.phone-model .phone-stop{position:absolute;width:15px;height:30px;border-radius:4px;background:#d4bc91;right:8%;bottom:18%;transform:rotate(-34deg);pointer-events:none}
+.phone-model output{display:block;min-height:48px;font-size:25px;letter-spacing:.14em;font-variant-numeric:tabular-nums;text-align:center;padding:6px}
+.phone-model .phone-practice{text-align:center;margin:7px 0;font-weight:bold}
+@media(max-width:360px){.phone-model{padding:3px;border-width:2px}.phone-dial-model{width:100%}}
+@media(prefers-reduced-motion:reduce){.sew-headwheel,.sew-wheel,.sew-pedal{transition:none}.sew-model[data-step] .sew-needle{animation:none}}
+
 </style></head><body><main>
 <nav class="nav"><a href="./index.html">← 探検隊にもどる</a><a href="./observe.html">道具の観察室</a></nav>
 <h1>昔の道具を動かそう</h1><p>道具を選んで、動かしてみよう。</p><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
@@ -87,7 +123,9 @@ const tools=[
 {id:"mill",name:"石臼",action:"回す",intro:"上の石を回すと、石の間で穀物がすりつぶされるよ。",fact:"ひき臼は上の石を回して穀物などを粉にする道具。現在は動力を使う製粉機などもある。石臼も用途に応じて使われる。"},
 {id:"abacus",name:"そろばん",action:"玉を動かす",intro:"五玉と一玉を動かして、十の位と一の位で数を作ろう。",fact:"そろばんは中央のはりに寄せた玉で数を表し、位ごとに計算する道具。電卓では数字や記号のキーで計算できる。そろばんも今なお使われている。"},
 {id:"tomi",name:"唐箕（とうみ）",action:"風を起こす",intro:"ハンドルを回して風を起こし、もみと軽いくずを分けよう。",fact:"唐箕は風を利用して穀物を選別する道具。重さや風の受け方の違いで、穀物と軽いくずを分ける。現在は動力で動く選別機も使われている。"},
-{id:"gramophone",name:"蓄音機（ちくおんき）",action:"音のしくみ",intro:"ぜんまいを巻き、回るレコードに針をのせる機械式蓄音機のしくみを体験しよう。",fact:"機械式蓄音機では、レコードのみぞを針でたどり、振動を音にして聞いた。ラッパの形などで音を伝えた。電気を使う再生機やデジタル再生など、音を聞く方法も変化した。"}];
+{id:"gramophone",name:"蓄音機（ちくおんき）",action:"音のしくみ",intro:"ぜんまいを巻き、回るレコードに針をのせる機械式蓄音機のしくみを体験しよう。",fact:"機械式蓄音機では、レコードのみぞを針でたどり、振動を音にして聞いた。ラッパの形などで音を伝えた。電気を使う再生機やデジタル再生など、音を聞く方法も変化した。"},
+{id:"sewing",name:"足踏みミシン",action:"ペダルを動かす",intro:"足の力がベルトや車輪を通って、針を動かすしくみを見つけよう。",fact:"足踏みミシンは足でペダルを動かして、車輪やベルトを通じて針などを動かし、布をぬう道具。電気で動くミシンも広まった。"},
+{id:"phone",name:"黒電話",action:"ダイヤルを回す",intro:"受話器を上げ、練習番号をダイヤルで一つずつ入力してみよう。",fact:"ダイヤル式の黒電話は、数字の穴に指を入れて円盤を回し、元に戻る動きで番号を入力した。プッシュ式電話や携帯電話など、番号を入力する方法も変化した。"}];
 const el=id=>document.getElementById(id);
 function node(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n}
 function button(label,id,fn){const b=node("button",label);b.type="button";if(id)b.id=id;b.addEventListener("click",fn);return b}
@@ -195,8 +233,42 @@ function gramophone(stage,t){
  draw();
 }
 
+
+function sewing(stage,t){
+ stage.append(node("h3","足の力はどこに伝わる？"));
+ const model=node("div",undefined,"mechanism sew-model");model.id="sew-model";model.setAttribute("aria-hidden","true");
+ const head=node("div",undefined,"sew-head"),wheel=node("div",undefined,"sew-headwheel"),needle=node("div",undefined,"sew-needle");head.append(node("strong","針を動かす"),wheel,needle);
+ const cloth=node("div",undefined,"sew-cloth"),stitches=node("div",undefined,"sew-stitches");for(let i=0;i<4;i++)stitches.append(node("span"));cloth.append(stitches);
+ const table=node("div",undefined,"sew-table"),drive=node("div",undefined,"sew-drive");drive.append(node("span","ベルトと車輪","sew-drive-label"),node("div",undefined,"sew-belt"),node("div",undefined,"sew-wheel"),node("div",undefined,"sew-pedal"));model.append(head,cloth,table,drive);stage.append(model);
+ let count=0,last="back";
+ const progress=node("p","足の動き：0 / 4","progress-text");progress.id="sew-progress";
+ const controls=node("div",undefined,"controls");
+ const front=button("ペダルの前をふむ","sew-front",()=>press("front")),back=button("ペダルの後ろをふむ","sew-back",()=>press("back"));controls.append(front,back);stage.append(progress,controls,node("p","ペダル → 車輪・ベルト → 針の動きを表す簡略模型。回数やぬい目は体験用。実物の針・回転部分にはさわらないよ。","model-label"));
+ function draw(){model.dataset.direction=last;model.style.setProperty("--sew-angle",count*160+"deg");Array.from(stitches.children).forEach((s,i)=>s.dataset.made=String(i<count));front.disabled=count>=4||last==="front";back.disabled=count>=4||last==="back";progress.textContent="足の動き："+count+" / 4"+(count===4?" ・ 体験完了":"")}
+ function press(direction){if(count>=4||last===direction)return;last=direction;count++;delete model.dataset.step;void needle.offsetWidth;model.dataset.step=String(count);draw();if(count===4){status("足の力が車輪やベルトを通って針に伝わったね！");finish(t);el("restart").focus()}else{status("足の動きで車輪が回り、針が動くしくみだよ。");(direction==="front"?back:front).focus()}}
+ draw();
+}
+function phone(stage,t){
+ stage.append(node("h3","ダイヤル電話で練習しよう"));
+ const model=node("div",undefined,"phone-model");model.id="phone-model";
+ const receiver=button("受話器を上げる","phone-lift",()=>{if(lifted||done)return;lifted=true;draw();status("練習番号を一つずつ選ぼう。");digits[0].focus()});receiver.className="phone-receiver";model.append(receiver,node("p","れんしゅう番号：1・2・3","phone-practice"));
+ const dial=node("div",undefined,"phone-dial-model");dial.setAttribute("role","group");dial.setAttribute("aria-label","ダイヤルの数字");
+ const rotor=node("div",undefined,"phone-rotor");rotor.setAttribute("aria-hidden","true");dial.append(rotor);
+ const digits=[],numbers=[1,2,3,4,5,6,7,8,9,0],angle=i=>-55-i*27;
+ function pos(n,a,r){const rad=a*Math.PI/180;n.style.left=(50+r*Math.cos(rad))+"%";n.style.top=(50+r*Math.sin(rad))+"%"}
+ numbers.forEach((n,i)=>{const hole=node("span");pos(hole,angle(i),37);rotor.append(hole);const b=button(String(n),"phone-digit-"+n,()=>pick(n,i));b.setAttribute("aria-label",n+" のダイヤルを回す");pos(b,angle(i),42);digits.push(b);dial.append(b)});
+ const stopMark=node("span",undefined,"phone-stop");stopMark.setAttribute("aria-hidden","true");dial.append(stopMark);model.append(dial);const output=node("output","―");output.id="phone-number";output.setAttribute("aria-label","選んだ数字");model.append(output);stage.append(model);
+ let lifted=false,number="",correct=false,done=false;
+ const controls=node("div",undefined,"controls");
+ const hang=button("受話器をもどす","phone-hang",()=>{if(!lifted||done)return;lifted=false;if(correct){done=true;draw();status("番号を入れて受話器をもどせたね！");finish(t);el("restart").focus()}else{number="";draw();status("受話器を上げて、もう一度ためそう。");receiver.focus()}});
+ const clear=button("番号をやり直す","phone-clear",()=>{if(!lifted||done)return;number="";correct=false;draw();status("1・2・3を一つずつ選ぼう。");digits[0].focus()});controls.append(clear,hang);stage.append(controls,node("p","数字を押すと円盤が回って戻る簡略模型。実物の寸法や数字の位置・速度は正確に再現していないよ。電話はかからず、数字の保存・送信もしないよ。","model-label"),link("実物資料を見る（文化遺産オンライン・通信が必要）","https://online.bunka.go.jp/heritages/detail/274016"));
+ function draw(){model.dataset.lifted=String(lifted);receiver.textContent=lifted?"受話器を上げたよ":done?"受話器をもどしたよ":"受話器を上げる";receiver.disabled=lifted||done;digits.forEach(b=>b.disabled=!lifted||done||number.length>=3);output.textContent=number||"―";hang.disabled=!lifted||done;clear.disabled=!lifted||done||!number}
+ function pick(n,i){if(!lifted||done||number.length>=3)return;number+=String(n);correct=number==="123";for(const animation of rotor.getAnimations?.()||[])animation.cancel();if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches&&typeof rotor.animate==="function"){const turn=(32-angle(i)+360)%360;rotor.animate([{transform:"rotate(0deg)"},{transform:"rotate("+turn+"deg)",offset:.42},{transform:"rotate(0deg)"}],{duration:400+turn,easing:"ease-in-out"})}draw();if(number.length===3){status(correct?"練習番号がそろったね。受話器をもどそう。":"番号がちがうよ。やり直してみよう。");(correct?hang:clear).focus()}else{status("次の数字を選ぼう。")}}
+ draw();
+}
+
 function render(){
  const t=selected,a=el("activity");a.replaceChildren();a.dataset.tool=t.id;const heading=node("h2",t.name);const f=node("figure");f.append(img(t),node("figcaption",t.name));const intro=node("div",undefined,"paper");intro.append(node("h3",t.action),node("p",t.intro));const exhibit=node("div",undefined,"exhibit");exhibit.append(f,intro);a.append(heading,exhibit);
- const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;const restart=button("もう一度","restart",()=>{render();const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,nav);({slate,wash,mill,abacus,tomi,gramophone})[t.id](stage,t);
+ const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;const restart=button("もう一度","restart",()=>{render();const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone})[t.id](stage,t);
 }render();updateMenu();
 </script></body></html>
