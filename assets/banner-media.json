@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "enabled": true,
+  "poster": "assets/tsukumogami-banner-poster.webp",
+  "video": "assets/tsukumogami-banner-web.mp4",
+  "posterSha256": "7b3778cad65def9e1f8110fd67b66ca4aff41a22b8f83a6e6620e70b3e62f2d9",
+  "videoSha256": "9f639116af082d4da39bef89176094afd6eaee1acaf6e5c00acb3c167fa1b9d7"
+}

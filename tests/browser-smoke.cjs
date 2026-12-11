@@ -7,7 +7,7 @@ const {createHash}=require("node:crypto");
 const {chromium} = require("playwright");
 const root = path.resolve(__dirname, ".."), prefix="/tsukumogami-tankentai/";
 const output=path.join(root,"artifacts","browser-smoke");
-const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".json":"application/json",".webmanifest":"application/manifest+json",".svg":"image/svg+xml",".png":"image/png",".webp":"image/webp"};
+const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".json":"application/json",".webmanifest":"application/manifest+json",".svg":"image/svg+xml",".png":"image/png",".webp":"image/webp",".mp4":"video/mp4"};
 // Explicit origin fault injection: Chromium's page offline emulation need not block worker-owned fetches.
 const blockedPaths=new Set(),blockedHits=new Map();let servedWorker=null;
 const server=http.createServer(async(req,res)=>{
@@ -42,7 +42,7 @@ async function checkActionCards(page,selector,n,label){
 async function main(){
  await fs.mkdir(output,{recursive:true});
  const production=JSON.parse(await fs.readFile(path.join(root,"assets","manifest.json"),"utf8"));
- assert.equal(production.version,1);assert.equal(production.assets.length,129,"106 classic assets and 23 modern images");
+ assert.equal(production.version,1);const timelineArt=["twin-washer","oil-lamp","push-phone","electric-fridge","well-bucket","hand-pump","water-tap"].map(id=>"assets/tool-"+id+".webp");const installedTimelineArt=timelineArt.filter(p=>production.assets.includes(p)).length;assert.equal(installedTimelineArt,7,"all seven timeline illustrations must be registered");assert.equal(production.assets.length,129+installedTimelineArt,"existing 129 plus complete timeline set");
  const modernIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","brush","randoseru","kendama","otedama","phone","tv","gramophone","chabudai","icebox","radio","sewing"];for(const id of modernIds)assert(production.assets.includes("assets/modern-"+id+".webp"),"modern artwork "+id);
  assert(!production.assets.includes("assets/modern-abacus.webp"),"unapproved calculator illustration must not be published");
  const restoredIds=["kama","wash","hibachi","andon","iron","senba","tomi","mill","hoe","basket","thresh","slate","abacus","brush","randoseru","kendama","otedama","phone","tv","gramophone","chabudai","icebox","radio","sewing"];
@@ -62,6 +62,168 @@ async function main(){
  const url="http://127.0.0.1:"+server.address().port+prefix;
  const browser=await chromium.launch({headless:true});
  try{
+
+  // Master v2.7: classroom route, printable worksheets, museum editing, and offline access.
+  {
+   const context=await browser.newContext({viewport:{width:320,height:720},locale:"ja-JP"});
+   const page=await context.newPage(),errors=[];page.on("pageerror",err=>errors.push(String(err)));
+   const decodeSheet=()=>page.locator("#sheet img").evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>i.decode()));return imgs.every(i=>i.naturalWidth>0)});
+   const pdf=async name=>{const file=path.join(output,name+".pdf"),bytes=await page.pdf({path:file,preferCSSPageSize:true,printBackground:false});assert.equal((bytes.toString("latin1").match(/\/Type\s*\/Page\b/g)||[]).length,1,name+" should be one A4 page");};
+   try{
+    await page.goto(url);await waitFor(page,()=>!!navigator.serviceWorker.controller&&typeof swRequest==="function");
+    const before=await readState(page);
+    assert.equal(await page.locator(".home-learn-grid a.action-card").count(),4);
+    assert.equal(await page.locator(".home-hero .banner-media video").count(),1);
+    await fit(page,"cinematic home at 320px");
+    const bannerConfig=JSON.parse(await fs.readFile(path.join(root,"assets/banner-media.json"),"utf8"));
+    assert.equal(bannerConfig.enabled,true,"published banner must be enabled");
+    for(const [p,digest] of [[bannerConfig.poster,bannerConfig.posterSha256],[bannerConfig.video,bannerConfig.videoSha256]])assert.equal(createHash("sha256").update(await fs.readFile(path.join(root,p))).digest("hex"),digest,"approved banner bytes "+p);
+    await page.waitForFunction(()=>{const p=document.querySelector(".banner-poster");return p&&!p.hidden&&p.complete&&p.naturalWidth>0});
+    const video=page.locator(".banner-video");
+    assert(await video.evaluate(v=>v.muted&&v.loop&&v.playsInline));
+    const supportsVideo=await video.evaluate(v=>!!v.canPlayType('video/mp4; codecs="avc1.42E01E"'));
+    if(supportsVideo){
+      await page.waitForFunction(()=>{const v=document.querySelector(".banner-video");return v&&v.readyState>=2&&!v.paused&&v.currentTime>0});
+      await page.locator(".banner-control").click();await page.waitForFunction(()=>document.querySelector(".banner-video")?.paused);
+      assert(await page.locator(".banner-poster").isVisible());
+      await page.locator(".banner-control").click();await page.waitForFunction(()=>!document.querySelector(".banner-video")?.paused);
+      console.log("PASS supplied MP4 playback, pause, resume");
+    }else{console.log("NOTE H.264 unsupported in this browser; static poster remains available")}
+    await page.emulateMedia({reducedMotion:"reduce"});
+    assert(await page.locator(".banner-video").isHidden());
+    await page.waitForFunction(()=>document.querySelector(".banner-video")?.paused);
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    // Inject a media failure without altering the valid poster or learning record.
+    await page.locator(".banner-video").evaluate(v=>v.dispatchEvent(new Event("error")));
+    assert(await page.locator(".banner-control").isHidden());
+    assert(await page.locator(".banner-poster").isVisible());
+    assert.deepEqual(await readState(page),before,"banner controls preserve learning record");
+    const prepared=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));
+    assert.equal(prepared.ok,true);
+    await page.locator('a.worksheet-entry[href="./worksheet.html"]').click();await page.waitForURL("**/worksheet.html");
+    assert.equal(await page.locator("#compareMode").getAttribute("aria-pressed"),"true");
+    let count=0;
+    for(let chapter=1;chapter<=4;chapter++){
+     await click(page,'#chapters button[data-chapter="'+chapter+'"]');
+     const ids=await page.locator("#topics button").evaluateAll(b=>b.map(x=>x.dataset.id));
+     for(const id of ids){
+      await click(page,'#topics button[data-id="'+id+'"]');await click(page,"#student");assert(await decodeSheet());await fit(page,"worksheet "+id);
+      assert.equal(await page.locator("#sheet .lines").count(),3);
+      await click(page,"#teacher");assert.equal(await page.locator("#sheet .answer").count(),3);
+      if(id==="abacus"){assert.equal(await page.locator(".calc span").count(),16);assert.equal(await page.locator("#sheet img").count(),1)}
+      count++;
+     }
+    }
+    assert.equal(count,24);
+    await click(page,"#student");await click(page,"#timelineMode");
+    for(let j=0;j<6;j++){
+     await click(page,'#timelineTopics button[data-index="'+j+'"]');assert.equal(await page.locator("#sheet figure").count(),3);assert(await decodeSheet());await fit(page,"timeline "+j);
+     const expectedImages=installedTimelineArt===7?3:[2,2,3,2,2,0][j];assert.equal(await page.locator("#sheet img").count(),expectedImages,"timeline image count "+j);assert.equal(await page.locator("#sheet .process-diagram").count(),3-expectedImages,"timeline fallback count "+j);
+     await click(page,"#teacher");assert.equal(await page.locator("#sheet .answer").count(),2);await click(page,"#student");
+    }
+    assert.equal(await page.locator("#sheet .process-diagram").count(),installedTimelineArt===7?0:3,"water illustrations or concept diagrams");assert.equal(await page.locator("#sheet img").count(),installedTimelineArt===7?3:0,"water image count");
+    await click(page,"#cardMode");assert.equal(await page.locator("#cardMode").getAttribute("aria-pressed"),"true");
+    let totalCards=0;
+    for(let j=1;j<=4;j++){
+     await click(page,'#cardTopics button[data-chapter="'+j+'"]');const expected=[5,6,6,7][j-1];assert.equal(await page.locator(".tool-cut-card").count(),expected);
+     assert.equal(await page.locator("#sheet img").count(),expected);assert(await decodeSheet());await fit(page,"tool cards "+j);
+     assert.equal(await page.locator(".card-purpose").count(),expected*2);
+     await click(page,"#teacher");assert.equal(await page.locator(".card-purpose").count(),expected);await click(page,"#student");totalCards+=expected;
+    }
+    assert.equal(totalCards,24);
+    await click(page,"#lifeMapMode");assert.equal(await page.locator("#lifeMapMode").getAttribute("aria-pressed"),"true");
+    for(let j=0;j<4;j++){
+     await click(page,'#lifeMapTopics button[data-index="'+j+'"]');assert.equal(await page.locator(".life-map-row").count(),3);
+     assert.equal(await page.locator("#sheet .lines").count(),2);assert(await decodeSheet());await fit(page,"life map "+j);
+     assert.equal(await page.locator("#sheet img").count(),j===2?5:6);
+     await click(page,"#teacher");assert.equal(await page.locator("#sheet .answer").count(),2);await click(page,"#student");
+    }
+    await click(page,"#museumMode");assert.equal(await page.locator("#sheet .museum-card").count(),3);
+    await click(page,"#museumClear");assert.equal(await page.locator("#sheet .museum-blank").count(),3);
+    await click(page,'#museumTools button[data-museum-id="wash"]');
+    await click(page,'#museumTools button[data-museum-id="kama"]');
+    await click(page,'#museumTools button[data-museum-id="andon"]');
+    assert.equal(await page.locator("#museumCount").innerText(),"展示 3 / 3");
+    assert(await page.locator('#museumTools button[data-museum-id="hibachi"]').isDisabled());
+    await page.locator("#sheet textarea").first().fill("板のぎざぎざを観察した。<em>記録</em>");
+    assert.equal(await page.locator(".museum-print-note").first().textContent(),"板のぎざぎざを観察した。<em>記録</em>");
+    assert.equal(await page.locator(".museum-print-note em").count(),0,"notes stay plain text");
+    await click(page,"#teacher");assert.equal(await page.locator("#sheet .answer").count(),6);await click(page,"#student");
+    assert.equal(await page.locator("#sheet textarea").first().inputValue(),"板のぎざぎざを観察した。<em>記録</em>");
+    await fit(page,"museum 320");
+    await page.setViewportSize({width:768,height:1024});await decodeSheet();await shot(page,"worksheet-museum");await pdf("worksheet-museum-student");
+    await click(page,"#teacher");await pdf("worksheet-museum-teacher");
+    await click(page,"#compareMode");await click(page,'#chapters button[data-chapter="1"]');await click(page,'#topics button[data-id="wash"]');await click(page,"#student");await decodeSheet();await pdf("worksheet-compare-student");await click(page,"#teacher");await pdf("worksheet-compare-teacher");
+    await click(page,"#timelineMode");await click(page,'#timelineTopics button[data-index="2"]');await click(page,"#student");await decodeSheet();await pdf("worksheet-timeline-student");await click(page,"#teacher");await pdf("worksheet-timeline-teacher");
+    await click(page,"#lifeMapMode");await click(page,'#lifeMapTopics button[data-index="0"]');await click(page,"#student");await decodeSheet();await pdf("worksheet-lifemap-student");await click(page,"#teacher");await pdf("worksheet-lifemap-teacher");
+    await click(page,"#cardMode");await click(page,'#cardTopics button[data-chapter="4"]');await click(page,"#student");await decodeSheet();await pdf("worksheet-cards-student");await click(page,"#teacher");await pdf("worksheet-cards-teacher");
+    await click(page,"#timelineMode");await click(page,'#timelineTopics button[data-index="5"]');await click(page,"#student");await pdf("worksheet-water-student");await click(page,"#teacher");await pdf("worksheet-water-teacher");
+    await context.setOffline(true);await page.reload();await waitFor(page,()=>document.querySelector("#sheet h2")?.textContent.includes("羽釜"));assert(await decodeSheet());assert.deepEqual(await readState(page),before,"worksheet does not modify the existing save");
+    // New standalone practice uses the same cached assets and never writes learning progress.
+    await page.locator('a[href="./practice.html"]').click();await page.waitForURL("**/practice.html");
+    assert.equal(await page.locator("#scene-menu button").count(),6);
+    for(const [i,id] of ["wash","slate","phone","basket","icebox","otedama"].entries()){
+     await click(page,'#scene-menu button[data-scene="'+id+'"]');
+     assert.equal(await page.locator("#activity .pair img").count(),2);
+     assert(await page.locator("#activity .pair img").evaluateAll(async imgs=>{await Promise.all(imgs.map(im=>im.decode()));return imgs.every(im=>im.naturalWidth>0)}));
+     await page.setViewportSize({width:320,height:720});await fit(page,"practice "+id);
+     assert.equal(await page.locator(".steps .step-text small").count(),0,"no answer hints by default");
+     await click(page,"#step-hint");assert.equal(await page.locator(".steps .step-text small").count(),3,"optional process hints");
+     await click(page,'#step-2');assert.match(await page.locator(".feedback").innerText(),/もう一度/);
+     assert.equal(await page.locator(".progress .done").count(),0);
+     for(let n=0;n<3;n++){await click(page,"#step-"+n);assert.equal(await page.locator(".progress .done").count(),n+1)}
+     const answer=[1,2,0,1,2,0][i];await click(page,"#quiz-"+((answer+1)%3));assert.equal(await page.locator("#result-heading").count(),0);
+     await click(page,"#quiz-"+answer);assert(await page.locator("#result-heading").isVisible());assert.equal(await page.locator("#activity .complete").count(),0);
+     assert.equal(await page.locator("#activity").evaluate(el=>el.classList.contains("complete")),true);
+     assert.match(await page.locator('#scene-menu button[data-scene="'+id+'"] .scene-progress').innerText(),/体験済み/);
+     if(i===0){await click(page,"#next-practice");assert.equal(await page.locator('#scene-menu button[aria-pressed="true"]').getAttribute("data-scene"),"slate");assert(await page.locator("#activity h2").evaluate(e=>document.activeElement===e));await click(page,'#scene-menu button[data-scene="wash"]');for(let n=0;n<3;n++)await click(page,"#step-"+n);await click(page,"#quiz-1")}
+     if(i===5){assert(await page.locator("#practice-complete").isVisible());assert.equal(await page.locator("#next-practice").count(),0)}
+     await page.getByRole("button",{name:"もう一度",exact:true}).click();assert.equal(await page.locator(".progress .done").count(),0);
+    }
+    assert.match(await page.locator("#session-progress").innerText(),/6 \/ 6/);
+    assert.deepEqual(await readState(page),before,"practice does not modify the existing save");
+    await page.locator('a[href="./index.html"]').click();await page.waitForURL("**/index.html");await waitFor(page,()=>document.querySelector("#app h1"));
+    assert.deepEqual(await readState(page),before,"return from practice preserves save");
+    await page.locator('a[href="./observe.html"]').click();await page.waitForURL("**/observe.html");
+    let observed=0;
+    for(let c=1;c<=4;c++){
+     await click(page,'#chapters button[data-chapter="'+c+'"]');const ids=await page.locator("#tools button").evaluateAll(bs=>bs.map(b=>b.dataset.tool));
+     assert.equal(ids.length,[5,6,6,7][c-1]);
+     for(const id of ids){await click(page,'#tools button[data-tool="'+id+'"]');await fit(page,"observe "+id);assert.equal(await page.locator("#detail .choices button").count(),3);
+      assert.equal(await page.locator("#hint-text").count(),0,"observation hint initially hidden");await click(page,"#observation-hint");assert(await page.locator("#hint-text").isVisible());
+      await click(page,'#choice-1');assert.match(await page.locator("#observation-status").innerText(),/もう一度/);
+      await click(page,'#choice-0');assert.match(await page.locator("#observation-status").innerText(),/工夫を発見/);
+      assert.equal(await page.locator('#detail .button-link[href^="./worksheet.html?"]').getAttribute("href"),"./worksheet.html?tool="+id);observed++;
+     }
+     if(c<4){await click(page,"#next-observation");assert.equal(await page.locator('#chapters button[aria-pressed="true"]').getAttribute("data-chapter"),String(c+1));assert(await page.locator("#detail h2").evaluate(e=>document.activeElement===e))}
+     else{assert(await page.locator("#observation-complete").isVisible());assert.equal(await page.locator("#next-observation").count(),0)}
+    }
+    assert.equal(observed,24);assert.match(await page.locator("#observation-progress").innerText(),/24 \/ 24/);assert.equal(await page.locator("#observation-meter .done").count(),24);
+    const zoom=page.getByRole("button",{name:"大きく観察する",exact:true});await zoom.click();assert(await page.locator("#zoom").isVisible());
+    await click(page,"#zoomMore");assert.equal(await page.locator("#zoomMore").getAttribute("aria-pressed"),"true");
+    await click(page,"#closeZoom");assert(!(await page.locator("#zoom").isVisible()));assert(await zoom.evaluate(el=>document.activeElement===el));
+    await page.locator("#detail .button-link").click();await page.waitForURL("**/worksheet.html?tool=sewing");
+    assert.match(await page.locator("#sheet h2").innerText(),/足踏みミシン/);
+    assert.deepEqual(await readState(page),before,"observation and linked worksheet preserve save");
+    await click(page,'#chapters button[data-chapter="1"]');await click(page,'#topics button[data-id="wash"]');
+    await page.locator('#relatedActivities a[href^="./practice.html?"]').click();await page.waitForURL("**/practice.html?tool=wash");assert.equal(await page.locator('#scene-menu button[aria-pressed="true"]').getAttribute("data-scene"),"wash");
+    for(let n=0;n<3;n++)await click(page,"#step-"+n);await click(page,"#quiz-1");await page.locator('#activity a[href^="./observe.html?"]').click();await page.waitForURL("**/observe.html?tool=wash");assert.equal(await page.locator('#tools button[aria-pressed="true"]').getAttribute("data-tool"),"wash");assert.deepEqual(await readState(page),before,"reciprocal deep links preserve existing save");
+    // Offline hands-on models, accessible button alternatives, and non-persistence.
+    await page.locator('#detail a[href="./hands-on.html?tool=wash"]').click();await page.waitForURL("**/hands-on.html?tool=wash");
+    assert.equal(await page.locator("#activity").getAttribute("data-tool"),"wash");await fit(page,"hands-on wash");
+    assert(await page.locator("#wash-up").isDisabled());assert(await page.locator("#wash-rinse").isDisabled());
+    for(const direction of ["down","up","down","up"])await click(page,"#wash-"+direction);
+    assert.match(await page.locator("#wash-progress").innerText(),/4 \/ 4/);await click(page,"#wash-rinse");assert(await page.locator("#fact").isVisible());
+    await click(page,"#restart");assert(await page.locator("#wash-rinse").isDisabled());assert(!(await page.locator("#fact").isVisible()));
+    await click(page,'#menu button[data-tool="slate"]');await fit(page,"hands-on slate");assert(await page.locator("#slate-erase").isDisabled());await click(page,"#slate-write");assert(!(await page.locator("#slate-erase").isDisabled()));
+    const pixels=()=>page.locator("#slate-board").evaluate(c=>c.getContext("2d").getImageData(0,0,c.width,c.height).data.some((x,i)=>i%4===3&&x>0));assert(await pixels());await click(page,"#slate-erase");assert(!(await pixels()));assert(await page.locator("#fact").isVisible());
+    await click(page,'#menu button[data-tool="mill"]');await fit(page,"hands-on mill");assert(await page.locator("#mill-turn").isDisabled());await click(page,"#mill-feed");for(let i=0;i<3;i++)await click(page,"#mill-turn");assert(await page.locator("#mill-turn").isDisabled());assert.equal(await page.locator("#mill-flour").getAttribute("data-filled"),"true");assert(await page.locator("#fact").isVisible());
+    assert.equal(await page.locator('#menu button small').filter({hasText:"体験済み"}).count(),3);assert.deepEqual(await readState(page),before,"hands-on models preserve existing save");
+    await page.locator('a[href="./worksheet.html?tool=mill"]').click();await page.waitForURL("**/worksheet.html?tool=mill");assert(await page.locator('#relatedActivities a[href="./hands-on.html?tool=mill"]').isVisible());
+    assert.deepEqual(errors,[],"worksheet, practice, observation and hands-on page errors");
+    console.log("PASS worksheets: 24 comparisons, 6 timelines, 4 life maps, 24 tool cards, museum draft, twelve A4 samples, offline");
+   }finally{await context.close()}
+  }
 
   // Isolated route simulation: no actual HTTP requests to the production site.
   {
@@ -109,6 +271,14 @@ async function main(){
     assert.equal(decoded.length,production.assets.length);
     for(const x of decoded){assert(x.width>0&&x.height>0);if(x.path.startsWith("assets/room-")){const id=x.path.slice(12,-5);assert.equal(x.width,production.rooms[id].width);assert.equal(x.height,production.rooms[id].height)}}
     console.log("PASS decoded every published WebP: "+decoded.length);
+   }
+   if(viewport.width===390){
+    const evolutionArt=await page.evaluate(()=>{
+     const rows=[];for(const e of EVOLUTIONS)for(const step of e.steps){const wrap=document.createElement("div");wrap.innerHTML=evolutionIcon(step);rows.push({icon:step.icon,path:wrap.querySelector("img[data-art-path]")?.dataset.artPath||null,fallback:!!wrap.querySelector("svg")})}return rows;
+    });
+    const expected={twin:"tool-twin-washer",lamp:"tool-oil-lamp",pushphone:"tool-push-phone",fridge1:"tool-electric-fridge",tsurube:"tool-well-bucket",pump:"tool-hand-pump",tap:"tool-water-tap",auto:"modern-wash",bulb:"modern-andon",combine:"modern-senba",smartphone:"modern-phone",fridge2:"modern-icebox"};
+    assert.equal(evolutionArt.length,18);
+    for(const row of evolutionArt){const target=expected[row.icon];if(!target)continue;const file="assets/"+target+".webp";assert.equal(row.path,production.assets.includes(file)?file:null,"timeline artwork "+row.icon);assert(row.fallback,"timeline keeps fallback "+row.icon)}
    }
    assert.equal(await page.locator('header button[data-view="home"]').getAttribute("aria-current"),"page");
    assert.equal(await page.locator('.adventure-guide [data-resume-room]').getAttribute("data-resume-room"),"kama");

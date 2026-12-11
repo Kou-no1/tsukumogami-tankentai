@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - index.html
+      - worksheet.html
+      - practice.html
+      - observe.html
       - sw.js
       - manifest.webmanifest
       - 'assets/**'
@@ -14,6 +17,9 @@ on:
     branches: [main]
     paths:
       - index.html
+      - worksheet.html
+      - practice.html
+      - observe.html
       - sw.js
       - manifest.webmanifest
       - 'assets/**'

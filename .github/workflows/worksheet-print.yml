@@ -1,0 +1,41 @@
+name: Worksheet print quality
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - worksheet.html
+      - 'assets/**'
+      - tests/worksheet-print.cjs
+      - .github/workflows/worksheet-print.yml
+permissions:
+  contents: read
+jobs:
+  print:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk poppler-utils
+      - run: node tests/worksheet-print.cjs
+      - name: Rasterize every PDF and verify page size
+        run: |
+          set -eu
+          mkdir -p artifacts/worksheet-print/rendered
+          for f in artifacts/worksheet-print/*.pdf; do
+            pdfinfo "$f" | grep -E '^Page size:.*(595|594).* (841|842|840)'
+            name="$(basename "$f" .pdf)"
+            pdftoppm -f 1 -l 1 -r 100 -png -singlefile "$f" "artifacts/worksheet-print/rendered/$name"
+          done
+          test "$(find artifacts/worksheet-print/rendered -name '*.png' | wc -l)" -eq 88
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: worksheet-print-review
+          path: artifacts/worksheet-print
+          retention-days: 7
