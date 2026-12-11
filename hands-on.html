@@ -74,6 +74,38 @@
 @keyframes needle-vibration{50%{transform:translateY(1px)}}
 @media(prefers-reduced-motion:reduce){.tomi-wheel,.gram-arm{transition:none}.gram-deck[data-playing=true] .gram-record,.gram-deck[data-playing=true] .gram-arm::after{animation:none}}
 
+
+/* rc.54: treadle and rotary-dial learning models. */
+.menu{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:540px){.menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sew-machine{max-width:320px;margin:auto;padding:8px 12px;border-radius:10px;background:#d4bf98}
+.sew-head{position:relative;height:105px;border-bottom:8px solid #775537}
+.sew-arm{position:absolute;left:8%;right:18%;top:8px;height:40px;background:#33393a;border:2px solid #706345;border-radius:18px 16px 5px 5px;box-shadow:inset 0 0 0 3px #a38c513b}
+.sew-post{position:absolute;right:19%;top:25px;width:24%;height:72px;background:#33393a;border:2px solid #766747;border-radius:8px}
+.sew-wheel{position:absolute;right:2%;top:12px;width:52px;height:52px;border:6px solid #584a38;border-radius:50%;background:conic-gradient(#b49c74 0deg 12deg,#494741 12deg 90deg,#b49c74 90deg 102deg,#494741 102deg 180deg,#b49c74 180deg 192deg,#494741 192deg 270deg,#b49c74 270deg 282deg,#494741 282deg 360deg);transform:rotate(var(--turn,0deg))}
+.sew-needle{position:absolute;left:22%;top:45px;width:4px;height:37px;background:#d5d2c3;border:1px solid #5a5750;transform:translateY(var(--needle,0px))}
+.sew-foot{position:absolute;left:18%;top:76px;width:24%;height:8px;border-radius:3px;background:#8f9189;border:1px solid #585e58;transform:translateY(var(--foot,0px))}
+.sew-fabric{position:absolute;left:5%;bottom:2px;width:62%;height:18px;border:1px solid #597181;border-radius:4px;background:#9ab5c0;display:flex;align-items:center;gap:4px;padding:0 8px;transform:translateX(var(--feed,0px))}
+.sew-fabric span{width:12px;border-top:2px solid #354753}
+.sew-base{position:relative;height:90px;border-left:8px solid #45433b;border-right:8px solid #45433b;margin:0 18px}
+.sew-belt{position:absolute;right:19%;top:0;height:64px;border-left:3px solid #6c5540;transform:rotate(-7deg)}
+.sew-pedal{position:absolute;bottom:7px;left:22%;width:56%;height:25px;border:3px solid #58584d;background:repeating-linear-gradient(90deg,#66675b 0 6px,#b0a793 6px 11px);border-radius:7px;transform:rotate(var(--pedal,0deg))}
+.sew-wheel,.sew-needle,.sew-foot,.sew-fabric,.sew-pedal{transition:transform .2s}
+.rotary-model{max-width:360px;margin:12px auto;padding:10px 4px;background:linear-gradient(145deg,#383f40,#202629);border:2px solid #a18c66;border-radius:16px;color:#f8ead1}
+.rotary-receiver{position:relative;width:76%;height:42px;margin:0 auto 8px;border:2px solid #a09275;border-radius:17px;background:#131a1e;display:grid;place-items:center;transition:transform .2s}
+.rotary-receiver[data-lifted=true]{transform:translateY(-6px) rotate(-5deg)}
+.rotary-dial{position:relative;width:min(100%,300px);aspect-ratio:1;margin:auto;border:2px solid #887d69;border-radius:50%;background:radial-gradient(circle,#202b30 0 26%,#797367 27% 35%,#343e41 36% 100%);isolation:isolate}
+.rotary-wheel{position:absolute;inset:3%;border:2px solid #b0a389;border-radius:50%;background:radial-gradient(circle,transparent 0 31%,#625c50 32% 46%,#4d5454 47% 100%)}
+.rotary-wheel i{position:absolute;width:14%;aspect-ratio:1;border-radius:50%;background:#1f2529;transform:translate(-50%,-50%);border:1px solid #b0a389}
+.rotary-dial button.rotary-digit{position:absolute;z-index:1;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:#f4e4c5;color:#263235;transform:translate(-50%,-50%);font-size:18px;border:2px solid #b8a17e}
+.rotary-dial button.rotary-digit:disabled{opacity:.65}
+.rotary-stop{position:absolute;left:85%;top:72%;width:15%;height:9px;border:1px solid #726855;background:#c7bda6;border-radius:3px;transform:rotate(-35deg);pointer-events:none}
+.rotary-center{position:absolute;inset:36%;display:grid;place-items:center;text-align:center;font-weight:bold;font-size:13px;border-radius:50%;background:#d9c7a4;color:#292b2b}
+.rotary-display{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center;margin:8px 0}
+.rotary-display span{display:grid;min-width:108px;padding:8px;border:1px solid #b99b71;border-radius:8px}
+.rotary-display output,.rotary-display strong{font-size:27px;font-variant-numeric:tabular-nums;line-height:1.3}
+@media(prefers-reduced-motion:reduce){.sew-wheel,.sew-needle,.sew-foot,.sew-fabric,.sew-pedal,.rotary-receiver{transition:none}}
+
 </style></head><body><main>
 <nav class="nav"><a href="./index.html">← 探検隊にもどる</a><a href="./observe.html">道具の観察室</a></nav>
 <h1>昔の道具を動かそう</h1><p>道具を選んで、動かしてみよう。</p><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
@@ -87,7 +119,9 @@ const tools=[
 {id:"mill",name:"石臼",action:"回す",intro:"上の石を回すと、石の間で穀物がすりつぶされるよ。",fact:"ひき臼は上の石を回して穀物などを粉にする道具。現在は動力を使う製粉機などもある。石臼も用途に応じて使われる。"},
 {id:"abacus",name:"そろばん",action:"玉を動かす",intro:"五玉と一玉を動かして、十の位と一の位で数を作ろう。",fact:"そろばんは中央のはりに寄せた玉で数を表し、位ごとに計算する道具。電卓では数字や記号のキーで計算できる。そろばんも今なお使われている。"},
 {id:"tomi",name:"唐箕（とうみ）",action:"風を起こす",intro:"ハンドルを回して風を起こし、もみと軽いくずを分けよう。",fact:"唐箕は風を利用して穀物を選別する道具。重さや風の受け方の違いで、穀物と軽いくずを分ける。現在は動力で動く選別機も使われている。"},
-{id:"gramophone",name:"蓄音機（ちくおんき）",action:"音のしくみ",intro:"ぜんまいを巻き、回るレコードに針をのせる機械式蓄音機のしくみを体験しよう。",fact:"機械式蓄音機では、レコードのみぞを針でたどり、振動を音にして聞いた。ラッパの形などで音を伝えた。電気を使う再生機やデジタル再生など、音を聞く方法も変化した。"}];
+{id:"gramophone",name:"蓄音機（ちくおんき）",action:"音のしくみ",intro:"ぜんまいを巻き、回るレコードに針をのせる機械式蓄音機のしくみを体験しよう。",fact:"機械式蓄音機では、レコードのみぞを針でたどり、振動を音にして聞いた。ラッパの形などで音を伝えた。電気を使う再生機やデジタル再生など、音を聞く方法も変化した。"},
+{id:"sewing",name:"足踏みミシン",action:"足で動かす",intro:"足で踏み板を動かすと、車輪やベルトを通して針が動くよ。",fact:"足踏みミシンは足の力で車輪を回し、ベルトなどを通して針を動かして布をぬう道具。電動ミシンではモーターを使って針などを動かすものが多い。"},
+{id:"phone",name:"黒電話",action:"ダイヤルを回す",intro:"受話器を上げ、数字を一つずつ回してから話すしくみを体験しよう。",fact:"ダイヤル式の電話は数字の穴に指を入れて円盤を回し、戻るときの信号で番号を伝えた。ボタン式電話や携帯電話では数字を押すなどの方法で番号を入力できる。"}];
 const el=id=>document.getElementById(id);
 function node(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n}
 function button(label,id,fn){const b=node("button",label);b.type="button";if(id)b.id=id;b.addEventListener("click",fn);return b}
@@ -195,8 +229,45 @@ function gramophone(stage,t){
  draw();
 }
 
+
+function sewing(stage,t){
+ stage.append(node("h3","足の力で布をぬおう"));
+ const model=node("div",undefined,"mechanism");model.setAttribute("aria-hidden","true");
+ const machine=node("div",undefined,"sew-machine"),head=node("div",undefined,"sew-head"),arm=node("div",undefined,"sew-arm"),post=node("div",undefined,"sew-post"),wheel=node("div",undefined,"sew-wheel"),needle=node("div",undefined,"sew-needle"),foot=node("div",undefined,"sew-foot"),fabric=node("div",undefined,"sew-fabric"),base=node("div",undefined,"sew-base"),belt=node("div",undefined,"sew-belt"),pedal=node("div",undefined,"sew-pedal");
+ machine.id="sewing-model";head.append(arm,post,wheel,needle,foot,fabric);base.append(belt,pedal);machine.append(head,base);model.append(machine,node("p","踏み板 → 車輪・ベルト → 針"));stage.append(model);
+ let placed=false,lowered=false,cycles=0,done=false;
+ const progress=node("p","布を置こう","progress-text");progress.id="sewing-progress";
+ const controls=node("div",undefined,"controls");
+ const place=button("布を置く","sewing-place",()=>{if(placed)return;placed=true;draw();status("布をおさえよう。");lower.focus()});
+ const lower=button("押さえを下げる","sewing-lower",()=>{if(!placed||lowered||done)return;lowered=true;draw();status("足で踏み板を動かそう。");step.focus()});
+ const step=button("踏み板を動かす","sewing-step",()=>{if(!lowered||cycles>=4||done)return;cycles++;draw();status(cycles===4?"ぬえたね！ 足を止めて押さえを上げよう。":"足の力が車輪と針に伝わっているよ。");if(cycles===4)lift.focus()});
+ const lift=button("押さえを上げる","sewing-lift",()=>{if(cycles!==4||done)return;done=true;lowered=false;draw();status("布をぬう工夫を見つけたね！");finish(t);el("restart").focus()});
+ step.className="primary";controls.append(place,lower,step,lift);stage.append(progress,controls,node("p","一回の操作で針の上下と布送りを示す簡略モデル。ぬい目の数や部品の動きは実測ではないよ。実物の針や回転部分には触らず、大人と観察しよう。","model-label"));
+ function draw(){machine.dataset.cycles=String(cycles);machine.dataset.lowered=String(lowered);fabric.hidden=!placed;fabric.replaceChildren();for(let i=0;i<cycles;i++)fabric.append(node("span"));wheel.style.setProperty("--turn",cycles*145+"deg");foot.style.setProperty("--foot",lowered?"8px":"0px");fabric.style.setProperty("--feed",cycles*4+"px");pedal.style.setProperty("--pedal",cycles%2?"7deg":"-3deg");if(cycles&&needle.animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches){for(const x of needle.getAnimations?.()||[])x.cancel();if(lowered)needle.animate([{transform:"translateY(0)"},{transform:"translateY(14px)"},{transform:"translateY(0)"}],{duration:230})}place.disabled=placed;lower.disabled=!placed||lowered||done;step.disabled=!lowered||cycles>=4||done;lift.disabled=cycles!==4||done;progress.textContent=done?"体験完了":lowered?"ぬう動き： "+cycles+" / 4":placed?"押さえを下げよう":"布を置こう"}
+ draw();
+}
+function phone(stage,t){
+ stage.append(node("h3","受話器を上げて、番号を回そう"));
+ const task=node("div",undefined,"rotary-display"),goalBox=node("span","れんしゅう番号"),goal=node("strong","1・2・3"),valueBox=node("span","選んだ数字"),value=node("output","―");value.id="rotary-value";value.setAttribute("aria-live","polite");goalBox.append(goal);valueBox.append(value);task.append(goalBox,valueBox);stage.append(task);
+ const model=node("div",undefined,"rotary-model"),receiver=node("div","受話器","rotary-receiver"),dial=node("div",undefined,"rotary-dial"),wheel=node("div",undefined,"rotary-wheel"),center=node("div","円盤","rotary-center"),stopper=node("span",undefined,"rotary-stop");
+ receiver.id="rotary-receiver";wheel.setAttribute("aria-hidden","true");stopper.setAttribute("aria-hidden","true");dial.setAttribute("role","group");dial.setAttribute("aria-label","数字のダイヤル");dial.append(wheel,center,stopper);model.append(receiver,dial);stage.append(model);
+ let lifted=false,digits="",done=false;const target="123",keys=[];
+ function position(el,angle,r){const rad=angle*Math.PI/180;el.style.left=(50+r*Math.cos(rad))+"%";el.style.top=(50+r*Math.sin(rad))+"%"}
+ function animate(angle){for(const a of wheel.getAnimations?.()||[])a.cancel();if(wheel.animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const turn=(32-angle+360)%360;wheel.animate([{transform:"rotate(0deg)"},{transform:"rotate("+turn+"deg)",offset:.42},{transform:"rotate(0deg)"}],{duration:420+turn,easing:"ease-in-out"})}}
+ for(let i=0;i<10;i++){const digit=(i+1)%10,angle=-55-i*27,hole=node("i");position(hole,angle,42);wheel.append(hole);const b=button(String(digit),"rotary-"+digit,()=>{if(!lifted||digits.length===3||done)return;digits+=String(digit);animate(angle);draw();if(digits===target){status("練習番号がそろったよ。話し終えたつもりで受話器を戻そう。");hang.focus()}else if(!target.startsWith(digits)){status("練習番号とちがうよ。数字を選び直そう。");retry.focus()}else{status(digit+"を回したよ。円盤は元の位置に戻るよ。");if(digits.length<3)keys[Number(target[digits.length])-1].focus()}});b.className="rotary-digit";b.setAttribute("aria-label",digit+"のダイヤルを回す");position(b,angle,42);dial.append(b);keys.push(b)}
+ const progress=node("p","受話器を上げよう","progress-text");progress.id="rotary-progress";
+ const controls=node("div",undefined,"controls");
+ const lift=button("受話器を上げる","rotary-lift",()=>{if(lifted||done)return;lifted=true;draw();status("練習番号1・2・3を順に回そう。");keys[0].focus()});
+ const retry=button("番号を選び直す","rotary-retry",()=>{if(!lifted||done)return;digits="";for(const a of wheel.getAnimations?.()||[])a.cancel();draw();status("はじめから回してみよう。");keys[0].focus()});
+ const hang=button("受話器を戻す","rotary-hang",()=>{if(!lifted||digits!==target||done)return;lifted=false;done=true;for(const a of wheel.getAnimations?.()||[])a.cancel();draw();status("電話のかけ方のしくみが分かったね！");finish(t);el("restart").focus()});lift.className="primary";controls.append(lift,retry,hang);
+ const source=link("実物の写真を見る（文化遺産オンライン）","https://online.bunka.go.jp/heritages/detail/274016");source.target="_blank";source.rel="noopener noreferrer";
+ stage.append(progress,controls,node("p","番号を選ぶと円盤が回って戻る簡略模型。実際の電話はかからないよ。数字を保存・送信しないよ。写真を見るには通信が必要。","model-label"),source);
+ function draw(){receiver.dataset.lifted=String(lifted);receiver.textContent=lifted?"受話器（上げた）":"受話器（戻した）";value.textContent=digits||"―";lift.disabled=lifted||done;retry.disabled=!lifted||!digits||done;hang.disabled=!lifted||digits!==target||done;for(const b of keys)b.disabled=!lifted||!target.startsWith(digits)||digits.length>=3||done;progress.textContent=done?"体験完了":lifted?digits===target?"受話器を戻そう":"番号を回す： "+digits.length+" / 3":"受話器を上げよう"}
+ draw();
+}
+
 function render(){
  const t=selected,a=el("activity");a.replaceChildren();a.dataset.tool=t.id;const heading=node("h2",t.name);const f=node("figure");f.append(img(t),node("figcaption",t.name));const intro=node("div",undefined,"paper");intro.append(node("h3",t.action),node("p",t.intro));const exhibit=node("div",undefined,"exhibit");exhibit.append(f,intro);a.append(heading,exhibit);
- const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;const restart=button("もう一度","restart",()=>{render();const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,nav);({slate,wash,mill,abacus,tomi,gramophone})[t.id](stage,t);
+ const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;const restart=button("もう一度","restart",()=>{render();const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone})[t.id](stage,t);
 }render();updateMenu();
 </script></body></html>
