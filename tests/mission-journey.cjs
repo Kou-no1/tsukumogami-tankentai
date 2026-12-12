@@ -1,6 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs/promises"),path=require("node:path"),http=require("node:http"),playwright=require("playwright");
-const {MISSIONS,TOOLS,CHAMBERS,chamberReady,KEY}=require("../missions.js");
+const {MISSIONS,TOOLS,CHAMBERS,chamberReady,chamberRoute,finaleRoute,KEY}=require("../missions.js");
 const root=path.resolve(__dirname,".."),prefix="/tsukumogami-tankentai/",engine=process.argv[2]||"chromium";
 const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".css":"text/css",".json":"application/json",".webmanifest":"application/manifest+json",".webp":"image/webp",".svg":"image/svg+xml",".png":"image/png"};
 const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"http://localhost");if(!u.pathname.startsWith(prefix)){res.writeHead(404).end();return}const file=path.resolve(root,decodeURIComponent(u.pathname.slice(prefix.length))||"index.html");if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}const body=await fs.readFile(file);res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream"}).end(body)}catch{if(!res.headersSent)res.writeHead(404);res.end()}});
@@ -35,6 +35,22 @@ const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"htt
  for(const room of CHAMBERS){assert.equal(chamberReady(room,new Set()),false);assert.equal(chamberReady(room,new Set(room.tools)),true);assert.equal(room.powers.length,2);assert.ok(room.correct>=0&&room.correct<room.options.length)}
  const isolated=await browser.newContext({viewport:{width:320,height:568},reducedMotion:"reduce",serviceWorkers:"block"}),extra=await isolated.newPage();extra.on("pageerror",e=>errors.push(e.message));
  await extra.goto(base+"missions.html?mode=chambers");assert.equal(await extra.locator("[data-chamber][data-unlocked=false]").count(),4);
+ // rc.91–92: compact menu, earlier-chapter prerequisites and round trips.
+ assert.equal(await extra.locator("#workshop-more").isVisible(),false);await extra.locator("#workshop-nav-toggle").press("Enter");assert.equal(await extra.locator("#workshop-more").isVisible(),true);await extra.locator("#workshop-more a").first().press("Escape");assert.equal(await extra.locator("#workshop-more").isVisible(),false);assert.equal(await extra.evaluate(()=>document.activeElement.id),"workshop-nav-toggle");
+ assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ assert.deepEqual(chamberRoute(CHAMBERS[0],new Set()),{missing:2,target:CHAMBERS[0].tools[0],prerequisite:false});
+ assert.equal(chamberRoute(CHAMBERS[1],new Set()).prerequisite,true);
+ assert.deepEqual(finaleRoute(new Set(TOOLS.map(t=>t.id))),{kind:"festival"});
+ await extra.goto(base+"missions.html?mode=chambers&room="+CHAMBERS[1].id+"&course=grade3-life-tools");assert.match(await extra.locator("#chamber-unlock-count").textContent(),/0 \/ 2/);
+ const start=new URL(await extra.locator("#chamber-explore-next").getAttribute("href"),base);assert.equal(start.searchParams.get("explore"),TOOLS[0].id);assert.equal(start.searchParams.get("from"),CHAMBERS[1].id);
+ await extra.locator("#chamber-explore-next").click();await extra.waitForURL(u=>u.pathname.endsWith("/index.html")&&u.searchParams.get("from")===CHAMBERS[1].id);assert.ok(await extra.locator("[data-adventure-return]").isVisible());await extra.locator("[data-adventure-return]").click();await extra.waitForURL(u=>u.searchParams.get("room")===CHAMBERS[1].id);assert.equal(new URL(extra.url()).searchParams.get("course"),"grade3-life-tools");
+ assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),null);
+ await extra.goto(base+"index.html?explore=kama&from=__proto__");assert.equal(await extra.locator("[data-adventure-return]").count(),0);
+ await extra.goto(base+"missions.html?mode=afterstory");assert.match(await extra.locator("#afterstory-next").textContent(),/古民家/);
+ const beforeFestival=JSON.stringify({collected:TOOLS.map(t=>t.id),festivalComplete:false,festivalReflections:[1,1,2,99]});
+ await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),beforeFestival);await extra.reload();assert.match(await extra.locator(".m-chamber-guide").innerText(),/終章の振り返り 2 \/ 4/);await extra.locator("#afterstory-next").click();await extra.waitForURL(u=>u.searchParams.get("festival")==="1");assert.ok(await extra.locator("[data-adventure-return]").isVisible());await extra.locator("[data-adventure-return]").click();await extra.waitForURL(u=>u.searchParams.get("mode")==="afterstory");assert.equal(await extra.locator("[data-afterstory]").count(),0);assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),beforeFestival);
+ await extra.evaluate(()=>localStorage.removeItem("tsukumogami:v1"));
+
  await extra.goto(base+"missions.html?mode=chambers&room="+CHAMBERS[0].id);assert.equal(await extra.locator("[data-chamber-choice]").count(),0);assert.equal(await extra.locator(".m-quest-portrait img").count(),0);
  await extra.goto(base+"missions.html?mode=afterstory");assert.equal(await extra.locator("[data-afterstory]").count(),0);
  const rawAll=JSON.stringify({collected:TOOLS.map(t=>t.id),festivalComplete:true,festivalReflections:[1,2,3,4]});
