@@ -88,9 +88,9 @@
       if (raw.length > MAX_RAW) { available = false; return; }
       try {
         const parsed = JSON.parse(raw);
-        if (isObject(parsed) && own(parsed, "version") && parsed.version !== 1) { available = false; return; }
+        if (!isObject(parsed) || parsed.version !== 1) { available = false; return; }
         memory = normalize(parsed);
-      } catch { memory = emptyRecord(); }
+      } catch { available = false; }
     } catch { available = false; }
   }
   function snapshot() { refresh(); return JSON.parse(JSON.stringify(memory)); }
@@ -187,7 +187,7 @@
     holder.setAttribute("aria-hidden", "true"); image.alt = ""; image.src = "./assets/tool-" + id + ".webp"; image.decoding = "async";
     image.addEventListener("error", () => { image.hidden = true; holder.classList.add("is-missing"); }, { once: true }); holder.append(fallback, image); return holder;
   }
-  function storageNote() { return available ? "同じタブで、学びの続きと展示の下書きを引き継ぎます。名前の入力は不要です。" : "この画面を開いている間は続けられます。記録を引き継げないため、書いた説明は印刷などで残してね。"; }
+  function storageNote() { return available ? "同じタブで、学びの続きと展示の下書きを引き継ぎます。名前の入力は不要です。" : "この画面を開いている間は続けられます。元の記録は上書きせず、書いた説明は印刷などで残してね。"; }
   function renderSteps(id, currentStep, suggested = false) {
     const p = progress(id), list = node("ol", undefined, "tl-steps"); list.setAttribute("aria-label", "1つの道具を調べる道順");
     for (const [index, s] of STEPS.entries()) {

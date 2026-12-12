@@ -489,12 +489,13 @@ let selected=byId.get(initialTool)||ordered[0],activeGallery=0;
 // Tab-scoped learning passport; never changes the adventure's localStorage.
 const PASSPORT_KEY="tsukumogami:activities:session:v1";
 const completed=new Set(),compared=new Map();
-let passportAvailable=true;
+let passportAvailable=true,passportBaseline;
 function readPassport(){
  const empty=()=>({completed:[],compared:[]});
  try{
-  const raw=sessionStorage.getItem(PASSPORT_KEY);if(raw===null||raw.length>8192)return empty();
-  const record=JSON.parse(raw);if(record?.version!==1||!Array.isArray(record.completed))return empty();
+  const raw=sessionStorage.getItem(PASSPORT_KEY);passportBaseline=raw;if(raw===null)return empty();
+  if(raw.length>8192){passportAvailable=false;return null}
+  const record=JSON.parse(raw);if(record?.version!==1||!Array.isArray(record.completed)){passportAvailable=false;return null}
   const ids=[...new Set(record.completed.filter(id=>typeof id==="string"&&byId.has(id)))],valid=new Set(ids);
   const solved=new Map();
   if(Array.isArray(record.compared))for(const pair of record.compared){
@@ -503,7 +504,7 @@ function readPassport(){
    if(answers.size)solved.set(pair[0],answers);
   }
   return {completed:ids,compared:[...solved]};
- }catch(e){if(e instanceof SyntaxError)return empty();passportAvailable=false;return null}
+ }catch(e){passportAvailable=false;return null}
 }
 function restorePassport(){
  if(!passportAvailable)return;
@@ -517,8 +518,11 @@ function passportRecord(){
  return {version:1,completed:ids,compared:ids.filter(id=>compared.get(id)?.size).map(id=>[id,[...compared.get(id)].sort()])};
 }
 function storePassport(){
- if(!passportAvailable)return;
- try{sessionStorage.setItem(PASSPORT_KEY,JSON.stringify(passportRecord()))}catch{passportAvailable=false}
+ if(!passportAvailable)return false;
+ try{
+  if(sessionStorage.getItem(PASSPORT_KEY)!==passportBaseline){passportAvailable=false;return false}
+  const next=JSON.stringify(passportRecord());sessionStorage.setItem(PASSPORT_KEY,next);passportBaseline=next;return true;
+ }catch{passportAvailable=false;return false}
 }
 restorePassport();
 function passportMessage(message){const p=el("passport-feedback");p.textContent=message;p.hidden=!message}
@@ -539,7 +543,7 @@ function updatePassport(){
  compare.disabled=!reflect;
  compare.textContent=reflect?"比較の続き： "+reflect.name:compared.size===ordered.length?"全24種類の比較完了！":"体験してから比較しよう";
  reset.disabled=completed.size===0;if(reset.disabled)closePassportConfirmation();refreshLearningPath();
- note.textContent=passportAvailable?"同じタブの中では、図鑑や観察室へ移動しても体験と比較の記録を引き継ぐよ。妖怪の記憶とは別の記録です。":"この端末ではタブ内の記録を引き継げません。このページを開いている間だけ記録を表示します。";
+ note.textContent=passportAvailable?"同じタブの中では、図鑑や観察室へ移動しても体験と比較の記録を引き継ぐよ。妖怪の記憶とは別の記録です。":"この端末ではタブ内の記録を引き継げません。元の記録は上書きせず、このページを開いている間だけ記録を表示します。";
 }
 function initPassport(){
  el("passport-resume").addEventListener("click",()=>{const t=completed.has(selected.id)?nextTool(selected):selected;if(t)choose(t)});
@@ -548,8 +552,8 @@ function initPassport(){
  el("passport-cancel-reset").addEventListener("click",()=>{closePassportConfirmation();el("passport-reset").focus()});
  el("passport-confirm-reset").addEventListener("click",()=>{
   if(el("passport-confirm").hidden)return;
-  completed.clear();compared.clear();storePassport();closePassportConfirmation();render();updateMenu();
-  passportMessage("今回の体験・比較記録だけをリセットしました。妖怪の記憶はそのままです。");el("passport-resume").focus();
+  completed.clear();compared.clear();const saved=storePassport();closePassportConfirmation();render();updateMenu();
+  passportMessage(saved?"今回の体験・比較記録だけをリセットしました。妖怪の記憶はそのままです。":"この画面の体験・比較表示だけをリセットしました。端末内の元の記録は保護しています。");el("passport-resume").focus();
  });
 }
 
