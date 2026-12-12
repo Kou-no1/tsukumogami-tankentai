@@ -1304,9 +1304,17 @@ function cardCollection(raw){
   return found;
  }catch{return empty}
 }
-function cardRound(kind,raw){
+function cardRound(kind,raw,random=Math.random){
  const items=kind==="quiz"?CARD_SET:kind==="team"?CARD_TASKS:[];
- const total=Math.ceil(items.length/5),valid=typeof raw==="string"&&/^[1-9][0-9]?$/.test(raw)?Number(raw):1;
+ const total=Math.ceil(items.length/5);
+ if(raw==="shuffle"&&items.length){
+  const shuffled=items.slice();
+  for(let i=shuffled.length-1;i>0;i--){
+   const j=Math.floor(random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+  }
+  return {group:"shuffle",total,items:shuffled.slice(0,5)};
+ }
+ const valid=typeof raw==="string"&&/^[1-9][0-9]?$/.test(raw)?Number(raw):1;
  const group=valid<=total?valid:1;
  return {group,total,items:items.slice((group-1)*5,group*5)};
 }
@@ -1350,7 +1358,7 @@ if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,J
 let storage;try{storage=window.sessionStorage}catch{}
 const store=createStore(storage), root=document.getElementById("missions-app"), storageStatus=document.getElementById("mission-storage");
 const query=new URLSearchParams(location.search);
-const WORKSHOP_RELEASE="1.0.0-rc.122";
+const WORKSHOP_RELEASE="1.0.0-rc.123";
 const mode=["parts","research","teacher","mystery","stories","showcase","chambers","afterstory","sample","lessonpack","atlas","journeys","classroom","offline","cardplay"].includes(query.get("mode"))?query.get("mode"):"mission";
 const course=["first-tools","grade3-life-tools","tool-research"].includes(query.get("course"))?query.get("course"):"";
 const n=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
@@ -1662,7 +1670,7 @@ function renderAtlas(){
 }
 function cardPlayUrl(activity,group){
  const q=new URLSearchParams({mode:"cardplay"});if(["collection","quiz","team"].includes(activity))q.set("play",activity);
- if(Number.isInteger(group)&&group>0)q.set("round",String(group));if(course)q.set("course",course);
+ if(group==="shuffle"||Number.isInteger(group)&&group>0)q.set("round",String(group));if(course)q.set("course",course);
  return "./missions.html?"+q.toString();
 }
 function renderCardPlay(){
@@ -1689,10 +1697,11 @@ function renderCardPlay(){
  }
  const round=cardRound(kind,query.get("round")),quiz=kind==="quiz",panel=section(quiz?"くらしの記憶クイズ":"仲間の力でミッション"),picker=n("div",undefined,"m-cardplay-rounds");
  for(let j=1;j<=round.total;j++){const a=link("セット "+j,cardPlayUrl(kind,j));a.dataset.cardplaySet=String(j);if(round.group===j)a.setAttribute("aria-current","page");picker.append(a)}
- panel.append(n("p",quiz?"出題する人と答える人を決めよう。印刷カードを使うときは正体をかくしてね。答えを見ずに考えてから、答え合わせをしよう。":"手元のカードから仕事に役立つ道具を選び、理由を話そう。カードがなければ知っている道具を思い出そう。答えの例は一つの考え方だよ。"),picker,n("p","点数は自分たちで確認する目安。速さを競う必要はなく、点数や選択は保存されません。","m-note"));
+ const randomLink=link("おまかせ5問",cardPlayUrl(kind,"shuffle"));randomLink.dataset.cardplaySet="shuffle";if(round.group==="shuffle")randomLink.setAttribute("aria-current","page");picker.append(randomLink);
+ panel.append(n("p",quiz?"出題する人と答える人を決めよう。印刷カードを使うときは正体をかくしてね。答えを見ずに考えてから、答え合わせをしよう。":"手元のカードから仕事に役立つ道具を選び、理由を話そう。カードがなければ知っている道具を思い出そう。答えの例は一つの考え方だよ。"),picker,n("p",round.group==="shuffle"?"全"+(quiz?CARD_SET.length:CARD_TASKS.length)+"問から重複しない5問を出題。終わったら新しい組み合わせを選べるよ。":"セット番号で順番に学ぶか、おまかせ5問を選ぼう。","m-note"),n("p","点数は自分たちで確認する目安。速さを競う必要はなく、点数や選択は保存されません。","m-note"));
  const task=n("div",undefined,"m-cardplay-task");panel.append(task);root.append(panel);
  let index=0,score=0,revealed=false,judged=false,complete=false,reviewing=false;
- let activeItems=round.items.slice(),missed=[];
+ let originalItems=round.items.slice(),activeItems=originalItems.slice(),missed=[];
  function startRound(items,review=false){
   if(!items.length)return;
   activeItems=items.slice();missed=[];index=0;score=0;revealed=false;judged=false;complete=false;reviewing=review;draw(true);
@@ -1704,8 +1713,11 @@ function renderCardPlay(){
   if(complete){
    const summary=n("p",missed.length?"もう一度考えたい問題： "+missed.length+" 問":"今回の問題はすべて振り返れたね！","m-note");summary.id="cardplay-review-summary";task.append(summary);
    if(missed.length){const review=button("もう一度学ぶ（"+missed.length+"問）",()=>startRound(missed,true),"m-primary");review.id="cardplay-review";task.append(review)}
-   task.append(n("p","出題役・答える役を交代して、次は別のセットにも挑戦しよう。"),button("同じセットをもう一度",()=>startRound(round.items),"m-primary"));
-   if(round.group<round.total)task.append(link("次のセットへ →",cardPlayUrl(kind,round.group+1),"m-primary"));if(focus)title.focus();return
+   task.append(n("p","出題役・答える役を交代して、次は別のセットにも挑戦しよう。"),button("同じセットをもう一度",()=>startRound(originalItems),"m-primary"));
+   if(round.group==="shuffle"){
+    const again=button("新しく5問を選ぶ",()=>{originalItems=cardRound(kind,"shuffle").items;startRound(originalItems)},"m-primary");again.id="cardplay-reshuffle";task.append(again);
+   }else if(round.group<round.total)task.append(link("次のセットへ →",cardPlayUrl(kind,round.group+1),"m-primary"));
+   if(focus)title.focus();return
   }
   const item=activeItems[index];task.append(n("p",quiz?item.clue:item.title,"m-cardplay-prompt"),n("p",quiz?"道具の名前を声に出して答えよう。":"役立つ道具と、その理由を声に出して説明しよう。","m-note"));
   if(!revealed){const reveal=button(quiz?"答えを見る":"組み合わせの例を見る",()=>{revealed=true;draw(true)},"m-primary");reveal.id="cardplay-reveal";task.append(reveal)}
