@@ -10,6 +10,7 @@ on:
       - 'assets/**'
       - tests/worksheet-print.cjs
       - tests/mission-print.cjs
+      - docs/lesson-pack-sample.html
       - missions.html
       - missions.js
       - missions.css
@@ -46,7 +47,7 @@ jobs:
             name="$(basename "$f" .pdf)"
             pdftoppm -r 100 -png "$f" "artifacts/mission-print/rendered/$name"
           done
-          test "$(find artifacts/mission-print/rendered -name '*.png' | wc -l)" -eq 78
+          test "$(find artifacts/mission-print/rendered -name '*.png' | wc -l)" -eq 84
       - uses: actions/upload-artifact@v4
         if: always()
         with:

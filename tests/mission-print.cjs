@@ -21,6 +21,8 @@ const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"htt
  assert.equal(await page.locator(".m-atlas-text").count(),1);await page.waitForFunction(()=>[...document.querySelectorAll(".m-atlas-images img")].every(im=>im.complete&&im.naturalWidth>0));
  await pdf("atlas-color",12,true);await pdf("atlas-mono",12,false);
  await page.goto(base+"missions.html?mode=lessonpack&theme=rice");assert.equal(await page.locator(".m-product-sheet:visible").count(),2);await page.goto(base+"missions.html?mode=atlas&group=4");assert.equal(await page.locator(".m-product-sheet:visible").count(),4);
+ // Original standalone teacher/child/answer sample remains available and printable.
+ await page.goto(base+"docs/lesson-pack-sample.html");await page.emulateMedia({media:"print"});assert.equal(await page.locator(".page:visible").count(),3);await page.waitForFunction(()=>[...document.images].every(im=>im.complete&&im.naturalWidth>0));await pdf("standalone-sample-color",3,true);await pdf("standalone-sample-mono",3,false);
  await fs.writeFile(path.join(out,"summary.json"),JSON.stringify(rows,null,2));assert.deepEqual(errors,[]);console.log("A4: six mission explanations, teacher and sample packs, 12-page lesson and atlas packs in color and monochrome.")
  }finally{await browser.close();await new Promise(r=>server.close(r))}
 })().catch(e=>{console.error(e);process.exitCode=1;server.close()});

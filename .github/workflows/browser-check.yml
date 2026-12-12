@@ -19,6 +19,7 @@ on:
       - manifest.webmanifest
       - 'assets/**'
       - 'tests/**'
+      - 'docs/lesson-pack-sample.html'
       - '.github/workflows/browser-check.yml'
   push:
     branches: [main]
@@ -38,6 +39,7 @@ on:
       - manifest.webmanifest
       - 'assets/**'
       - 'tests/**'
+      - 'docs/lesson-pack-sample.html'
       - '.github/workflows/browser-check.yml'
 permissions:
   contents: read
@@ -50,6 +52,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node tests/release-contract.cjs
       - run: npm install --no-save --no-package-lock playwright@1.55.0
       - run: npx playwright install --with-deps chromium
       - run: node tests/missions.cjs
