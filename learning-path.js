@@ -193,7 +193,7 @@
   function homeCardsHTML() {
     refresh();
     const resumed = validCourse(memory.courseId), resumeId = validTool(memory.toolId) ? memory.toolId : resumed?.toolIds[0];
-    return '<section class="tl-home" aria-labelledby="tl-home-title"><p class="tl-kicker">学年・学びたいことから</p><h2 id="tl-home-title">きょうは何を調べる？</h2><p>1つの道具を、観察から展示まで。学年は目安で、どのコースも選べるよ。</p>' + (resumed ? '<a class="tl-resume" data-tl-course="' + resumed.id + '" data-tl-tool="' + resumeId + '" href="' + courseUrl(resumed, resumeId) + '">学びのつづき：' + escape(TOOL_NAMES[resumeId]) + ' →</a>' : '') + '<div class="tl-course-grid">' + courses.map(c => '<a class="tl-course-card" data-tl-course="' + c.id + '" data-tl-tool="' + c.toolIds[0] + '" href="' + courseUrl(c, c.toolIds[0]) + '"><span class="tl-art" aria-hidden="true"><span class="tl-art-fallback">道具の絵</span><img src="./assets/tool-' + c.image + '.webp" alt="" decoding="async"></span><span class="tl-card-copy"><small>' + escape(c.band) + '</small><strong>' + escape(c.title) + '</strong><span>' + escape(c.goal) + '</span><b>' + escape(TOOL_NAMES[c.toolIds[0]]) + 'から始める →</b></span></a>').join("") + '</div><a class="tl-small-link" href="./index.html">自由に探検する</a></section>';
+    return '<section class="tl-home" aria-labelledby="tl-home-title"><p class="tl-kicker">学年・学びたいことから</p><h2 id="tl-home-title">きょうは何を調べる？</h2><p>1つの道具を、観察から展示まで。学年は目安で、どのコースも選べるよ。</p>' + (resumed ? '<a class="tl-resume" data-tl-course="' + resumed.id + '" data-tl-tool="' + resumeId + '" href="' + courseUrl(resumed, resumeId) + '">学びのつづき：' + escape(TOOL_NAMES[resumeId]) + ' →</a>' : '') + '<div class="tl-course-grid">' + courses.map(c => '<a class="tl-course-card" data-tl-course="' + c.id + '" data-tl-tool="' + c.toolIds[0] + '" href="' + courseUrl(c, c.toolIds[0]) + '"><span class="tl-art" aria-hidden="true"><span class="tl-art-fallback">道具の絵</span><img src="./assets/tool-' + c.image + '.webp" alt="" decoding="async"></span><span class="tl-card-copy"><small>' + escape(c.band) + '</small><strong>' + escape(c.title) + '</strong><span>' + escape(c.goal) + '</span><b>' + escape(TOOL_NAMES[c.toolIds[0]]) + 'から始める →</b></span></a>').join("") + '</div><a class="tl-mission-entry" href="./missions.html"><strong>くらしの工夫ミッション</strong><span>道具を見つけ、動かして、昔と今をくらべる総合学習へ →</span></a><a class="tl-small-link" href="./index.html">自由に探検する</a></section>';
   }
   function renderLearn(host) {
     if (!host) return; refresh(); host.replaceChildren();
@@ -217,7 +217,7 @@
   function freeLinks() {
     const section = node("section", undefined, "tl-free-links"); section.append(node("h2", "自由にえらぶ"), node("p", "学年やコースを選ばずに、いつもの入口からも学べます。"));
     const links = node("div", undefined, "tl-link-row");
-    for (const [label, href] of [["妖怪の記憶を探検する", "./index.html"], ["24種類の道具を観察する", "./observe.html"], ["好きな道具を動かす", "./hands-on.html"], ["仕事の手順を考える", "./practice.html"], ["学習ノートを選ぶ", "./worksheet.html"]]) links.append(anchor(label, href, "tl-secondary"));
+    for (const [label, href] of [["妖怪の記憶を探検する", "./index.html"], ["24種類の道具を観察する", "./observe.html"], ["好きな道具を動かす", "./hands-on.html"], ["仕事の手順を考える", "./practice.html"], ["学習ノートを選ぶ", "./worksheet.html"], ["総合ミッション", "./missions.html"], ["着目点の発見", "./missions.html?mode=parts"], ["地域探究ノート", "./missions.html?mode=research"], ["先生・保護者の授業パック", "./missions.html?mode=teacher"]]) links.append(anchor(label, href, "tl-secondary"));
     section.append(links); return section;
   }
   function teacherDetails(c) {
@@ -226,7 +226,7 @@
     else details.append(node("p", "このコースは学び方のおすすめです。特定学年の正式な単元をすべて扱うものではありません。学年に関わらず、入門・復習・発展に利用できます。"));
     details.append(node("p", "道具の絵は学習用イラスト、妖怪の名前と物語は創作です。実物を調べるときは、博物館などの資料も参考にしてください。昔の道具がすべて新しい道具に置き換わったわけではありません。"));
     const source = anchor("文部科学省：小学校学習指導要領（平成29年告示）解説 社会編", SOURCE, "tl-source"); source.target = "_blank"; source.rel = "noopener noreferrer";
-    details.append(source, node("p", "参照：第3章 第1節 内容(4)、本文44〜47ページ。対応範囲の確認日：2026年12月12日。学校によって学ぶ順序や時期は異なります。", "tl-note"), anchor("授業の進め方とワークの見本", "./docs/lesson-pack-sample.html", "tl-source")); return details;
+    details.append(source, node("p", "参照：第3章 第1節 内容(4)、本文44〜47ページ。対応範囲の確認日：2026年12月12日。学校によって学ぶ順序や時期は異なります。", "tl-note"), anchor("授業の進め方とワークの見本", "./docs/lesson-pack-sample.html", "tl-source"), anchor("45分の授業パック・児童用・家庭用", "./missions.html?mode=teacher", "tl-source")); return details;
   }
   function recordDetails() {
     const details = node("details", undefined, "tl-details"), controls = node("div", undefined, "tl-record-controls"), confirm = node("div", undefined, "tl-confirm");
