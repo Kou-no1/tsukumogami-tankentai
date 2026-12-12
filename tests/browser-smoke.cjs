@@ -713,6 +713,7 @@ async function main(){
    await page.waitForFunction(()=>{const i=document.querySelector('.portrait-panel[data-portrait-panel="restored"]:not([hidden]) img[data-art-path="assets/restored-kama.webp"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512});
    assert.equal(await page.locator('[data-portrait-choice="restored"]').getAttribute("aria-pressed"),"true");
    assert.equal(await page.locator(".recovery-summary").count(),1,"first regular discovery card");
+   assert.equal(await page.locator("[data-recovery-pair='kama']").count(),1);assert.equal(await page.locator(".recovery-portraits img").count(),2);assert.equal(await page.locator(".recovery-after .recovery-art").evaluate(e=>getComputedStyle(e).animationName),"none","reduced motion on recovery portraits");
    assert((await page.locator(".recovery-summary").innerText()).includes("1 / 24"),"first discovery count");
    assert((await page.locator(".discovery-chapter").innerText()).includes("1 / 5"),"chapter-specific discovery count");
    assert.equal(await page.locator(".discovery-stamp").evaluate(e=>getComputedStyle(e).animationName),"none","system reduced motion is respected");
@@ -728,7 +729,7 @@ async function main(){
    await shot(page,tag+"-discovery");
    await click(page,'header button[data-view="map"]');
    await click(page,'button[data-room="kama"]');
-   assert.equal(await page.locator(".recovery-summary").count(),0,"regular revisit does not replay first discovery");
+   assert.equal(await page.locator(".recovery-summary").count(),0,"regular revisit does not replay first discovery");assert.equal(await page.locator("[data-recovery-pair]").count(),0);
    assert.equal((await readState(page)).collected.filter(id=>id==="kama").length,1);
    const beforePortrait=await readState(page);
    await click(page,'button[data-portrait-choice="original"]');

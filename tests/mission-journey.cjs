@@ -134,6 +134,14 @@ const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"htt
   }
  }
  assert.deepEqual(await snapshot(),responsiveBefore);await extra.setViewportSize({width:320,height:568});
+ // rc.112–114: collection lights and album→parts→model→the same recovered memory.
+ await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),albumRaw);await extra.goto(base+"index.html");await extra.waitForFunction(()=>APPROVED_ASSETS.size>0);await extra.locator('header [data-view="museum"]').click();assert.equal(await extra.locator(".museum-stage").getAttribute("data-museum-memory-light"),"growing");
+ await extra.locator("[data-album-link]").click();await extra.locator("[data-album-open='wash']").click();await extra.locator(".album-learning a").first().click();await extra.waitForURL(u=>u.pathname.endsWith("/missions.html")&&u.searchParams.get("album")==="wash");assert.ok(await extra.locator("#workshop-album-return").isVisible());
+ await extra.getByRole("link",{name:"道具を動かす",exact:true}).click();await extra.waitForURL(u=>u.pathname.endsWith("/hands-on.html")&&u.searchParams.get("album")==="wash");assert.ok(await extra.locator("[data-tl-album-return]").isVisible());await extra.locator("[data-tl-album-return]").click();await extra.waitForURL(u=>u.pathname.endsWith("/index.html")&&u.searchParams.get("album")==="wash");assert.equal(await extra.locator("[data-album-memory]").getAttribute("data-album-memory"),"wash");assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),albumRaw);
+ await extra.goto(base+"index.html?album=hibachi");assert.equal(await extra.locator("[data-album-memory]").count(),0);assert.equal(await extra.locator("[data-album-card][data-found=true]").count(),2);assert.equal(await extra.locator(".album-unknown img").count(),0);
+ await extra.goto(base+"missions.html?mode=parts&tool=wash&album=__proto__");assert.equal(await extra.locator("#workshop-album-return").count(),0);
+ await extra.goto(base+"hands-on.html?tool=wash&album=hibachi");assert.equal(await extra.locator("[data-tl-album-return]").count(),0);
+ assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),albumRaw);
  await isolated.close();
  assert.deepEqual(errors,[]);
  await context.close();console.log(engine+": mission→parts→operation→observation→research→same mission; route validation, focus and save preservation passed");

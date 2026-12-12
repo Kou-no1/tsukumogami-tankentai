@@ -705,8 +705,9 @@ function nextTool(t){
 }
 function focusAfterOperation(){
  const compare=el("comparison-toggle"),gateway=el("comparison-gateway");
- const missionBack=el("mission-return-inline");
- if(window.TsukuLearning?.missionContext()&&completed.has(selected.id)&&missionBack&&!el("activity-follow").hidden)missionBack.focus();
+ const missionBack=el("mission-return-inline"),albumBack=el("album-return-inline");
+ if(albumBack&&completed.has(selected.id)&&!el("activity-follow").hidden&&!missionBack)albumBack.focus();
+ else if(window.TsukuLearning?.missionContext()&&completed.has(selected.id)&&missionBack&&!el("activity-follow").hidden)missionBack.focus();
  else if(window.TsukuLearning?.course()&&completed.has(selected.id)&&compare&&gateway&&!gateway.hidden)compare.focus();
  else el("restart")?.focus();
 }
@@ -717,7 +718,8 @@ function finish(t){
  b.hidden=!next;if(next)b.textContent="次の体験： "+next.name+" →";
  if(window.TsukuLearning?.course()){b.hidden=true;el("activity-next-message").textContent="使い方が分かったね。昔と今をくらべたら、この道具の展示をつくろう。";}
  if(window.TsukuLearning?.missionContext()){b.hidden=true;el("activity-next-message").textContent="道具の工夫を見つけたね。ミッションにもどって、もう一つの道具とくらべよう。";}
- el("comparison-gateway").hidden=false;refreshSpirit(t);if(window.TsukuLearning?.course()||window.TsukuLearning?.missionContext())focusAfterOperation();
+ if(window.TsukuLearning?.albumContext()&&!window.TsukuLearning?.missionContext()){b.hidden=true;el("activity-next-message").textContent="見つけた工夫を、仲間の記憶に戻ってふり返ろう。";}
+ el("comparison-gateway").hidden=false;refreshSpirit(t);if(window.TsukuLearning?.course()||window.TsukuLearning?.missionContext()||window.TsukuLearning?.albumContext())focusAfterOperation();
 }
 function updateMenu(){
  for(const b of el("menu").querySelectorAll("button[data-tool]")){const t=byId.get(b.dataset.tool),ok=completed.has(t.id);b.dataset.complete=String(ok);b.setAttribute("aria-pressed",String(t.id===selected.id));b.querySelector("small").textContent=ok?"✓ 体験済み":t.action}
@@ -1168,7 +1170,7 @@ function render(){
  const heading=node("h2",t.name),head=node("div",undefined,"activity-heading"),back=button("↑ 道具を選び直す","activity-menu-return",returnToMenu);back.className="activity-menu-return";head.append(heading,back);
  const f=node("figure");f.append(img(t),node("figcaption",t.name));const intro=node("div",undefined,"paper");intro.append(node("h3",t.action),node("p",t.intro));const exhibit=node("div",undefined,"activity-intro");exhibit.append(f,intro);const spirit=node("aside",undefined,"activity-spirit");spirit.id="activity-spirit";spirit.setAttribute("aria-label","妖怪の案内");a.append(node("p",g.name+"の体験","activity-chapter"),head,exhibit,spirit);if(completed.has(t.id)){const previous=node("p","✓ 今回の体験済み。もう一度体験できるよ。","passport-previous");previous.id="passport-previous";a.append(previous)}
  const stage=node("section",undefined,"stage");stage.setAttribute("aria-label",t.name+"の操作模型");a.append(node("p","道具のうごきを試そう","model-workshop-label"),stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;
- const follow=node("div",undefined,"activity-follow");follow.id="activity-follow";follow.hidden=true;const message=node("p","");message.id="activity-next-message";const next=button("次の体験","activity-next",()=>{const n=nextTool(t);if(n)choose(n)});next.className="primary";follow.append(message,next);const missionBack=window.TsukuLearning?.missionReturn(t.id);if(missionBack){const a=link("総合ミッションにもどる →",missionBack);a.id="mission-return-inline";a.classList.add("primary");follow.append(a);}
+ const follow=node("div",undefined,"activity-follow");follow.id="activity-follow";follow.hidden=true;const message=node("p","");message.id="activity-next-message";const next=button("次の体験","activity-next",()=>{const n=nextTool(t);if(n)choose(n)});next.className="primary";follow.append(message,next);const missionBack=window.TsukuLearning?.missionReturn(t.id);if(missionBack){const a=link("総合ミッションにもどる →",missionBack);a.id="mission-return-inline";a.classList.add("primary");follow.append(a);}const albumBack=window.TsukuLearning?.albumReturn();if(albumBack){const a=link("記憶のアルバムにもどる →",albumBack);a.id="album-return-inline";a.classList.add("primary");follow.append(a);}
  const restart=button("もう一度","restart",()=>{render();focusActivity()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ",window.TsukuLearning?.pathLink("observe",t.id)||"./observe.html?tool="+t.id),link("学習ノートへ",window.TsukuLearning?.pathLink("worksheet",t.id)||"./worksheet.html?tool="+t.id),link("この道具の展示をつくる",window.TsukuLearning?.pathLink("explain",t.id)||"./worksheet.html?mode=museum&tool="+t.id),link("この道具の着目点を発見する",window.TsukuLearning?.missionToolLink("parts",t.id)||"./missions.html?mode=parts&tool="+encodeURIComponent(t.id)),link("総合ミッションへ",window.TsukuLearning?.missionReturn(t.id)||"./missions.html"));a.append(feedback,fact,comparisonGateway(t),follow,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone,senba,thresh,icebox,kama,andon,hibachi,iron,hoe,basket,brush,chabudai,radio,randoseru,kendama,otedama,tv})[t.id](stage,t);refreshSpirit(t);refreshLearningPath();
 }
 initPassport();render();updateMenu();

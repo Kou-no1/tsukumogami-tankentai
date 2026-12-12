@@ -17,6 +17,19 @@
     const id = new URLSearchParams(location.search).get("mission");
     return MISSION_IDS.has(id) ? id : null;
   }
+  function albumContext() {
+    const id = new URLSearchParams(location.search).get("album");
+    if (!validTool(id)) return null;
+    try {
+      const raw = localStorage.getItem("tsukumogami:v1");
+      if (!raw || raw.length > 262144) return null;
+      const v = JSON.parse(raw);
+      return Array.isArray(v?.collected) && v.collected.includes(id) ? id : null;
+    } catch { return null; }
+  }
+  function albumReturn() {
+    const id = albumContext(); return id ? "./index.html?" + new URLSearchParams({album:id}).toString() : null;
+  }
   function missionReturn(id) {
     const mission = missionContext(); if (!mission) return null;
     const q = new URLSearchParams({mission}); const c = contextCourse(); if (c) q.set("course", c.id);
@@ -25,7 +38,7 @@
   function missionToolLink(mode, id) {
     if (!["parts", "research"].includes(mode) || !validTool(id)) return "./missions.html";
     const q = new URLSearchParams({mode, tool: id}); const c = contextCourse(), mission = missionContext();
-    if (c) q.set("course", c.id); if (mission) q.set("mission", mission);
+    if (c) q.set("course", c.id); if (mission) q.set("mission", mission); const album = albumContext(); if (album) q.set("album", album);
     return "./missions.html?" + q.toString();
   }
   const SOURCE = "https://www.mext.go.jp/content/20230308-mxt_kyoiku02-100002607_003.pdf#page=48";
@@ -157,6 +170,7 @@
     query.set("tool", id); if (page === "compare") query.set("step", "compare");
     const c = contextCourse(); if (c) query.set("course", c.id);
     const mission = missionContext(); if (mission && page !== "learn") query.set("mission", mission);
+    const album = albumContext(); if (album && page !== "learn") query.set("album", album);
     return "./" + file + "?" + query.toString();
   }
   function next(id) {
@@ -192,6 +206,7 @@
     host.classList.add("tl-path"); host.setAttribute("aria-label", "学びの道順"); host.replaceChildren();
     const back = missionReturn(id);
     if (back) { const a = anchor("← もとの総合ミッションにもどる", back, "tl-mission-return"); a.dataset.tlMissionReturn = "true"; host.append(a); }
+    const albumBack = albumReturn(); if (albumBack) { const a = anchor("← 記憶のアルバムにもどる", albumBack, "tl-mission-return"); a.dataset.tlAlbumReturn = "true"; host.append(a); }
     if (!c) {
       host.classList.add("tl-free"); host.append(node("p", "自由に学んでいます。1つの道具を、観察から展示までつなげて調べることもできます。"), anchor("学び方をえらぶ", "./learn.html", "tl-small-link")); return;
     }
@@ -259,7 +274,7 @@
   }
   refresh();
   window.TsukuLearning = Object.freeze({
-    courses, course: contextCourse, state: snapshot, progress, next, mark, pathLink, renderPath, homeCardsHTML, missionContext, missionReturn, missionToolLink,
+    courses, course: contextCourse, state: snapshot, progress, next, mark, pathLink, renderPath, homeCardsHTML, missionContext, missionReturn, missionToolLink, albumContext, albumReturn,
     observedIds: () => snapshot().observed, practicedIds: () => snapshot().practiced,
     getDraft, saveDraft, completeExhibit, syncActivities, refresh, storageAvailable: () => { refresh(); return available; },
     renderLearn, toolName: id => validTool(id) ? TOOL_NAMES[id] : "道具"
