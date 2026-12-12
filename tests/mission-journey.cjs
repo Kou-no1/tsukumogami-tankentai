@@ -101,6 +101,15 @@ const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"htt
  for(const id of Object.keys(THEMED_SAMPLES)){await extra.goto(base+"missions.html?mode=sample&theme="+id+"&course=grade3-life-tools");assert.equal(await extra.locator(".m-print-sheet").count(),3);assert.equal(await extra.locator("[data-sample-theme='"+id+"']").getAttribute("aria-current"),"page");assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));const toggle=extra.locator("#workshop-nav-toggle");await toggle.click();const href=await extra.locator("[data-workshop-mode='journeys']").getAttribute("href");assert.equal(new URL(href,base).searchParams.get("course"),"grade3-life-tools");await toggle.click();assert.match(await toggle.textContent(),/現在：教材見本/)}
  await extra.goto(base+"missions.html?mode=sample&theme=__proto__");assert.match(await extra.locator(".m-print-sheet").first().innerText(),/衣服の工夫/);
  assert.deepEqual(await snapshot(),before);
+ // rc.101: classroom launch is read-only, with safe theme/stage routes and a separate student URL.
+ await extra.goto(base+"missions.html?mode=classroom");assert.equal(await extra.locator("[data-classroom-theme]").count(),6);
+ for(const m of MISSIONS){await extra.goto(base+"missions.html?mode=classroom&theme="+m.id);assert.equal(await extra.locator("[data-classroom-stage]").count(),5);
+  const u=new URL(await extra.locator("#classroom-student-url").inputValue());assert.deepEqual([...u.searchParams.keys()].sort(),["course","mission"]);assert.equal(u.searchParams.get("mission"),m.id);assert.equal(u.searchParams.get("course"),"grade3-life-tools");assert.equal(u.origin,new URL(base).origin);
+  const print=new URL(await extra.locator("#classroom-print").getAttribute("href"),base);assert.equal(print.searchParams.get("mode"),"lessonpack");assert.equal(print.searchParams.get("theme"),m.id);
+  for(const stage of ["observe","operate","explain","share"]){await extra.locator("[data-classroom-stage='"+stage+"']").click();assert.equal(await extra.locator("[data-classroom-stage='"+stage+"']").getAttribute("aria-current"),"step");assert.equal(await extra.locator("[data-classroom-stage][aria-current]").count(),1);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));if(stage==="explain"){const help=extra.locator("#classroom-focus details");assert.equal(await help.getAttribute("open"),null);await help.locator("summary").click();assert.ok(await help.locator("p").isVisible())}}
+ }
+ await extra.goto(base+"missions.html?mode=classroom&theme=__proto__");assert.equal(await extra.locator("[data-classroom-theme]").count(),6);await extra.goto(base+"missions.html?mode=classroom&theme=rice&stage=__proto__");assert.equal(await extra.locator("[data-classroom-stage='intro']").getAttribute("aria-current"),"step");
+ assert.deepEqual(await snapshot(),before);
  await isolated.close();
  assert.deepEqual(errors,[]);
  await context.close();console.log(engine+": mission→parts→operation→observation→research→same mission; route validation, focus and save preservation passed");
