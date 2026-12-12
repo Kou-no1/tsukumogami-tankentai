@@ -1,12 +1,12 @@
 /* Offline shell, same-origin only. User data remains in localStorage. */
 "use strict";
-const RELEASE="1.0.0-rc.100";
+const RELEASE="1.0.0-rc.101";
 const ROOT=new URL(self.registration.scope);
 const PREFIX="tsukumogami:"+ROOT.pathname+":";
 const SHELL=PREFIX+"shell:"+RELEASE;
 const ART=PREFIX+"art:"+RELEASE;
 const abs=p=>new URL(p,ROOT).href;
-const CORE=["index.html","worksheet.html","practice.html","observe.html","hands-on.html","learn.html","missions.html","missions.js","missions.css","learning-path.js","learning-path.css","manifest.webmanifest","assets/icon.svg","assets/icon-192.png","assets/icon-512.png","assets/manifest.json"];
+const CORE=["index.html","worksheet.html","practice.html","observe.html","hands-on.html","learn.html","missions.html","missions.js","missions.css","docs/lesson-pack-sample.html","learning-path.js","learning-path.css","manifest.webmanifest","assets/icon.svg","assets/icon-192.png","assets/icon-512.png","assets/manifest.json"];
 const coreType=p=>p.endsWith(".html")?"text/html":p.endsWith(".css")?"text/css":p.endsWith(".js")?"javascript":p.endsWith(".json")||p.endsWith(".webmanifest")?"json":p.endsWith(".svg")||p.endsWith(".png")?"image/":null;
 const isArt=p=>typeof p==="string"&&/^assets\/(?:title|museum|festival|map(?:-[a-z]+)?|(?:room|yokai|restored|tool|rare-yokai|modern)-[a-z0-9-]+)\.webp$/.test(p);
 const safeResponse=(r,type)=>r&&r.ok&&(!type||(r.headers.get("content-type")||"").toLowerCase().includes(type));
