@@ -58,7 +58,26 @@ const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"htt
  await extra.goto(base+"missions.html?mode=chambers");assert.equal(await extra.locator("[data-chamber][data-unlocked=true]").count(),4);
  for(const room of CHAMBERS){await extra.goto(base+"missions.html?mode=chambers&room="+room.id);assert.equal(await extra.locator("[data-chamber-choice]").count(),2);await extra.locator("[data-chamber-choice='"+(1-room.first)+"']").click();assert.match(await extra.locator("#chamber-feedback").textContent(),/もう一度/);await extra.locator("[data-chamber-choice='"+room.first+"']").press("Enter");assert.match(await extra.locator("#chamber-stage").textContent(),/^2/);await extra.locator("[data-chamber-choice='"+((room.correct+1)%3)+"']").click();assert.match(await extra.locator("#chamber-feedback").textContent(),/もう一度/);await extra.locator("[data-chamber-choice='"+room.correct+"']").click();assert.match(await extra.locator("#chamber-stage").textContent(),/見つけたよ/);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await extra.reload();assert.match(await extra.locator("#chamber-stage").textContent(),/^1/)}
  await extra.goto(base+"missions.html?mode=afterstory");assert.equal(await extra.locator("[data-afterstory]").count(),4);await extra.goto(base+"missions.html?mode=sample");assert.equal(await extra.locator(".m-print-sheet").count(),3);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
- assert.deepEqual(await extra.evaluate(key=>[localStorage.getItem("tsukumogami:v1"),sessionStorage.getItem(key),sessionStorage.getItem("tsukumogami:learning:session:v1"),sessionStorage.getItem("tsukumogami:activities:session:v1")],KEY),[rawAll,null,null,null]);await isolated.close();
+ assert.deepEqual(await extra.evaluate(key=>[localStorage.getItem("tsukumogami:v1"),sessionStorage.getItem(key),sessionStorage.getItem("tsukumogami:learning:session:v1"),sessionStorage.getItem("tsukumogami:activities:session:v1")],KEY),[rawAll,null,null,null]);
+ // rc.94–95: 24 personal stories and twelve distinct duets; locked text and art stay hidden.
+ const partial=JSON.stringify({collected:["kama"],clues:{kama:[0,1]},talked:["kama"]});
+ await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),partial);
+ await extra.goto(base+"index.html");await extra.waitForFunction(()=>typeof YOKAI_DUETS!=="undefined"&&APPROVED_ASSETS.size>0);
+ await extra.locator('header [data-view="museum"]').click();
+ await extra.locator('.museum-talk-tray [data-talk="kama"]').click();
+ const story=extra.locator('[data-character-memory="kama"]');await story.locator("summary").click();assert.ok(await story.locator("h3").isVisible());assert.equal(await story.locator("[data-duet]").count(),0);
+ assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),partial);
+ await extra.locator('#app [data-view="museum"]').last().click();await extra.locator(".duet-entry").click();
+ assert.equal(await extra.locator("[data-duet-card]").count(),12);assert.equal(await extra.locator("[data-duet-card][data-unlocked=false]").count(),12);assert.equal(await extra.locator(".duet-card img").count(),0);
+ assert.equal(await extra.locator("[data-duet-card] button:disabled").count(),12);assert.ok(!(await extra.locator(".duet-gallery").innerText()).includes("ひばち丸"));
+ assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),partial);
+ await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),rawAll);await extra.reload();await extra.waitForFunction(()=>APPROVED_ASSETS.size>0);
+ const ids=await extra.evaluate(()=>{const keys=Object.keys(CHARACTER_MEMORIES),pairs=YOKAI_DUETS.flatMap(e=>e.ids);return {keys,pairs,duets:YOKAI_DUETS.map(e=>({id:e.id,ids:e.ids,lines:e.lines})),valid:keys.every(id=>!!friendData(id)&&CHARACTER_MEMORIES[id].length===3&&CHARACTER_MEMORIES[id].every(Boolean))}});
+ assert.equal(ids.valid,true);assert.equal(ids.keys.length,24);assert.equal(new Set(ids.pairs).size,24);assert.deepEqual([...ids.keys].sort(),[...ids.pairs].sort());assert.equal(ids.duets.length,12);
+ await extra.locator('header [data-view="museum"]').click();await extra.locator(".duet-entry").click();assert.equal(await extra.locator("[data-duet-card][data-unlocked=true]").count(),12);
+ for(const d of ids.duets){await extra.locator('[data-duet="'+d.id+'"]').press("Enter");assert.equal(await extra.locator("[data-duet-detail]").getAttribute("data-duet-detail"),d.id);assert.equal(await extra.locator(".duet-dialogue li").count(),4);assert.equal(d.lines.length,4);assert.equal(await extra.locator(".duet-tool-links a").count(),2);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await extra.locator('#app [data-view="duets"]').first().click()}
+ assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),rawAll);
+ await isolated.close();
  assert.deepEqual(errors,[]);
  await context.close();console.log(engine+": mission→parts→operation→observation→research→same mission; route validation, focus and save preservation passed");
  }finally{await browser.close();await new Promise(r=>server.close(r))}
