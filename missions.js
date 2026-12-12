@@ -929,7 +929,8 @@ if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,J
 let storage;try{storage=window.sessionStorage}catch{}
 const store=createStore(storage), root=document.getElementById("missions-app"), storageStatus=document.getElementById("mission-storage");
 const query=new URLSearchParams(location.search);
-const mode=["parts","research","teacher","mystery","stories","showcase","chambers","afterstory","sample","lessonpack","atlas","journeys","classroom"].includes(query.get("mode"))?query.get("mode"):"mission";
+const WORKSHOP_RELEASE="1.0.0-rc.104";
+const mode=["parts","research","teacher","mystery","stories","showcase","chambers","afterstory","sample","lessonpack","atlas","journeys","classroom","offline"].includes(query.get("mode"))?query.get("mode"):"mission";
 const course=["first-tools","grade3-life-tools","tool-research"].includes(query.get("course"))?query.get("course"):"";
 const n=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
 const section=(title,cls="m-panel")=>{const s=n("section",undefined,cls);s.append(n("h2",title));return s};
@@ -1312,11 +1313,64 @@ function renderClassroom(){
  field.id="classroom-student-url";field.type="url";field.readOnly=true;field.value=new URL(student,location.href).href;label.htmlFor=field.id;feedback.id="classroom-copy-status";feedback.setAttribute("role","status");
  const copyButton=button("児童用URLをコピー",async()=>{try{if(!navigator.clipboard?.writeText)throw Error("clipboard unavailable");await navigator.clipboard.writeText(field.value);feedback.textContent="URLをコピーしました。"}catch{field.focus();field.select();feedback.textContent="URLを選択しました。端末のコピー操作を使ってください。"}});copyButton.id="classroom-copy";
  const printLink=link("このテーマの授業案・ワーク（A4 2枚）",previewLink("lessonpack","theme",m.id),"m-primary");printLink.id="classroom-print";
- sharing.append(n("p","URLには教材のテーマと学び方だけが入ります。氏名・学習記録・端末IDは含めません。"),label,field,copyButton,feedback,printLink,link("全24道具の比較図鑑",previewLink("atlas")),n("p","共有端末では妖怪の記録は端末内、学習の記録は同じタブ内に残る場合があります。利用者を交代するときは教員が各画面の記録を確認してください。自動消去や他端末同期はありません。","m-note"));root.append(sharing);
+ sharing.append(n("p","URLには教材のテーマと学び方だけが入ります。氏名・学習記録・端末IDは含めません。"),label,field,copyButton,feedback,printLink,link("授業前のオフライン準備",url("offline")),link("全24道具の比較図鑑",previewLink("atlas")),n("p","共有端末では妖怪の記録は端末内、学習の記録は同じタブ内に残る場合があります。利用者を交代するときは教員が各画面の記録を確認してください。自動消去や他端末同期はありません。","m-note"));root.append(sharing);
+}
+// The teacher can prepare offline materials from a directly shared workshop URL.
+const offlineRequest=(worker,type,progress=()=>{},timeout=120000)=>new Promise((resolve,reject)=>{
+ const channel=new MessageChannel();let timer;
+ const close=()=>{clearTimeout(timer);channel.port1.close()};
+ const fail=()=>{close();reject(Error("worker response timeout"))};
+ timer=setTimeout(fail,timeout);
+ channel.port1.onmessage=e=>{if(e.data?.kind==="progress"){progress(e.data);return}close();resolve(e.data)};
+ try{worker.postMessage({type},[channel.port2])}catch(error){close();reject(error)}
+});
+function renderOffline(){
+ root.append(n("h1","授業前のオフライン準備"),n("p","インターネットにつながっているうちに、この端末で教材と絵を準備しておこう。妖怪や学習の記録を消したり、ほかの端末に送ったりしません。"));
+ const panel=section("この端末の準備状況"),state=n("p","準備状況を確認できます。","m-count"),info=n("p",undefined,"m-note"),bar=n("progress");state.id="workshop-offline-status";state.setAttribute("role","status");info.id="workshop-offline-detail";bar.id="workshop-offline-progress";bar.max=136;bar.value=0;bar.setAttribute("aria-label","準備できたイラストの枚数");
+ let busy=false;
+ const supported=window.isSecureContext&&"serviceWorker" in navigator;
+ const homeSettings=link("探検隊の設定・更新方法を確認する","./index.html","m-link");
+ const check=button("準備状況を確認する",()=>run(false)),prepare=button("教材と絵を準備する",()=>run(true),"m-primary");check.id="workshop-offline-check";prepare.id="workshop-offline-prepare";
+ function updateProgress(value){
+  const cached=Number.isInteger(value?.cached)&&value.cached>=0?value.cached:0,total=Number.isInteger(value?.total)&&value.total>0?value.total:136;
+  bar.max=total;bar.value=Math.min(cached,total);
+  info.textContent="画像 "+Math.min(cached,total)+" / "+total+" 枚";
+ }
+ function present(value,registration){
+  updateProgress(value);
+  if(!value||typeof value.shellReady!=="boolean"){state.textContent="準備状況を確認できませんでした。もう一度ためしてね。";return}
+  const release=typeof value.release==="string"?value.release:"不明";
+  info.textContent+=" ・ 教材 "+(value.shellReady?"準備済み":"未準備")+" ・ 保存版 "+release;
+  if(registration?.waiting||release!==WORKSHOP_RELEASE){state.textContent="教材の更新を確認してね。探検隊の設定から更新して、もう一度準備状況を確認しよう。";return}
+  state.textContent=value.ok&&value.shellReady&&value.cached===136&&value.total===136?"✓ 教材と136枚の絵の準備ができました。":"まだ準備できていない教材・絵があります。通信できる場所で準備してね。"
+ }
+ async function run(doPrepare){
+  if(!supported||busy)return;busy=true;check.disabled=true;prepare.disabled=true;
+  state.textContent=doPrepare?"教材の準備状況を確認中…":"準備状況を確認中…";
+  try{
+   const scope=new URL("./",location.href).href;
+   let registration=await navigator.serviceWorker.getRegistration(scope);
+   if(doPrepare&&!registration){registration=await navigator.serviceWorker.register("./sw.js",{scope:"./",updateViaCache:"none"})}
+   if(!registration){state.textContent="まだオフライン準備をしていません。通信できる場所で準備ボタンを押してね。";return}
+   if(!registration.active&&doPrepare){
+    let timer;try{await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("worker activation timeout")),45000)})])}finally{clearTimeout(timer)}
+   }
+   const worker=registration.active;
+   if(!worker){state.textContent="教材を準備中です。通信状態を確認し、もう一度ためしてね。";return}
+   const before=await offlineRequest(worker,"STATUS",()=>{},15000);present(before,registration);
+   if(!doPrepare||registration.waiting||before?.release!==WORKSHOP_RELEASE)return;
+   state.textContent="教材と絵を準備しています…";
+   await offlineRequest(worker,"PREPARE_OFFLINE",value=>{updateProgress(value);state.textContent="教材と絵を準備しています…"});
+   const after=await offlineRequest(worker,"STATUS",()=>{},15000);present(after,registration)
+  }catch{state.textContent="準備を確認できませんでした。通信・空き容量を確認し、もう一度ためしてね。"}finally{busy=false;check.disabled=false;prepare.disabled=false}
+ }
+ if(!supported){check.disabled=true;prepare.disabled=true;state.textContent="この環境ではオフライン準備を利用できません。HTTPSに対応したブラウザで開いてください。"}
+ panel.append(state,bar,info,n("p","動画・外部の資料サイトはオフライン準備の対象外です。端末の空き容量やブラウザの設定によって保存できないことがあります。","m-note"),check,prepare,homeSettings);
+ root.append(panel);const routes=section("準備した教材を使う");routes.append(link("授業スタート画面へ",classroomUrl(),"m-primary"),link("授業実践パックへ",url("lessonpack")),link("比較図鑑へ",url("atlas")),link("旧授業見本へ","./docs/lesson-pack-sample.html"),link("総合ミッションへ",url("mission")));root.append(routes);
 }
 function renderTeacher(){
  root.append(n("h1","先生・保護者向け授業パック"),n("p","小3社会の生活の道具・くらしの変化を中心とした補助教材です。学年は目安です。地域の具体的な歴史は地域資料などで補ってください。"));
- const tools=n("div",undefined,"m-actions m-no-print");tools.append(link("授業スタート画面へ",classroomUrl(),"m-primary"),button("A4で3枚を印刷する",()=>window.print(),"m-primary"),link("既存の授業見本", "./docs/lesson-pack-sample.html"),link("新しい印刷教材の試作",url("sample")),link("6テーマの授業実践パック",url("lessonpack"),"m-primary"),link("昔と今の比較図鑑",url("atlas")),link("総合ミッションへ",url("mission")));root.append(tools);
+ const tools=n("div",undefined,"m-actions m-no-print");tools.append(link("授業スタート画面へ",classroomUrl(),"m-primary"),link("授業前のオフライン準備",url("offline")),button("A4で3枚を印刷する",()=>window.print(),"m-primary"),link("既存の授業見本", "./docs/lesson-pack-sample.html"),link("新しい印刷教材の試作",url("sample")),link("6テーマの授業実践パック",url("lessonpack"),"m-primary"),link("昔と今の比較図鑑",url("atlas")),link("総合ミッションへ",url("mission")));root.append(tools);
  const routes=section("授業・家庭の活動をえらぶ","m-panel m-no-print");
  const plans=n("div",undefined,"m-mission-grid");
  for(const [title,description,href] of [["5分の導入","絵となぞから一つの道具を予想する。",mysteryUrl("all")],["15分の探究","道具を観察し、動かして比較する。",url("mission")],["仕事をつなぐ探究","複数の章の道具を、仕事の場面と理由で結びつける。",url("journeys")],["まとめ・交流","実際の説明や展示作品を見ながら話す。",url("showcase")]]){const a=link("",href,"m-card");a.append(n("strong",title),n("small",description));plans.append(a)}
@@ -1337,7 +1391,7 @@ function resetControls(){
  const d=n("details",undefined,"m-panel m-no-print"),summary=n("summary","共用端末の新しい記録を確認・消去する");d.append(summary,n("p","消去するのは今回のミッション・着目点・探究ノートだけ。妖怪の探索記録、観察・仕事体験・展示、操作・比較の記録には触れません。"));
  const confirm=n("div");confirm.hidden=true;const open=button("新しい記録の消去を確認する",()=>{confirm.hidden=false;cancel.focus()});const cancel=button("消さない",()=>{confirm.hidden=true;open.focus()});const clear=button("新しい記録だけ消す",()=>{store.reset();render();root.querySelector("h1")?.focus()});clear.id="mission-reset-confirm";confirm.append(n("p","このタブの新しい記録を消します。よろしいですか？"),cancel,clear);d.append(open,confirm);root.append(d);
 }
-function render(){root.replaceChildren();document.body.classList.remove("m-teacher-mode","m-mission-detail");if(mode==="parts")renderParts();else if(mode==="research")renderResearch();else if(mode==="teacher")renderTeacher();else if(mode==="mystery")renderMystery();else if(mode==="stories")renderStories();else if(mode==="showcase")renderShowcase();else if(mode==="chambers")renderChambers();else if(mode==="afterstory")renderAfterstory();else if(mode==="sample")renderSample();else if(mode==="lessonpack")renderLessonPack();else if(mode==="atlas")renderAtlas();else if(mode==="journeys")renderJourneys();else if(mode==="classroom")renderClassroom();else renderMission();const h=root.querySelector("h1");if(h)h.tabIndex=-1;if(["mission","parts","research"].includes(mode))resetControls();storageNote();if(["mystery","stories","showcase","chambers","afterstory","sample","lessonpack","atlas","journeys","classroom"].includes(mode))storageStatus.textContent="この画面では、妖怪や学習の保存記録を書き換えません。なぞとき・小部屋・特別ミッションはページ内の活動です。"}
+function render(){root.replaceChildren();document.body.classList.remove("m-teacher-mode","m-mission-detail");if(mode==="parts")renderParts();else if(mode==="research")renderResearch();else if(mode==="teacher")renderTeacher();else if(mode==="mystery")renderMystery();else if(mode==="stories")renderStories();else if(mode==="showcase")renderShowcase();else if(mode==="chambers")renderChambers();else if(mode==="afterstory")renderAfterstory();else if(mode==="sample")renderSample();else if(mode==="lessonpack")renderLessonPack();else if(mode==="atlas")renderAtlas();else if(mode==="journeys")renderJourneys();else if(mode==="classroom")renderClassroom();else if(mode==="offline")renderOffline();else renderMission();const h=root.querySelector("h1");if(h)h.tabIndex=-1;if(["mission","parts","research"].includes(mode))resetControls();storageNote();if(["mystery","stories","showcase","chambers","afterstory","sample","lessonpack","atlas","journeys","classroom","offline"].includes(mode))storageStatus.textContent="この画面では、妖怪や学習の保存記録を書き換えません。なぞとき・小部屋・特別ミッションはページ内の活動です。"}
 function initWorkshopNav(){
  const toggle=document.getElementById("workshop-nav-toggle"),more=document.getElementById("workshop-more");
  if(!toggle||!more)return;
