@@ -1329,7 +1329,7 @@ function renderOffline(){
  const panel=section("この端末の準備状況"),state=n("p","準備状況を確認できます。","m-count"),info=n("p",undefined,"m-note"),bar=n("progress");state.id="workshop-offline-status";state.setAttribute("role","status");info.id="workshop-offline-detail";bar.id="workshop-offline-progress";bar.max=136;bar.value=0;bar.setAttribute("aria-label","準備できたイラストの枚数");
  let busy=false;
  const supported=window.isSecureContext&&"serviceWorker" in navigator;
- const homeSettings=link("探検隊の設定・更新方法を確認する","./index.html","m-link");
+ const homeSettings=link("探検隊へ（設定から更新する）","./index.html","m-link");
  const check=button("準備状況を確認する",()=>run(false)),prepare=button("教材と絵を準備する",()=>run(true),"m-primary");check.id="workshop-offline-check";prepare.id="workshop-offline-prepare";
  function updateProgress(value){
   const cached=Number.isInteger(value?.cached)&&value.cached>=0?value.cached:0,total=Number.isInteger(value?.total)&&value.total>0?value.total:136;
@@ -1350,13 +1350,20 @@ function renderOffline(){
   try{
    const scope=new URL("./",location.href).href;
    let registration=await navigator.serviceWorker.getRegistration(scope);
+   // Never message a parent-site worker; a directly shared learning link has its own scope.
+   if(registration?.scope!==scope)registration=undefined;
    if(doPrepare&&!registration){registration=await navigator.serviceWorker.register("./sw.js",{scope:"./",updateViaCache:"none"})}
    if(!registration){state.textContent="まだオフライン準備をしていません。通信できる場所で準備ボタンを押してね。";return}
-   if(!registration.active&&doPrepare){
-    let timer;try{await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("worker activation timeout")),45000)})])}finally{clearTimeout(timer)}
+   if(registration.scope!==scope)throw Error("unexpected worker scope");
+   if(doPrepare&&registration.active?.state!=="activated"){
+    const deadline=Date.now()+45000;
+    while(registration.active?.state!=="activated"&&Date.now()<deadline){
+     if(!registration.installing&&!registration.waiting&&!registration.active)throw Error("worker unavailable");
+     await new Promise(resolve=>setTimeout(resolve,200));
+    }
    }
    const worker=registration.active;
-   if(!worker){state.textContent="教材を準備中です。通信状態を確認し、もう一度ためしてね。";return}
+   if(!worker||worker.state!=="activated"){state.textContent="教材を準備中です。通信状態を確認し、もう一度ためしてね。";return}
    const before=await offlineRequest(worker,"STATUS",()=>{},15000);present(before,registration);
    if(!doPrepare||registration.waiting||before?.release!==WORKSHOP_RELEASE)return;
    state.textContent="教材と絵を準備しています…";

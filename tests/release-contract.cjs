@@ -24,6 +24,7 @@ function validateLocalRelease(root=rootDefault){
  const contract=readCoreContract(root),{release,core,publicFiles}=contract;
  const read=p=>{assert(safePath(p),"unsafe path "+p);const file=path.join(root,p);assert(fs.statSync(file).isFile(),"not a file "+p);const data=fs.readFileSync(file);assert(data.length>0,"empty file "+p);return data};
  const html=read("index.html").toString("utf8");assert(html.includes("v"+release),"footer and worker release differ");
+ const workshop=read("missions.js").toString("utf8");assert(workshop.includes('const WORKSHOP_RELEASE="'+release+'";'),"teacher offline screen and worker release differ");
  for(const p of Object.keys(publicFiles)){read(p);if(p.endsWith(".js")){const check=spawnSync(process.execPath,["--check",path.join(root,p)],{encoding:"utf8"});assert.equal(check.status,0,p+" syntax: "+check.stderr)}}
  const asset=JSON.parse(read("assets/manifest.json"));assert.equal(asset.version,1);assert.equal(asset.assets.length,136);assert.equal(new Set(asset.assets).size,asset.assets.length);assert.equal(Object.keys(asset.revisions).length,asset.assets.length);
  const assetSet=new Set(asset.assets);let bytes=0;

@@ -174,7 +174,7 @@ async function checkBrowser(expected){
   await wait(page,()=>{const i=document.querySelector('[data-portrait-panel="original"] img[data-art-path="assets/yokai-kama.webp"]');return i?.complete&&i.naturalWidth===512});
   await screenshot(page,"public-offline-collection");
   // Match the full application after publication, not only the original exploration pages.
-  const checks=[["learn.html?course=grade3-life-tools&tool=wash","#learn-app",1],["missions.html?mode=parts&tool=wash","[data-part]",2],["missions.html?mode=lessonpack&theme=rice",".m-product-sheet",2],["missions.html?mode=atlas","[data-atlas-tool]",24],["missions.html?mode=journeys&journey=school-day","[data-journey-tool]",3],["docs/lesson-pack-sample.html",".page",3]];
+  const checks=[["learn.html?course=grade3-life-tools&tool=wash","#learn-app",1],["missions.html?mode=parts&tool=wash","[data-part]",2],["missions.html?mode=lessonpack&theme=rice",".m-product-sheet",2],["missions.html?mode=atlas","[data-atlas-tool]",24],["missions.html?mode=journeys&journey=school-day","[data-journey-tool]",3],["missions.html?mode=classroom&theme=rice","[data-classroom-stage]",5],["missions.html?mode=offline","#workshop-offline-check",1],["docs/lesson-pack-sample.html",".page",3]];
   report.browser.offlinePages=[];
   for(const [relative,selector,count] of checks){
    const response=await page.goto(new URL(relative,base).href);
@@ -182,6 +182,7 @@ async function checkBrowser(expected){
    assert.equal(await page.locator(selector).count(),count,"public offline contents: "+relative);
    await wait(page,()=>[...document.images].filter(im=>im.getAttribute("src")&&!im.hidden).every(im=>im.complete&&im.naturalWidth>0));
    assert.deepEqual(await saved(page),record,"public offline read-only navigation preserves adventure: "+relative);
+   if(relative==="missions.html?mode=offline"){await click(page,"#workshop-offline-check");await wait(page,()=>document.getElementById("workshop-offline-status")?.textContent.includes("136枚の絵の準備ができました"))}
    report.browser.offlinePages.push({path:relative,fromServiceWorker:true,items:count});
   }
   assert.deepEqual(errors,[],"public browser JavaScript errors");
