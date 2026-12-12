@@ -59,6 +59,13 @@ function unit(){
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:30000});
  assert.equal(await page.locator("#workshop-offline-progress").evaluate(x=>x.value),136);
  assert.match(await page.locator("#workshop-offline-detail").textContent(),/画像 136 \/ 136 枚/);
+ // Simulate a wrong but valid WebP in the prepared cache. Status is read-only and the next prepare repairs only the bad image.
+ await page.evaluate(async()=>{const key=(await caches.keys()).find(k=>k.includes(":art:")),cache=await caches.open(key);const source=await cache.match(new URL("assets/tool-kama.webp",location.href));await cache.put(new URL("assets/tool-iron.webp",location.href),source)});
+ await page.locator("#workshop-offline-check").click();await page.waitForFunction(()=>document.getElementById("workshop-offline-detail").textContent.includes("再取得が必要な画像 1 枚"));
+ assert.equal(await page.locator("#workshop-offline-progress").evaluate(x=>x.value),135);
+ assert.match(await page.locator("#workshop-offline-status").textContent(),/まだ準備できていない/);
+ await page.locator("#workshop-offline-prepare").click();await page.waitForFunction(()=>document.getElementById("workshop-offline-status").textContent.includes("136枚の絵の準備ができました"),undefined,{timeout:150000});
+ assert.equal(await page.locator("#workshop-offline-progress").evaluate(x=>x.value),136);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  assert.deepEqual(await page.evaluate(({MAIN,ACT,LEARN,KEY})=>[localStorage.getItem(MAIN),sessionStorage.getItem(ACT),sessionStorage.getItem(LEARN),sessionStorage.getItem(KEY)],{MAIN,ACT,LEARN,KEY}),recordsBeforePrepare);
  await goto("?mode=parts&tool=wash");await page.waitForFunction(()=>document.querySelector(".m-tool-layout img")?.naturalWidth>0);

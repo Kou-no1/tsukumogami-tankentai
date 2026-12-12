@@ -1,6 +1,6 @@
 /* Offline shell, same-origin only. User data remains in localStorage. */
 "use strict";
-const RELEASE="1.0.0-rc.106";
+const RELEASE="1.0.0-rc.107";
 const ROOT=new URL(self.registration.scope);
 const PREFIX="tsukumogami:"+ROOT.pathname+":";
 const SHELL=PREFIX+"shell:"+RELEASE;
@@ -72,12 +72,27 @@ self.addEventListener("fetch",e=>{
   e.respondWith(coreCached(req,path));return;
  }
  if(isArt(path)){
-  e.respondWith((async()=>{const cache=await caches.open(ART),key=abs(path);const old=await cache.match(key);if(safeResponse(old,"image/webp"))return old;
-   try{const r=await fetch(req),m=await cachedManifest(await caches.open(SHELL));if(!safeResponse(r,"image/webp")||(m?.revisions?.[path]&&!(await matchesRevision(r,m.revisions[path]))))throw Error("image revision");try{await cache.put(key,r.clone())}catch{}return r}catch{return new Response("画像を読み込めません。",{status:503,headers:{"content-type":"text/plain; charset=utf-8"}})}
+  e.respondWith((async()=>{
+   try{
+    const cache=await caches.open(ART),key=abs(path),m=await cachedManifest(await caches.open(SHELL));
+    // A cached image is not trustworthy just because its name and MIME are correct.
+    if(!artPaths(m)||!Object.prototype.hasOwnProperty.call(m.revisions,path))throw Error("unregistered image");
+    const revision=m.revisions[path],old=await cache.match(key);
+    if(await matchesRevision(old,revision))return old;
+    const r=await timedFetch(path);if(!(await matchesRevision(r,revision)))throw Error("image revision");
+    try{await cache.put(key,r.clone())}catch{}return r;
+   }catch{return new Response("画像を読み込めません。",{status:503,headers:{"content-type":"text/plain; charset=utf-8"}})}
   })());return;
  }
 });
-const artPaths=m=>m?.version===1&&Array.isArray(m.assets)?[...new Set(m.assets.filter(isArt))].slice(0,256):null;
+// A truncated or malformed catalogue must not count as a complete offline preparation.
+const EXPECTED_ART_COUNT=136;
+const artPaths=m=>{
+ if(m?.version!==1||!Array.isArray(m.assets)||m.assets.length!==EXPECTED_ART_COUNT||!m.revisions||typeof m.revisions!=="object"||Array.isArray(m.revisions))return null;
+ if(new Set(m.assets).size!==m.assets.length||Object.keys(m.revisions).length!==m.assets.length)return null;
+ if(!m.assets.every(p=>isArt(p)&&Object.prototype.hasOwnProperty.call(m.revisions,p)&&typeof m.revisions[p]==="string"&&/^[0-9a-f]{40}$/.test(m.revisions[p])))return null;
+ return m.assets;
+};
 async function timedFetch(path){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
  try{return await fetch(abs(path),{cache:"no-store",credentials:"same-origin",signal:controller.signal})}finally{clearTimeout(timer)}
@@ -89,10 +104,13 @@ async function shellStatus(shell){
 }
 async function offlineStatus(){
  const shell=await caches.open(SHELL),art=await caches.open(ART);
- const shellReady=await shellStatus(shell),paths=artPaths(await cachedManifest(shell))||[];
- const found=await Promise.all(paths.map(async p=>safeResponse(await art.match(abs(p)),"image/webp")));
- const cached=found.filter(Boolean).length;
- return {ok:shellReady&&cached===paths.length,shellReady,release:RELEASE,cached,total:paths.length};
+ const shellReady=await shellStatus(shell),m=await cachedManifest(shell),paths=artPaths(m);
+ if(!paths)return {ok:false,shellReady:false,release:RELEASE,cached:0,total:EXPECTED_ART_COUNT,invalid:0,missing:EXPECTED_ART_COUNT};
+ // Bound simultaneous image reads/hashes so a classroom tablet does not read the whole pack into RAM.
+ let next=0,cached=0,invalid=0,missing=0;
+ async function verifyWorker(){while(next<paths.length){const p=paths[next++];try{const old=await art.match(abs(p));if(!old)missing++;else if(await matchesRevision(old,m.revisions[p]))cached++;else invalid++}catch{invalid++}}}
+ await Promise.all(Array.from({length:Math.min(4,paths.length)},()=>verifyWorker()));
+ return {ok:shellReady&&cached===paths.length,shellReady,release:RELEASE,cached,total:paths.length,invalid,missing};
 }
 async function prepareOffline(report=()=>{}){
  const shell=await caches.open(SHELL),art=await caches.open(ART);let m=await cachedManifest(shell);
@@ -110,8 +128,8 @@ async function prepareOffline(report=()=>{}){
   while(next<paths.length){
    const p=paths[next++];try{
     const old=await art.match(abs(p));
-    if(safeResponse(old,"image/webp")){reused++;cached++}
-    else{const r=await timedFetch(p);if(!safeResponse(r,"image/webp")||(m.revisions?.[p]&&!(await matchesRevision(r,m.revisions[p]))))throw Error("image");await art.put(abs(p),r);downloaded++;cached++}
+    if(await matchesRevision(old,m.revisions[p])){reused++;cached++}
+    else{const r=await timedFetch(p);if(!(await matchesRevision(r,m.revisions[p])))throw Error("image");await art.put(abs(p),r);downloaded++;cached++}
    }catch{/* Retry only this missing image on the next preparation. */}
    checked++;report(snapshot());
   }
