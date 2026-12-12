@@ -929,7 +929,7 @@ if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,J
 let storage;try{storage=window.sessionStorage}catch{}
 const store=createStore(storage), root=document.getElementById("missions-app"), storageStatus=document.getElementById("mission-storage");
 const query=new URLSearchParams(location.search);
-const WORKSHOP_RELEASE="1.0.0-rc.114";
+const WORKSHOP_RELEASE="1.0.0-rc.117";
 const mode=["parts","research","teacher","mystery","stories","showcase","chambers","afterstory","sample","lessonpack","atlas","journeys","classroom","offline"].includes(query.get("mode"))?query.get("mode"):"mission";
 const course=["first-tools","grade3-life-tools","tool-research"].includes(query.get("course"))?query.get("course"):"";
 const n=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
@@ -1143,7 +1143,7 @@ function sampleChoices(active){
 function renderThemedSample(id,theme){
  document.body.classList.add("m-teacher-mode");
  root.append(n("h1","授業・家庭教材の見本（試作）"),n("p","販売中の商品ではありません。無料教材は従来どおり使えます。"),sampleChoices(id));
- const controls=n("div",undefined,"m-actions m-no-print");controls.append(button("A4で3枚を印刷する",()=>window.print(),"m-primary"),link("先生・保護者向けへ",url("teacher")),link("このテーマのミッションへ",url("mission",theme.mission,"mission")),link("6テーマの授業実践パック",url("lessonpack")),link("昔と今の比較図鑑",url("atlas")));root.append(controls);
+ const controls=n("div",undefined,"m-actions m-no-print");controls.append(preparedPrintButton("A4で3枚を印刷する"),link("先生・保護者向けへ",url("teacher")),link("このテーマのミッションへ",url("mission",theme.mission,"mission")),link("6テーマの授業実践パック",url("lessonpack")),link("昔と今の比較図鑑",url("atlas")));root.append(controls);
  const pack=n("div",undefined,"m-teacher-pack m-sample-pack m-themed-sample"),p1=section("1　先生用｜"+theme.title,"m-print-sheet"),p2=section("2　児童用｜"+theme.title,"m-print-sheet"),p3=section("3　家庭用｜"+theme.title,"m-print-sheet");
  function images(parent){const row=n("div",undefined,"m-sample-pair m-sample-three");for(const id of theme.tools){const t=byTool.get(id),cell=n("div",undefined,"m-sample-tool");cell.append(picture(t),n("strong",t.name));row.append(cell)}parent.append(row)}
  function lines(parent,title){parent.append(n("h3",title),n("div",undefined,"m-writing-lines"))}
@@ -1157,7 +1157,7 @@ function renderThemedSample(id,theme){
 function renderSample(){
  const selected=query.get("theme");if(Object.prototype.hasOwnProperty.call(THEMED_SAMPLES,selected)){renderThemedSample(selected,THEMED_SAMPLES[selected]);return}
  document.body.classList.add("m-teacher-mode");root.append(n("h1","授業・家庭教材の見本（試作）"),n("p","販売中の商品ではありません。授業や家庭での使い方を確認するための印刷見本です。無料教材は従来どおり使えます。"),sampleChoices("clothes"));
- const controls=n("div",undefined,"m-actions m-no-print");controls.append(button("A4で3枚を印刷する",()=>window.print(),"m-primary"),link("先生・保護者向けへ",url("teacher")),link("衣服のミッションへ",url("mission","clothes","mission")),link("6テーマの授業実践パック",url("lessonpack")),link("昔と今の比較図鑑",url("atlas")));root.append(controls);
+ const controls=n("div",undefined,"m-actions m-no-print");controls.append(preparedPrintButton("A4で3枚を印刷する"),link("先生・保護者向けへ",url("teacher")),link("衣服のミッションへ",url("mission","clothes","mission")),link("6テーマの授業実践パック",url("lessonpack")),link("昔と今の比較図鑑",url("atlas")));root.append(controls);
  const pack=n("div",undefined,"m-teacher-pack m-sample-pack"),p1=section("1　先生用｜衣服の工夫を考える授業","m-print-sheet"),p2=section("2　児童用｜道具の調査カード","m-print-sheet"),p3=section("3　家庭用｜くらしの小さな聞き取り","m-print-sheet");
  function pair(parent){const row=n("div",undefined,"m-sample-pair");for(const id of ["wash","iron"]){const t=byTool.get(id),cell=n("div",undefined,"m-sample-tool");cell.append(picture(t),n("strong",t.name));row.append(cell)}parent.append(row)}
  function lines(parent,title){parent.append(n("h3",title),n("div",undefined,"m-writing-lines"))}
@@ -1172,8 +1172,33 @@ function renderSample(){
 }
 // Printable previews never call save(), mark(), or any completion API.
 function previewLink(mode,parameter,value){const q=new URLSearchParams({mode});if(value)q.set(parameter,value);const activeCourse=course||(query.get("mode")==="classroom"?"grade3-life-tools":"");if(activeCourse)q.set("course",activeCourse);return "./missions.html?"+q.toString()}
+// rc.116: only inspect images inside the selected printable sheets, not the menu.
+function printImageState(){
+ const images=[...root.querySelectorAll(".m-print-sheet img")];
+ return {total:images.length,pending:images.filter(im=>!im.complete).length,missing:images.filter(im=>im.complete&&(!im.naturalWidth||im.hidden)).length}
+}
+function preparedPrintButton(label){
+ const b=button(label,()=>{const state=printImageState();if(!state.pending&&!state.missing)window.print()},"m-primary");
+ b.dataset.preparedPrint="true";return b
+}
+function initPrintReadiness(){
+ const print=root.querySelector("[data-prepared-print]");if(!print)return;
+ const status=n("p",undefined,"m-print-readiness"),info=n("p","印刷画面で用紙をA4に設定し、余白・ページ数・文字の切れを確認してください。紙やプリンターによって見え方は異なります。","m-note m-no-print");
+ status.id="print-readiness";status.setAttribute("role","status");status.classList.add("m-no-print");
+ const fallback=button("絵が欠けた状態で印刷する",()=>{const s=printImageState();if(!s.pending&&s.missing)window.print()});
+ fallback.id="print-without-images";fallback.classList.add("m-no-print");fallback.hidden=true;
+ print.after(status,info,fallback);
+ function refresh(){
+  const s=printImageState();print.disabled=!!(s.pending||s.missing);fallback.hidden=!!s.pending||!s.missing;
+  if(s.pending){status.dataset.state="loading";status.textContent="印刷用の絵を読み込み中："+(s.total-s.pending-s.missing)+" / "+s.total+"。"}
+  else if(s.missing){status.dataset.state="missing";status.textContent=s.missing+"か所の絵を表示できません。通信やオフライン準備を確認して再読み込みしてください。絵が欠けたまま印刷する場合は別のボタンを選んでください。"}
+  else{status.dataset.state="ready";status.textContent=s.total?"印刷用の絵を確認しました（"+s.total+"か所）。A4で印刷できます。":"印刷用のページを表示しました。A4で印刷できます。"}
+ }
+ for(const im of root.querySelectorAll(".m-print-sheet img")){im.loading="eager";im.addEventListener("load",refresh);im.addEventListener("error",refresh)}
+ refresh();
+}
 function previewControls(mode,count){
- const tools=n("div",undefined,"m-actions m-no-print");const print=button("A4 "+count+"ページを印刷する",()=>window.print(),"m-primary");print.id="preview-print";tools.append(print,link("先生・保護者へ",previewLink("teacher")),link(mode==="atlas"?"授業実践パックへ":"比較図鑑へ",previewLink(mode==="atlas"?"lessonpack":"atlas")));return tools
+ const tools=n("div",undefined,"m-actions m-no-print");const print=preparedPrintButton("A4 "+count+"ページを印刷する");print.id="preview-print";tools.append(print,link("先生・保護者へ",previewLink("teacher")),link(mode==="atlas"?"授業実践パックへ":"比較図鑑へ",previewLink(mode==="atlas"?"lessonpack":"atlas")));return tools
 }
 function previewSheet(title,kind,index,total){
  const page=section(title,"m-print-sheet m-product-sheet "+kind);page.dataset.previewPage=String(index+1);page.append(n("p","まなびたね ｜ つくもがみ探検隊　教材見本　"+(index+1)+" / "+total,"m-product-running"));return page
@@ -1390,7 +1415,7 @@ function resourceGuide(){
 }
 function renderTeacher(){
  root.append(n("h1","先生・保護者向け授業パック"),n("p","小3社会の生活の道具・くらしの変化を中心とした補助教材です。学年は目安です。地域の具体的な歴史は地域資料などで補ってください。"));
- const tools=n("div",undefined,"m-actions m-no-print");tools.append(link("授業スタート画面へ",classroomUrl(),"m-primary"),link("授業前のオフライン準備",url("offline")),button("A4で3枚を印刷する",()=>window.print(),"m-primary"),link("既存の授業見本", "./docs/lesson-pack-sample.html"),link("新しい印刷教材の試作",url("sample")),link("6テーマの授業実践パック",url("lessonpack"),"m-primary"),link("昔と今の比較図鑑",url("atlas")),link("総合ミッションへ",url("mission")));root.append(tools);
+ const tools=n("div",undefined,"m-actions m-no-print");tools.append(link("授業スタート画面へ",classroomUrl(),"m-primary"),link("授業前のオフライン準備",url("offline")),preparedPrintButton("A4で3枚を印刷する"),link("既存の授業見本", "./docs/lesson-pack-sample.html"),link("新しい印刷教材の試作",url("sample")),link("6テーマの授業実践パック",url("lessonpack"),"m-primary"),link("昔と今の比較図鑑",url("atlas")),link("総合ミッションへ",url("mission")));root.append(tools);
  const routes=section("授業・家庭の活動をえらぶ","m-panel m-no-print");
  const plans=n("div",undefined,"m-mission-grid");
  for(const [title,description,href] of [["5分の導入","絵となぞから一つの道具を予想する。",mysteryUrl("all")],["15分の探究","道具を観察し、動かして比較する。",url("mission")],["仕事をつなぐ探究","複数の章の道具を、仕事の場面と理由で結びつける。",url("journeys")],["まとめ・交流","実際の説明や展示作品を見ながら話す。",url("showcase")]]){const a=link("",href,"m-card");a.append(n("strong",title),n("small",description));plans.append(a)}
@@ -1411,7 +1436,7 @@ function resetControls(){
  const d=n("details",undefined,"m-panel m-no-print"),summary=n("summary","共用端末の新しい記録を確認・消去する");d.append(summary,n("p","消去するのは今回のミッション・着目点・探究ノートだけ。妖怪の探索記録、観察・仕事体験・展示、操作・比較の記録には触れません。"));
  const confirm=n("div");confirm.hidden=true;const open=button("新しい記録の消去を確認する",()=>{confirm.hidden=false;cancel.focus()});const cancel=button("消さない",()=>{confirm.hidden=true;open.focus()});const clear=button("新しい記録だけ消す",()=>{store.reset();render();root.querySelector("h1")?.focus()});clear.id="mission-reset-confirm";confirm.append(n("p","このタブの新しい記録を消します。よろしいですか？"),cancel,clear);d.append(open,confirm);root.append(d);
 }
-function render(){root.replaceChildren();document.body.classList.remove("m-teacher-mode","m-mission-detail");if(mode==="parts")renderParts();else if(mode==="research")renderResearch();else if(mode==="teacher")renderTeacher();else if(mode==="mystery")renderMystery();else if(mode==="stories")renderStories();else if(mode==="showcase")renderShowcase();else if(mode==="chambers")renderChambers();else if(mode==="afterstory")renderAfterstory();else if(mode==="sample")renderSample();else if(mode==="lessonpack")renderLessonPack();else if(mode==="atlas")renderAtlas();else if(mode==="journeys")renderJourneys();else if(mode==="classroom")renderClassroom();else if(mode==="offline")renderOffline();else renderMission();const h=root.querySelector("h1");if(h)h.tabIndex=-1;const albumBack=window.TsukuLearning?.albumReturn();if(albumBack&&["parts","research"].includes(mode)){const a=link("← 記憶のアルバムにもどる",albumBack,"m-primary m-no-print m-return");a.id="workshop-album-return";h?.after(a)}if(["mission","parts","research"].includes(mode))resetControls();storageNote();if(["mystery","stories","showcase","chambers","afterstory","sample","lessonpack","atlas","journeys","classroom","offline"].includes(mode))storageStatus.textContent="この画面では、妖怪や学習の保存記録を書き換えません。なぞとき・小部屋・特別ミッションはページ内の活動です。"}
+function render(){root.replaceChildren();document.body.classList.remove("m-teacher-mode","m-mission-detail");if(mode==="parts")renderParts();else if(mode==="research")renderResearch();else if(mode==="teacher")renderTeacher();else if(mode==="mystery")renderMystery();else if(mode==="stories")renderStories();else if(mode==="showcase")renderShowcase();else if(mode==="chambers")renderChambers();else if(mode==="afterstory")renderAfterstory();else if(mode==="sample")renderSample();else if(mode==="lessonpack")renderLessonPack();else if(mode==="atlas")renderAtlas();else if(mode==="journeys")renderJourneys();else if(mode==="classroom")renderClassroom();else if(mode==="offline")renderOffline();else renderMission();const h=root.querySelector("h1");if(h)h.tabIndex=-1;const albumBack=window.TsukuLearning?.albumReturn();if(albumBack&&["parts","research"].includes(mode)){const a=link("← 記憶のアルバムにもどる",albumBack,"m-primary m-no-print m-return");a.id="workshop-album-return";h?.after(a)}if(["mission","parts","research"].includes(mode))resetControls();if(["teacher","sample","lessonpack","atlas"].includes(mode))initPrintReadiness();storageNote();if(["mystery","stories","showcase","chambers","afterstory","sample","lessonpack","atlas","journeys","classroom","offline"].includes(mode))storageStatus.textContent="この画面では、妖怪や学習の保存記録を書き換えません。なぞとき・小部屋・特別ミッションはページ内の活動です。"}
 function initWorkshopNav(){
  const toggle=document.getElementById("workshop-nav-toggle"),more=document.getElementById("workshop-more");
  if(!toggle||!more)return;

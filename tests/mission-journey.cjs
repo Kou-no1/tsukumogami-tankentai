@@ -142,6 +142,11 @@ const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"htt
  await extra.goto(base+"missions.html?mode=parts&tool=wash&album=__proto__");assert.equal(await extra.locator("#workshop-album-return").count(),0);
  await extra.goto(base+"hands-on.html?tool=wash&album=hibachi");assert.equal(await extra.locator("[data-tl-album-return]").count(),0);
  assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),albumRaw);
+ // rc.115: a first-time visitor can read instructions without creating progress.
+ await extra.evaluate(()=>localStorage.removeItem("tsukumogami:v1"));await extra.goto(base+"index.html");await extra.waitForFunction(()=>APPROVED_ASSETS.size>0);
+ const freshBefore=await snapshot(),guide=extra.locator("#first-guide");assert.equal(await guide.getAttribute("open"),null);assert.ok(await extra.locator(".home-guide button.primary").isVisible());
+ await guide.locator("summary").press("Enter");assert.equal(await guide.locator(".first-guide-steps li:visible").count(),3);assert.equal(await guide.locator(".first-guide-steps img").count(),0);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(await snapshot(),freshBefore);
+ await guide.locator("summary").click();assert.equal(await guide.getAttribute("open"),null);assert.deepEqual(await snapshot(),freshBefore);
  await isolated.close();
  assert.deepEqual(errors,[]);
  await context.close();console.log(engine+": mission→parts→operation→observation→research→same mission; route validation, focus and save preservation passed");
