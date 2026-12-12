@@ -640,6 +640,9 @@ function chamberRoute(room,found){
 }
 function finaleRoute(found){const t=TOOLS.find(t=>!found.has(t.id));return t?{kind:"explore",tool:t.id,chapter:t.chapter}:{kind:"festival"}}
 
+// rc.95: visually checked 512 × 512 tool illustrations; null = not visible / not verified.
+const PART_HOTSPOTS=Object.freeze({"kama":[null,[260,344]],"wash":[null,[250,257]],"hibachi":[[145,177],[288,159]],"andon":[[211,162],[254,373]],"iron":[[265,244],null],"senba":[[247,121],null],"tomi":[[444,298],null],"mill":[[222,273],null],"hoe":[[135,414],null],"basket":[[365,235],[205,325]],"thresh":[[202,411],[246,174]],"slate":[[232,251],[429,298]],"abacus":[[252,169],[342,296]],"brush":[[153,248],[329,264]],"randoseru":[[172,247],[449,249]],"kendama":[[99,142],[368,353]],"otedama":[[139,207],null],"phone":[[254,94],[228,257]],"tv":[[200,194],[353,139]],"gramophone":[[233,288],[199,140]],"chabudai":[[194,249],null],"icebox":[[233,137],[235,340]],"radio":[[220,182],[231,283]],"sewing":[[232,119],[250,377]]});
+const PART_ART_REVISIONS=Object.freeze({"kama":"a423ca95d316ee07b2128b73b85ab85c6b591d62","wash":"d8e22db1e2daefb5bebd769613793b3c92eaa33b","hibachi":"c2604b19aa4ee3f8847637c4c56b2f5d7f251ff7","andon":"cf054c89cf9c11eb419e759166030ba22d226f69","iron":"e0be22ba6f87a9c8330256ce1108238bb1140016","senba":"319c44ea6b783d3f1516f35ea531d2e4b6464dde","tomi":"77a8775210f14331a5dd3d5413a827cd153b7b1c","mill":"978a358198cd3afd3a0c2a61af7c0ed548e4f987","hoe":"eb249a3e7ecba1fa4b7419074c04a6e5081b6f1a","basket":"fc33cb996b05bd03814aaab7189482e9d3eae4bc","thresh":"fb7423473dc47290104e82d140755dd6c557b007","slate":"84e6b19e1740628492451f8db62332f025948d51","abacus":"978ac2aadebd156b6df5b29eba8e74d0351e7842","brush":"6e5c628894a964a63858c9dd914d39857cc49127","randoseru":"4bfe33dab18b3f4a52840367b8a5b75e547b426f","kendama":"3ee5bb85e863dcad1122706578e0e682ab638de5","otedama":"12b68f50943781bff4af5fc39a3b46bb5a1e56f3","phone":"436f7fc35af2eb6c81b16bb814febaf291e8979c","tv":"31592c2b224ceba8513284ee58122f74be7e30c0","gramophone":"2fbc4b379477b95cb1d913d25a94d53470da1f20","chabudai":"2429d40ebd502de1505aabdd6bd9110392ef537b","icebox":"33611edc7bf595bc9f3961be9c9f3632072738c3","radio":"3075ca4b0d991224445adcd39385a11e5f6b3152","sewing":"a0f1baff527143d1e76a08c1c0b6219241da76d0"});
 const KEY="tsukumogami:missions:session:v1", MAX_RAW=65536, LIMIT=180;
 const byTool=new Map(TOOLS.map(t=>[t.id,t])), byMission=new Map(MISSIONS.map(m=>[m.id,m]));
 const CHAPTERS=["古民家","農村","夜の学校","昭和の商店街"];
@@ -676,7 +679,7 @@ function nextMissionStep(m,record,readEvidence){
  if(!record.note.trim())return {kind:"explain"};
  return {kind:"finish"};
 }
-if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,QUESTS,MYSTERIES,STORIES,CHAMBERS,chamberReady,chamberRoute,finaleRoute,mysteryQuestions,normalize,createStore,KEY,SOURCES,FIELDS,nextMissionStep};return}
+if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,PART_HOTSPOTS,PART_ART_REVISIONS,QUESTS,MYSTERIES,STORIES,CHAMBERS,chamberReady,chamberRoute,finaleRoute,mysteryQuestions,normalize,createStore,KEY,SOURCES,FIELDS,nextMissionStep};return}
 let storage;try{storage=window.sessionStorage}catch{}
 const store=createStore(storage), root=document.getElementById("missions-app"), storageStatus=document.getElementById("mission-storage");
 const query=new URLSearchParams(location.search);
@@ -705,11 +708,18 @@ function toolLinks(t){const a=n("div",undefined,"m-actions");a.append(link("観�
 function renderParts(){
  const t=byTool.get(query.get("tool"));root.append(n("h1","道具の着目点を発見しよう"),n("p","絵と名前を見て、気になった部分や材料を選ぼう。表示される説明は、道具の工夫を考える手がかりです。"));
  if(!t){if(origin)root.append(returnAction());root.append(selectTool("parts"));return}
- const panel=section(t.name),head=n("div",undefined,"m-tool-layout"),copy=n("div");copy.append(n("p",t.desc),n("p","イラストは外観の学習用イメージ。内部や見えにくい部分も、名前と説明で調べます。","m-note"),external(t),n("p",t.sourceNote,"m-note"));head.append(picture(t),copy);panel.append(link("← ほかの道具をえらぶ",url("parts")),origin?returnAction(t.id):n("span"),head);
+ const panel=section(t.name),head=n("div",undefined,"m-tool-layout"),copy=n("div");copy.append(n("p",t.desc),n("p","イラストは外観の学習用イメージ。内部や見えにくい部分も、名前と説明で調べます。","m-note"),external(t),n("p",t.sourceNote,"m-note"));const figure=picture(t),im=figure.querySelector("img"),visual=n("div",undefined,"m-part-visual"),markers=[];
+ figure.classList.add("m-part-picture");visual.append(figure,n("p","絵の番号をタップして工夫を発見しよう。絵にない部分は下の説明ボタンで調べられるよ。","m-note"));head.append(visual,copy);panel.append(link("← ほかの道具をえらぶ",url("parts")),origin?returnAction(t.id):n("span"),head);
  const count=n("p","", "m-count");count.id="part-count";count.setAttribute("role","status");const bar=n("progress");bar.max=2;bar.setAttribute("aria-label","発見した着目点の数");
  const details=n("div",undefined,"m-part-grid"),buttons=[],facts=[];
- const refresh=()=>{const ids=store.read().parts[t.id]||[];count.textContent="発見 "+ids.length+" / 2";bar.value=ids.length;for(let i=0;i<2;i++){buttons[i].setAttribute("aria-pressed",String(ids.includes(i)));facts[i].hidden=!ids.includes(i)}};
- t.parts.forEach((p,i)=>{const card=n("div",undefined,"m-part-card"),fact=n("p",p.fact,"m-fact");fact.hidden=true;fact.id="part-fact-"+i;const b=button((i+1)+"　"+p.label,()=>{save(d=>{d.parts[t.id]=[...new Set([...(d.parts[t.id]||[]),i])]});refresh()});b.dataset.part=String(i);b.setAttribute("aria-controls",fact.id);buttons.push(b);facts.push(fact);card.append(b,fact);details.append(card)});
+ const refresh=()=>{const ids=store.read().parts[t.id]||[];count.textContent="発見 "+ids.length+" / 2";bar.value=ids.length;for(let i=0;i<2;i++){buttons[i].setAttribute("aria-pressed",String(ids.includes(i)));facts[i].hidden=!ids.includes(i)}for(const [i,b] of markers){const found=ids.includes(i);b.setAttribute("aria-pressed",String(found));b.textContent=found?"✓":String(i+1)}};
+ const discover=i=>{const current=store.read().parts[t.id]||[];if(!current.includes(i))save(d=>{d.parts[t.id]=[...new Set([...(d.parts[t.id]||[]),i])]});refresh()};
+ const coords=PART_HOTSPOTS[t.id]||[];
+ coords.forEach((point,i)=>{if(!point)return;const b=button(String(i+1),()=>{discover(i);facts[i].tabIndex=-1;facts[i].focus({preventScroll:true});facts[i].scrollIntoView({block:"nearest"})},"m-part-hotspot");b.dataset.partHotspot=String(i);b.setAttribute("aria-label",t.parts[i].label+"を調べる（絵の"+(i+1)+"）");b.setAttribute("aria-controls","part-fact-"+i);b.style.left=(point[0]/512*100)+"%";b.style.top=(point[1]/512*100)+"%";b.hidden=true;markers.push([i,b]);figure.append(b)});
+ // Only expose positions when this illustration is available and has the reviewed square geometry.
+ const showMarkers=()=>{const ok=im.complete&&im.naturalWidth===512&&im.naturalHeight===512&&!im.hidden;for(const [,b] of markers)b.hidden=!ok};
+ im.addEventListener("load",showMarkers);im.addEventListener("error",()=>{for(const [,b] of markers)b.hidden=true});showMarkers();
+ t.parts.forEach((p,i)=>{const card=n("div",undefined,"m-part-card"),fact=n("p",p.fact,"m-fact");fact.hidden=true;fact.id="part-fact-"+i;const b=button((i+1)+"　"+p.label,()=>discover(i));b.dataset.part=String(i);b.setAttribute("aria-controls",fact.id);buttons.push(b);facts.push(fact);card.append(b,fact);details.append(card)});
  panel.append(count,bar,details,toolLinks(t),link("この道具で地域探究ノートを書く",url("research",t.id),"m-primary"),link(origin?"調べたことをミッションへ持ち帰る →":"総合ミッションへ戻る",backToMission(t.id),origin?"m-primary":"m-link"));root.append(panel);refresh();
 }
 function adventureSnapshot(){
