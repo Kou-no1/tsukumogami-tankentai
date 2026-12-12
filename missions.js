@@ -929,7 +929,7 @@ if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,J
 let storage;try{storage=window.sessionStorage}catch{}
 const store=createStore(storage), root=document.getElementById("missions-app"), storageStatus=document.getElementById("mission-storage");
 const query=new URLSearchParams(location.search);
-const WORKSHOP_RELEASE="1.0.0-rc.110";
+const WORKSHOP_RELEASE="1.0.0-rc.111";
 const mode=["parts","research","teacher","mystery","stories","showcase","chambers","afterstory","sample","lessonpack","atlas","journeys","classroom","offline"].includes(query.get("mode"))?query.get("mode"):"mission";
 const course=["first-tools","grade3-life-tools","tool-research"].includes(query.get("course"))?query.get("course"):"";
 const n=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
@@ -1320,8 +1320,9 @@ const offlineRequest=(worker,type,progress=()=>{},timeout=120000)=>new Promise((
  const channel=new MessageChannel();let timer;
  const close=()=>{clearTimeout(timer);channel.port1.close()};
  const fail=()=>{close();reject(Error("worker response timeout"))};
- timer=setTimeout(fail,timeout);
- channel.port1.onmessage=e=>{if(e.data?.kind==="progress"){progress(e.data);return}close();resolve(e.data)};
+ const arm=()=>{clearTimeout(timer);timer=setTimeout(fail,timeout)};
+ arm();
+ channel.port1.onmessage=e=>{if(type==="PREPARE_OFFLINE"&&e.data?.kind==="progress"){arm();progress(e.data);return}close();resolve(e.data)};
  try{worker.postMessage({type},[channel.port2])}catch(error){close();reject(error)}
 });
 function renderOffline(){
@@ -1341,6 +1342,7 @@ function renderOffline(){
   if(!value||typeof value.shellReady!=="boolean"){state.textContent="準備状況を確認できませんでした。もう一度ためしてね。";return}
   const release=typeof value.release==="string"?value.release:"不明";
   info.textContent+=" ・ 教材 "+(value.shellReady?"準備済み":"未準備")+" ・ 保存版 "+release;
+  if(Number.isInteger(value.invalid)&&value.invalid>0)info.textContent+=" ・ 再取得が必要な画像 "+value.invalid+" 枚";
   if(registration?.waiting||release!==WORKSHOP_RELEASE){state.textContent="教材の更新を確認してね。探検隊の設定から更新して、もう一度準備状況を確認しよう。";return}
   state.textContent=value.ok&&value.shellReady&&value.cached===136&&value.total===136?"✓ 教材と136枚の絵の準備ができました。":"まだ準備できていない教材・絵があります。通信できる場所で準備してね。"
  }
@@ -1364,11 +1366,11 @@ function renderOffline(){
    }
    const worker=registration.active;
    if(!worker||worker.state!=="activated"){state.textContent="教材を準備中です。通信状態を確認し、もう一度ためしてね。";return}
-   const before=await offlineRequest(worker,"STATUS",()=>{},15000);present(before,registration);
+   const before=await offlineRequest(worker,"STATUS",()=>{},30000);present(before,registration);
    if(!doPrepare||registration.waiting||before?.release!==WORKSHOP_RELEASE)return;
    state.textContent="教材と絵を準備しています…";
    await offlineRequest(worker,"PREPARE_OFFLINE",value=>{updateProgress(value);state.textContent="教材と絵を準備しています…"});
-   const after=await offlineRequest(worker,"STATUS",()=>{},15000);present(after,registration)
+   const after=await offlineRequest(worker,"STATUS",()=>{},30000);present(after,registration)
   }catch{state.textContent="準備を確認できませんでした。通信・空き容量を確認し、もう一度ためしてね。"}finally{busy=false;check.disabled=false;prepare.disabled=false}
  }
  if(!supported){check.disabled=true;prepare.disabled=true;state.textContent="この環境ではオフライン準備を利用できません。HTTPSに対応したブラウザで開いてください。"}

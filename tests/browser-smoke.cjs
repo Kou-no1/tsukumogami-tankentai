@@ -906,6 +906,28 @@ async function main(){
     assert.equal(repaired.ok,true);assert.equal(repaired.shellReady,true);
     assert.equal(repaired.reused,production.assets.length-1);
     assert.equal(repaired.downloaded,1,"retry saves only missing image");
+    // rc.107: same-MIME wrong image and truncated image must not be counted or served.
+    const damaged=["assets/tool-wash.webp","assets/tool-iron.webp"],source="assets/tool-kama.webp";
+    const collectionBefore=await readState(page);
+    await page.evaluate(async({release,damaged,source})=>{
+     const key=(await caches.keys()).find(k=>k.endsWith(":art:"+release)),cache=await caches.open(key);
+     const correct=await cache.match(new URL(source,location.href).href);
+     await cache.put(new URL(damaged[0],location.href).href,correct);
+     await cache.put(new URL(damaged[1],location.href).href,new Response("RIFFbrokenWEBP",{headers:{"content-type":"image/webp"}}));
+    },{release,damaged,source});
+    for(const p of damaged)blockedPaths.add(p);
+    try{
+     const bad=await page.evaluate(()=>swRequest("STATUS"));assert.equal(bad.ok,false);assert.equal(bad.cached,production.assets.length-2);assert.equal(bad.invalid,2);assert.equal(bad.missing,0);
+     const statuses=await page.evaluate(async paths=>Promise.all(paths.map(async p=>(await fetch(p)).status)),damaged);assert.deepEqual(statuses,[503,503],"invalid cached art must not be served");
+     const partial=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));assert.equal(partial.ok,false);assert.equal(partial.reused,production.assets.length-2);assert.equal(partial.downloaded,0);
+    }finally{for(const p of damaged)blockedPaths.delete(p)}
+    const repairedArt=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));assert.equal(repairedArt.ok,true);assert.equal(repairedArt.reused,production.assets.length-2);assert.equal(repairedArt.downloaded,2);
+    const validAgain=await page.evaluate(()=>swRequest("STATUS"));assert.equal(validAgain.invalid,0);assert.equal(validAgain.cached,production.assets.length);assert.deepEqual(await readState(page),collectionBefore);
+    // A truncated but valid JSON catalogue is not accepted as an empty successful pack.
+    await page.evaluate(async release=>{const key=(await caches.keys()).find(k=>k.endsWith(":shell:"+release));await (await caches.open(key)).put(new URL("assets/manifest.json",location.href).href,new Response(JSON.stringify({version:1,assets:[],revisions:{}}),{headers:{"content-type":"application/json"}}))},release);
+    blockedPaths.add(manifestPath);
+    try{const badManifest=await page.evaluate(()=>swRequest("STATUS"));assert.equal(badManifest.ok,false);assert.equal(badManifest.shellReady,false);assert.equal(badManifest.total,production.assets.length);const retry=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));assert.equal(retry.ok,false)}finally{blockedPaths.delete(manifestPath)}
+    const restoredManifest=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));assert.equal(restoredManifest.ok,true);assert.equal(restoredManifest.downloaded,0);
     // A missing manifest must be detected independently of a complete image cache.
     blockedPaths.add(manifestPath);
     try{
