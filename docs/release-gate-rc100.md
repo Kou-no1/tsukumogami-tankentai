@@ -65,3 +65,15 @@
 - [ ] 並行rc.104の直接URLでのオフライン準備、17コア・136画像、worker/工房/フッター版一致、既存88＋84頁の印刷ゲートを維持する。
 
 rc.103 CIは合格済み。rc.106 CIと人による実機・児童・授業・印刷・史実/権利・本番HTTPSの確認を区別する。
+
+
+## rc.104・rc.106 の確認結果（2026-12-12）
+
+- rc.104 `ec82809370200521dc145f45eba8472dc76d0015`：[ブラウザ](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/48962066540)・[印刷](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/48962066523) CI成功。
+- rc.106 `27c3d5fcaaf9f13aab7fa4108c86dfcdfb786922`：[ブラウザ](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/48962378740)・[印刷](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/48962378674) CI成功。アルバムと授業前準備の統合を含む。物理端末・実授業・紙印刷・史実/権利・公開後動作は未確認。
+
+## rc.107 追加ゲート
+
+- [ ] 同じMIMEで別画像、破損した画像、欠落画像をキャッシュに投入し、準備状況が不完全になることを確認。誤画像を表示せず、通信復旧後に該当画像だけ取得する。
+- [ ] 不完全な画像カタログが準備完了と誤認されず、復旧時に正常画像を再利用する。
+- [ ] 先生向け準備状況に再取得枚数を表示し、記録を変更しない。画像全136枚・17コア・既存印刷検査を維持。rc.107の最新CIは別確認。
