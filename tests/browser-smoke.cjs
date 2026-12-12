@@ -523,7 +523,7 @@ async function main(){
      const invisible=await page.locator(".search-target").evaluateAll(bs=>bs.every(b=>{const s=getComputedStyle(b);return /^(transparent|rgba\(0, 0, 0, 0\))$/.test(s.backgroundColor)&&s.boxShadow==="none"}));
      assert(invisible,id+" does not reveal the target before discovery");
      if(id==="kama"){
-      const before=await rawRecord();await page.locator("[data-search-scene]").scrollIntoViewIfNeeded();
+      const before=await rawRecord();const zoom=page.locator('[data-art-zoom="room"]');await zoom.click();assert(await page.locator("#art-viewer").isVisible());await page.waitForFunction(()=>{const im=document.getElementById("art-viewer-image");return im?.complete&&im.naturalWidth>0&&im.getAttribute("src").endsWith("room-kama.webp")});assert.equal(await page.locator("#art-viewer .search-target").count(),0);await click(page,'#art-viewer [data-art-scale="zoom"]');assert(await page.locator(".art-viewer-stage").evaluate(e=>e.scrollWidth>e.clientWidth));await page.keyboard.press("Escape");await waitFor(page,()=>!document.getElementById("art-viewer").open);assert.equal(await page.evaluate(()=>document.activeElement.dataset.artZoom),"room");assert.equal(await rawRecord(),before,"room viewing does not save clues");await page.locator("[data-search-scene]").scrollIntoViewIfNeeded();
       const r=await page.locator("[data-search-scene]").boundingBox();
       await page.touchscreen.tap(r.x+5,r.y+5);
       assert.equal(await rawRecord(),before,"a missed tap does not write exploration data");
