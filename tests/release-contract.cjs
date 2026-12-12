@@ -26,7 +26,8 @@ function validateLocalRelease(root=rootDefault){
  const html=read("index.html").toString("utf8");assert(html.includes("v"+release),"footer and worker release differ");
  const workshop=read("missions.js").toString("utf8");assert(workshop.includes('const WORKSHOP_RELEASE="'+release+'";'),"teacher offline screen and worker release differ");
  for(const p of Object.keys(publicFiles)){read(p);if(p.endsWith(".js")){const check=spawnSync(process.execPath,["--check",path.join(root,p)],{encoding:"utf8"});assert.equal(check.status,0,p+" syntax: "+check.stderr)}}
- const asset=JSON.parse(read("assets/manifest.json"));assert.equal(asset.version,1);assert.equal(asset.assets.length,136);assert.equal(new Set(asset.assets).size,asset.assets.length);assert.equal(Object.keys(asset.revisions).length,asset.assets.length);
+ const asset=JSON.parse(read("assets/manifest.json"));assert.equal(asset.version,1);assert.equal(asset.assets.length,136);
+ const worker=read("sw.js").toString("utf8");assert(worker.includes("const EXPECTED_ART_COUNT="+asset.assets.length+";"),"worker artwork count differs from catalogue");assert.equal(new Set(asset.assets).size,asset.assets.length);assert.equal(Object.keys(asset.revisions).length,asset.assets.length);
  const assetSet=new Set(asset.assets);let bytes=0;
  for(const p of asset.assets){assert(/^assets\/[a-z0-9-]+\.webp$/.test(p),"artwork path "+p);const data=read(p);assert.equal(data.toString("ascii",0,4),"RIFF",p);assert.equal(data.toString("ascii",8,12),"WEBP",p);const hash=createHash("sha1").update("blob "+data.length+"\0").update(data).digest("hex");assert.equal(hash,asset.revisions[p],"artwork revision "+p);bytes+=data.length}
  const {TOOLS,MISSIONS,JOURNEYS,LESSON_PLANS,ATLAS_MODERN,PART_HOTSPOTS,PART_ART_REVISIONS,CHAMBERS}=require(path.join(root,"missions.js"));
