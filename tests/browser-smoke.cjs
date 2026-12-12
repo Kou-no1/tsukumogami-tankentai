@@ -326,6 +326,17 @@ async function main(){
     assert(await page.locator("#fact").isVisible());assert.match(await page.locator("#tv-progress").innerText(),/6 \/ 6/);
     assert.equal(await page.locator('#menu button small').filter({hasText:"体験済み"}).count(),24);
     assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"24");
+    assert(await page.locator("#passport-resume").isDisabled());
+    assert.equal(await page.evaluate(()=>JSON.parse(sessionStorage.getItem("tsukumogami:activities:session:v1")).completed.length),24);
+    // All 24 activities stay complete after leaving the page or reloading, but the current model starts fresh.
+    await page.locator('a[href="./observe.html?tool=tv"]').click();await page.waitForURL("**/observe.html?tool=tv");
+    await page.locator('#detail a[href="./hands-on.html?tool=tv"]').click();await page.waitForURL("**/hands-on.html?tool=tv");
+    assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"24");assert(await page.locator("#passport-previous").isVisible());assert(!(await page.locator("#fact").isVisible()));
+    await page.reload();assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"24");
+    assert.deepEqual(await readState(page),before,"passport navigation does not modify exploration data");
+    // Recomplete a model after returning so the existing all-complete follow-up assertions still exercise it.
+    await click(page,"#tv-power");for(let i=0;i<3;i++){await click(page,"#tv-channel-"+i);await click(page,"#tv-mono");await click(page,"#tv-observe");await click(page,"#tv-color");await click(page,"#tv-observe")}
+
     assert(!(await page.locator("#activity-next").isVisible()));assert.match(await page.locator("#activity-next-message").innerText(),/全24種類/);
     for(const [chapter,count] of [[1,5],[2,6],[3,6],[4,7]])assert.match(await page.locator("#chapter-progress-"+chapter).innerText(),new RegExp(count+" / "+count));
     assert.equal(await page.locator("#menu button[data-tool]").count(),24);await click(page,"#activity-menu-return");assert(await page.locator('#menu button[data-tool="tv"]').evaluate(b=>document.activeElement===b));
@@ -357,6 +368,13 @@ async function main(){
     const introSpirit=await page.locator(".spirit-copy p").innerText();for(const i of [0,1,2])await click(page,"#kama-spot-"+i);
     assert(await page.locator("#fact").isVisible());assert.equal(await page.locator("#activity-spirit").getAttribute("data-complete"),"true");assert.notEqual(await page.locator(".spirit-copy p").innerText(),introSpirit);
     assert.equal(await rawRecord(),spiritSeed,"activity and completion do not write exploration data");
+    assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"24");
+    await click(page,"#passport-reset");assert(await page.locator("#passport-confirm").isVisible());await click(page,"#passport-cancel-reset");assert(!(await page.locator("#passport-confirm").isVisible()));assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"24");
+    await click(page,"#passport-reset");await click(page,"#passport-confirm-reset");assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"0");assert.equal(await rawRecord(),spiritSeed);assert(await page.locator("#passport-reset").isDisabled());
+    await click(page,"#passport-resume");assert.equal(await page.locator("#activity").getAttribute("data-tool"),"kama");
+    for(const i of [0,1,2])await click(page,"#kama-spot-"+i);
+    assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"1");await page.reload();assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"1");assert(await page.locator("#passport-previous").isVisible());
+    await click(page,"#passport-resume");assert.equal(await page.locator("#activity").getAttribute("data-tool"),"wash");assert.equal(await rawRecord(),spiritSeed);await click(page,'#menu button[data-tool="kama"]');
     await page.locator("#spirit-memory-link").click();await page.waitForURL("**/index.html?memory=kama");assert.equal(await page.evaluate(()=>view),"detail");assert.equal(await rawRecord(),spiritSeed);
     await page.goto(url+"hands-on.html?tool=wash");assert.equal(await page.locator("#activity-spirit").getAttribute("data-known"),"false");assert.equal(await page.locator("#activity-spirit img").count(),0);assert(!(await page.locator("#activity-spirit").innerText()).includes("ゴシゴシ坊"));
     await page.locator("#spirit-memory-link").click();await page.waitForURL("**/index.html?explore=wash");assert.deepEqual(await page.evaluate(()=>({view,id:current.id,step})),{view:"room",id:"wash",step:"search"});assert.equal(await rawRecord(),spiritSeed);
@@ -365,6 +383,10 @@ async function main(){
     await page.goto(url+"index.html?memory=tv");assert.equal(await page.evaluate(()=>view),"map");assert(!(await page.locator('#app a[data-workshop="tv"]').count()));assert.equal(await rawRecord(),spiritSeed);
     await page.goto(url+"index.html?memory=unknown");assert.equal(await page.evaluate(()=>view),"home");assert.equal(await rawRecord(),spiritSeed);
     await page.evaluate(()=>localStorage.setItem("tsukumogami:v1","{broken"));await page.goto(url+"hands-on.html?tool=kama");assert.equal(await page.locator("#activity-spirit").getAttribute("data-known"),"false");assert.equal(await rawRecord(),"{broken");
+    // Reject unknown IDs, de-duplicate known IDs and tolerate malformed tab records.
+    await page.evaluate(()=>sessionStorage.setItem("tsukumogami:activities:session:v1",JSON.stringify({version:1,completed:["kama","kama","not-a-tool",123]})));await page.reload();assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"1");assert.equal(await rawRecord(),"{broken");
+    await page.evaluate(()=>sessionStorage.setItem("tsukumogami:activities:session:v1","{bad"));await page.reload();assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"0");assert.equal(await rawRecord(),"{broken");
+    const other=await context.newPage();try{await other.goto(url+"hands-on.html?tool=kama");assert.equal(await other.locator("#gallery-progress").getAttribute("value"),"0")}finally{await other.close()}
     assert.deepEqual(errors,[],"worksheet, practice, observation and hands-on page errors");
     console.log("PASS worksheets: 24 comparisons, 6 timelines, 4 life maps, 24 tool cards, museum draft, twelve A4 samples, offline");
    }finally{await context.close()}

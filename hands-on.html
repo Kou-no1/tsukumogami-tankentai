@@ -350,9 +350,20 @@ main{max-width:1000px}
 .activity-spirit .spirit-memory-link{display:flex;align-items:center;justify-content:center;grid-column:1/-1;text-decoration:none;min-height:48px;padding:8px 12px;border:1px solid #bba177;border-radius:9px;color:#f5e8ce;background:#333b4d;font-weight:bold;text-align:center}
 .activity-spirit[data-complete=true]{border-color:#e2c388;background:#343945}
 @media(max-width:360px){.activity-spirit{grid-template-columns:60px minmax(0,1fr);gap:8px}.spirit-picture{width:60px}.spirit-copy strong{font-size:16px}}
+
+/* rc.61 — a tab-scoped activity passport, separate from the adventure record. */
+.passport-tools{margin:10px 0 16px;padding:12px;border:1px solid #a18558;background:#202d40;border-radius:12px}
+.passport-tools .passport-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.passport-tools .passport-actions button{min-width:0;flex:1 1 160px;min-height:48px}
+.passport-tools .passport-note{margin:0;font-size:14px;color:#e9dac0;line-height:1.6}
+.passport-tools .passport-confirm{margin-top:10px;padding:12px;border:1px solid #d9bb88;border-radius:8px;background:#2f3a46}
+.passport-tools .passport-confirm p{margin:0 0 8px}
+.passport-tools .passport-feedback{margin:6px 0 0;color:#f3d5a2;font-size:14px}
+.passport-previous{margin:8px 0;padding:9px 12px;border:1px solid #8bb19e;border-radius:8px;background:#293f40;color:#e4efdf;font-weight:bold}
+
 </style></head><body><main>
 <nav class="nav"><a href="./index.html">← 探検隊にもどる</a><a href="./observe.html">道具の観察室</a></nav>
-<h1>昔の道具を動かそう</h1><p>好きな場所から、道具のひみつを見つけよう。</p><div class="gallery-intro"><h2>どこを体験する？</h2><p id="gallery-count" role="status">このページで体験：0 / 24</p></div><progress id="gallery-progress" value="0" max="24" aria-label="このページで体験した道具の数"></progress><div id="chapter-picker" class="chapter-picker" role="group" aria-label="体験する場所"></div><div class="chapter-filter-row"><p id="gallery-filter-label">すべての道具</p><button type="button" id="chapter-all" aria-controls="menu" aria-pressed="true">すべて表示</button></div><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
+<h1>昔の道具を動かそう</h1><p>好きな場所から、道具のひみつを見つけよう。</p><div class="gallery-intro"><h2>どこを体験する？</h2><p id="gallery-count" role="status">今回の体験：0 / 24</p></div><progress id="gallery-progress" value="0" max="24" aria-label="今回体験した道具の数"></progress><section class="passport-tools" aria-label="今回の体験パスポート"><p id="passport-note" class="passport-note">同じタブの中で、体験した道具を記録するよ。妖怪の記憶とは別の記録です。</p><div class="passport-actions"><button type="button" id="passport-resume" class="primary">次の未体験の道具へ</button><button type="button" id="passport-reset" aria-expanded="false" aria-controls="passport-confirm" disabled>今回の体験記録をリセット</button></div><div id="passport-confirm" class="passport-confirm" hidden><p>今回の体験済みマークだけを消します。妖怪の記憶や設定は消えません。</p><div class="passport-actions"><button type="button" id="passport-confirm-reset">体験記録だけ消す</button><button type="button" id="passport-cancel-reset">消さない</button></div></div><p id="passport-feedback" class="passport-feedback" role="status" hidden></p></section><div id="chapter-picker" class="chapter-picker" role="group" aria-label="体験する場所"></div><div class="chapter-filter-row"><p id="gallery-filter-label">すべての道具</p><button type="button" id="chapter-all" aria-controls="menu" aria-pressed="true">すべて表示</button></div><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
 <p class="note">画面内で仕組みを学ぶ簡略モデルです。回数・汚れ・粉の量は実測ではありません。実物の道具は大人と安全に観察しよう。絵は学習用イラストです。</p></main>
 <script>
 "use strict";
@@ -399,7 +410,54 @@ const ordered=galleries.flatMap(g=>g.ids.map(id=>byId.get(id)));
 const galleryFor=id=>galleries.find(g=>g.ids.includes(id));
 const initialTool=new URLSearchParams(location.search).get("tool");
 let selected=byId.get(initialTool)||ordered[0],activeGallery=0;
+// Only completed tool IDs are stored, scoped to the current browser tab.
+// Never read or write the adventure save from this passport.
+const PASSPORT_KEY="tsukumogami:activities:session:v1";
 const completed=new Set();
+let passportAvailable=true;
+function readPassport(){
+ try{
+  const raw=sessionStorage.getItem(PASSPORT_KEY);if(raw===null)return [];
+  if(raw.length>4096)return [];
+  const record=JSON.parse(raw);if(record?.version!==1||!Array.isArray(record.completed))return [];
+  return [...new Set(record.completed.filter(id=>typeof id==="string"&&byId.has(id)))];
+ }catch(e){
+  if(e instanceof SyntaxError)return [];
+  passportAvailable=false;return null;
+ }
+}
+function restorePassport(){
+ if(!passportAvailable)return;
+ const ids=readPassport();if(ids===null)return;
+ completed.clear();for(const id of ids)completed.add(id);
+}
+function storePassport(){
+ if(!passportAvailable)return;
+ try{sessionStorage.setItem(PASSPORT_KEY,JSON.stringify({version:1,completed:ordered.map(t=>t.id).filter(id=>completed.has(id))}))}
+ catch{passportAvailable=false}
+}
+restorePassport();
+function passportMessage(message){const p=el("passport-feedback");p.textContent=message;p.hidden=!message}
+function closePassportConfirmation(){el("passport-confirm").hidden=true;el("passport-reset").setAttribute("aria-expanded","false")}
+function updatePassport(){
+ const resume=el("passport-resume"),reset=el("passport-reset"),note=el("passport-note"),next=completed.has(selected.id)?nextTool(selected):selected;
+ resume.disabled=completed.size===ordered.length;
+ resume.textContent=resume.disabled?"全24種類を体験したよ！":completed.size?"続きから： "+next.name:"最初の体験： "+next.name;
+ reset.disabled=completed.size===0;
+ if(reset.disabled)closePassportConfirmation();
+ note.textContent=passportAvailable?"同じタブの中では、図鑑や観察室に移動しても体験済みマークを引き継ぐよ。妖怪の記憶とは別の記録です。":"この端末ではタブ内の記録を引き継げません。このページを開いている間だけ体験済みを表示します。";
+}
+function initPassport(){
+ el("passport-resume").addEventListener("click",()=>{const t=completed.has(selected.id)?nextTool(selected):selected;if(t)choose(t)});
+ el("passport-reset").addEventListener("click",()=>{if(!completed.size)return;el("passport-confirm").hidden=false;el("passport-reset").setAttribute("aria-expanded","true");el("passport-cancel-reset").focus()});
+ el("passport-cancel-reset").addEventListener("click",()=>{closePassportConfirmation();el("passport-reset").focus()});
+ el("passport-confirm-reset").addEventListener("click",()=>{
+  if(el("passport-confirm").hidden)return;
+  completed.clear();storePassport();closePassportConfirmation();render();updateMenu();
+  passportMessage("今回の体験記録だけをリセットしました。妖怪の記憶はそのままです。");el("passport-resume").focus();
+ });
+}
+
 function setGallery(id,focus=false){
  if(id!==0&&!galleries.some(g=>g.id===id))return;
  activeGallery=id;
@@ -437,7 +495,7 @@ function nextTool(t){
  return same[0]||ordered.find(x=>!completed.has(x.id))||null;
 }
 function finish(t){
- completed.add(t.id);updateMenu();const fact=el("fact");fact.hidden=false;fact.textContent="✓ 工夫を発見！ "+t.fact;
+ const fresh=!completed.has(t.id);completed.add(t.id);if(fresh)storePassport();updateMenu();const fact=el("fact");fact.hidden=false;fact.textContent="✓ 工夫を発見！ "+t.fact;
  const next=nextTool(t),follow=el("activity-follow"),b=el("activity-next");follow.hidden=false;
  el("activity-next-message").textContent=next?"次の道具にも挑戦しよう。":"全24種類を体験したね！ 気になった道具をもう一度調べよう。";
  b.hidden=!next;if(next)b.textContent="次の体験： "+next.name+" →";refreshSpirit(t);
@@ -445,8 +503,8 @@ function finish(t){
 function updateMenu(){
  for(const b of el("menu").querySelectorAll("button[data-tool]")){const t=byId.get(b.dataset.tool),ok=completed.has(t.id);b.dataset.complete=String(ok);b.setAttribute("aria-pressed",String(t.id===selected.id));b.querySelector("small").textContent=ok?"✓ 体験済み":t.action}
  for(const g of galleries){const n=g.ids.filter(id=>completed.has(id)).length;el("chapter-progress-"+g.id).textContent=n+" / "+g.ids.length+" 体験";el("group-progress-"+g.id).textContent=n+" / "+g.ids.length+" 体験"}
- el("gallery-count").textContent="このページで体験："+completed.size+" / "+ordered.length;
- el("gallery-progress").value=completed.size;
+ el("gallery-count").textContent="今回の体験："+completed.size+" / "+ordered.length;
+ el("gallery-progress").value=completed.size;updatePassport();
 }
 function focusActivity(){const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus({preventScroll:true});h.scrollIntoView({block:"start",behavior:"instant"})}
 function choose(t){selected=t;if(activeGallery&&galleryFor(t.id).id!==activeGallery)setGallery(galleryFor(t.id).id);render();updateMenu();focusActivity()}
@@ -821,12 +879,18 @@ function tv(stage,t){
 function render(){
  const t=selected,a=el("activity"),g=galleryFor(t.id);a.replaceChildren();a.dataset.tool=t.id;
  const heading=node("h2",t.name),head=node("div",undefined,"activity-heading"),back=button("↑ 道具を選び直す","activity-menu-return",returnToMenu);back.className="activity-menu-return";head.append(heading,back);
- const f=node("figure");f.append(img(t),node("figcaption",t.name));const intro=node("div",undefined,"paper");intro.append(node("h3",t.action),node("p",t.intro));const exhibit=node("div",undefined,"activity-intro");exhibit.append(f,intro);const spirit=node("aside",undefined,"activity-spirit");spirit.id="activity-spirit";spirit.setAttribute("aria-label","妖怪の案内");a.append(node("p",g.name+"の体験","activity-chapter"),head,exhibit,spirit);
+ const f=node("figure");f.append(img(t),node("figcaption",t.name));const intro=node("div",undefined,"paper");intro.append(node("h3",t.action),node("p",t.intro));const exhibit=node("div",undefined,"activity-intro");exhibit.append(f,intro);const spirit=node("aside",undefined,"activity-spirit");spirit.id="activity-spirit";spirit.setAttribute("aria-label","妖怪の案内");a.append(node("p",g.name+"の体験","activity-chapter"),head,exhibit,spirit);if(completed.has(t.id)){const previous=node("p","✓ 今回の体験済み。もう一度体験できるよ。","passport-previous");previous.id="passport-previous";a.append(previous)}
  const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;
  const follow=node("div",undefined,"activity-follow");follow.id="activity-follow";follow.hidden=true;const message=node("p","");message.id="activity-next-message";const next=button("次の体験","activity-next",()=>{const n=nextTool(t);if(n)choose(n)});next.className="primary";follow.append(message,next);
  const restart=button("もう一度","restart",()=>{render();focusActivity()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,follow,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone,senba,thresh,icebox,kama,andon,hibachi,iron,hoe,basket,brush,chabudai,radio,randoseru,kendama,otedama,tv})[t.id](stage,t);refreshSpirit(t);
 }
-render();updateMenu();if(byId.has(initialTool))requestAnimationFrame(focusActivity);
+initPassport();render();updateMenu();if(byId.has(initialTool))requestAnimationFrame(focusActivity);
 window.addEventListener("storage",e=>{if(e.key===null||e.key==="tsukumogami:v1")refreshSpirit(selected)});
-window.addEventListener("pageshow",()=>refreshSpirit(selected));
+window.addEventListener("pageshow",e=>{
+ if(e.persisted){
+  const before=[...completed].sort().join(",");restorePassport();updateMenu();
+  if(before!==[...completed].sort().join(","))render();
+ }
+ refreshSpirit(selected);
+});
 </script></body></html>
