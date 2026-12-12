@@ -632,7 +632,12 @@ function buildComparison(t,host){
   for(const text of q.answers){const b=button(text,null,()=>{
    if(answers.has(i))return;
    for(const x of btns)x.dataset.selected=String(x===b);
-   if(text===q.correct){answers.add(i);compared.set(t.id,answers);storePassport();draw();score();const next=tasks.find(x=>x.dataset.solved!=="true");(next?.querySelector("button:not(:disabled)")||el("activity-next")&&!el("activity-next").hidden&&el("activity-next")||el("comparison-toggle"))?.focus({preventScroll:true})}
+   if(text===q.correct){
+    answers.add(i);compared.set(t.id,answers);storePassport();draw();score();
+    const next=tasks.find(x=>x.dataset.solved!=="true"),follow=el("activity-follow"),nextActivity=el("activity-next");
+    const target=next?.querySelector("button:not(:disabled)")||follow&&!follow.hidden&&nextActivity&&!nextActivity.hidden&&nextActivity||el("comparison-toggle");
+    target?.focus({preventScroll:true});
+   }
    else{feedback.textContent="もう一度、上の道具の説明をくらべてみよう。";draw()}
   });btns.push(b);options.append(b)}
   task.append(title,options,feedback);tasks.push(task);host.append(task);draw();

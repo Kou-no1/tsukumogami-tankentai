@@ -23,6 +23,11 @@ const server=http.createServer(async(req,res)=>{
  }catch{res.writeHead(404).end("not found")}
 });
 async function click(page,selector){await page.locator(selector).first().click()}
+async function findClueAt(page,i,touch=false){
+ await page.locator("[data-search-scene]").scrollIntoViewIfNeeded();
+ const point=await page.evaluate(i=>{const r=document.querySelector("[data-search-scene]").getBoundingClientRect(),p=(roomMeta(current)?.hotspots||FALLBACK_POINTS)[i];return {x:r.left+r.width*p[0]/100,y:r.top+r.height*p[1]/100}},i);
+ if(touch)await page.touchscreen.tap(point.x,point.y);else await page.mouse.click(point.x,point.y);
+}
 async function readState(page){return page.evaluate(()=>JSON.parse(localStorage.getItem("tsukumogami:v1")||"null"))}
 // Compare the visible Japanese base text, not the extra phonetic ruby readings.
 async function baseText(locator){return locator.evaluate(el=>{const copy=el.cloneNode(true);copy.querySelectorAll("rt,rp").forEach(n=>n.remove());return copy.textContent||""})}
@@ -419,8 +424,14 @@ async function main(){
     assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"1");await page.reload();assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"1");assert(await page.locator("#passport-previous").isVisible());
     await click(page,"#passport-compare");assert.equal(await page.locator("#activity").getAttribute("data-tool"),"kama");assert(await page.locator("#activity-compare").isVisible());
     const first=await page.evaluate(()=>comparisonQuestions(byId.get("kama"))[0].correct);await page.locator('#activity-compare [data-question="0"]').getByRole("button",{name:first,exact:true}).click();
+    assert.equal(await page.evaluate(()=>document.activeElement?.closest("[data-question]")?.dataset.question),"1","correct answer focuses the remaining comparison question");
     await page.reload();await click(page,"#passport-compare");assert.match(await page.locator("#activity-compare-score").innerText(),/1 \/ 2/);
-    const second=await page.evaluate(()=>comparisonQuestions(byId.get("kama"))[1].correct);await page.locator('#activity-compare [data-question="1"]').getByRole("button",{name:second,exact:true}).click();assert.match(await page.locator("#comparison-progress").innerText(),/1 \/ 24/);
+    const second=await page.evaluate(()=>comparisonQuestions(byId.get("kama"))[1].correct);
+    assert(await page.locator("#activity-follow").isHidden(),"resuming comparison does not repeat the tool experience");
+    await page.locator('#activity-compare [data-question="1"]').getByRole("button",{name:second,exact:true}).focus();await page.keyboard.press("Enter");
+    assert.match(await page.locator("#comparison-progress").innerText(),/1 \/ 24/);
+    assert.equal(await page.evaluate(()=>document.activeElement?.id),"comparison-toggle","resumed comparison finishes on a visible control");
+    await page.keyboard.press("Enter");assert(await page.locator("#activity-compare").isHidden(),"keyboard can close comparison after the final answer");
     await click(page,"#passport-resume");assert.equal(await page.locator("#activity").getAttribute("data-tool"),"wash");assert.equal(await rawRecord(),spiritSeed);await click(page,'#menu button[data-tool="kama"]');
     await page.locator("#spirit-memory-link").click();await page.waitForURL("**/index.html?memory=kama");assert.equal(await page.evaluate(()=>view),"detail");assert.equal(await rawRecord(),spiritSeed);
     await page.goto(url+"hands-on.html?tool=wash");assert.equal(await page.locator("#activity-spirit").getAttribute("data-known"),"false");assert.equal(await page.locator("#activity-spirit img").count(),0);assert(!(await page.locator("#activity-spirit").innerText()).includes("ゴシゴシ坊"));
@@ -466,6 +477,63 @@ async function main(){
     assert.equal(old?.value,oldRecord,"HTTP learning record is not modified or deleted");
     console.log("PASS application HTTP entry recovery (not server enforcement)");
    }finally{await guardContext.close()}
+  }
+
+  // Number-free searching uses real scene coordinates, including overlapping touch areas.
+  {
+   const context=await browser.newContext({viewport:{width:320,height:720},locale:"ja-JP",hasTouch:true,reducedMotion:"reduce"});
+   const page=await context.newPage(),errors=[];page.on("pageerror",err=>errors.push(String(err)));
+   const rawRecord=()=>page.evaluate(()=>localStorage.getItem("tsukumogami:v1"));
+   const openFixture=async id=>{
+    // Unlock only preceding chapters in this isolated profile; leave the target undiscovered.
+    await page.evaluate(id=>{const t=DATA.find(x=>x.id===id);state=normalize({collected:DATA.filter(x=>x.chapter<t.chapter).map(x=>x.id),activeChapter:t.chapter,ruby:false});save();view="map";render()},id);
+    await click(page,'button[data-room="'+id+'"]');
+    await page.waitForFunction(id=>{const i=document.querySelector('[data-search-scene] img[data-art-path="assets/room-'+id+'.webp"]');return i?.complete&&i.naturalWidth>0},id);
+   };
+   try{
+    await page.goto(url);await page.waitForFunction(n=>APPROVED_ASSETS.size===n,production.assets.length);
+    for(const id of toolIds){
+     await openFixture(id);
+     assert.equal(await page.locator("[data-search-scene] .search-target").count(),2,id+" has two searchable areas");
+     assert.equal(await page.locator("[data-search-scene] .spot-number").count(),0,id+" does not expose number markers");
+     const invisible=await page.locator(".search-target").evaluateAll(bs=>bs.every(b=>{const s=getComputedStyle(b);return /^(transparent|rgba\(0, 0, 0, 0\))$/.test(s.backgroundColor)&&s.boxShadow==="none"}));
+     assert(invisible,id+" does not reveal the target before discovery");
+     if(id==="kama"){
+      const before=await rawRecord();await page.locator("[data-search-scene]").scrollIntoViewIfNeeded();
+      const r=await page.locator("[data-search-scene]").boundingBox();
+      await page.touchscreen.tap(r.x+5,r.y+5);
+      assert.equal(await rawRecord(),before,"a missed tap does not write exploration data");
+      assert((await page.locator("#search-feedback").innerText()).trim(),"a missed tap gives feedback");
+      await click(page,"#search-hint");assert.equal(await page.locator(".search-target.is-hinted").count(),0,"first hint does not mark the answer");
+      await click(page,"#search-hint");assert.equal(await page.locator(".search-target.is-hinted").count(),1,"second hint highlights only one missing clue");
+      assert.equal(await rawRecord(),before,"asking for hints does not write exploration data");
+     }
+     const before=await readState(page),order=id==="phone"?[1,0]:[0,1];
+     await findClueAt(page,order[0],true);
+     assert.deepEqual((await readState(page)).clues[id],[order[0]],id+" touch selects only the closest clue");
+     assert(await page.locator('[data-act="encounter"]').isDisabled(),id+" still needs its second clue");
+     const once=await rawRecord();await findClueAt(page,order[0],true);assert.equal(await rawRecord(),once,id+" repeated tap preserves the same record");
+     await findClueAt(page,order[1],true);
+     assert.deepEqual(await readState(page),{...before,clues:{...before.clues,[id]:order}},id+" changes only the target room's clue list");
+     assert(!(await page.locator('[data-act="encounter"]').isDisabled()),id+" both clues enable the encounter");
+     await fit(page,id+" number-free search at 320px");
+     if(id==="phone")await shot(page,"320-phone-search");
+    }
+    await openFixture("kama");
+    await click(page,".search-support summary");
+    await click(page,'[data-place="tray"][data-clue="0"]');
+    assert(await page.locator(".search-support").evaluate(e=>e.open),"assistance stays open after discovering a clue");
+    assert.deepEqual(await page.evaluate(()=>({place:document.activeElement.dataset.place,clue:document.activeElement.dataset.clue})),{place:"tray",clue:"0"},"assistance keeps focus on the used visible control");
+    await page.locator('[data-place="tray"][data-clue="1"]').focus();await page.keyboard.press("Enter");
+    assert.deepEqual((await readState(page)).clues.kama,[0,1],"keyboard assistance discovers both clues");
+    const beforeReload=await rawRecord();await page.reload();
+    assert.equal(await rawRecord(),beforeReload,"search discoveries survive reload without migrating the save");
+    await click(page,'.adventure-guide [data-resume-room="kama"]');
+    assert.equal(await page.locator("[data-search-scene] .search-target.found").count(),2,"restored clues remain marked on the painting");
+    assert(!(await page.locator('[data-act="encounter"]').isDisabled()));
+    assert.deepEqual(errors,[],"number-free exploration page errors");
+    console.log("PASS number-free exploration: 24 rooms, narrow touch targets, misses, hints, assistance, keyboard and unchanged save schema");
+   }finally{await context.close()}
   }
 
   for(const viewport of [{width:390,height:844},{width:768,height:1024},{width:1366,height:768}]){
@@ -571,9 +639,12 @@ async function main(){
    assert.equal(await page.locator('.room-steps [aria-current="step"]').count(),1);
    assert((await page.locator('.room-steps [aria-current="step"]').innerText()).includes("1"));
    assert.equal(await page.locator(".evidence-list .is-found").count(),0,"no clues revealed in advance");
-   const clueTexts=await page.evaluate(()=>DATA[0].clues);
+   const clueTexts=await page.evaluate(()=>[...DATA[0].clues,...DATA[0].spots]);
    for(const text of clueTexts)assert(!(await page.locator(".evidence-notebook").innerText()).includes(text),"unfound clue is hidden");
-   await click(page,'button[data-clue="1"][data-place="tray"]');
+   assert.equal(await page.locator(".search-support").getAttribute("open"),null,"assistance starts closed");
+   assert.equal(await page.locator("[data-search-scene] .spot-number").count(),0,"painting has no numbered locations");
+   assert.equal(await page.locator("[data-search-scene] .is-hinted").count(),0,"locations are not highlighted before asking");
+   await findClueAt(page,1);
    assert.equal(await page.locator('[data-evidence="1"].is-found').count(),1);
    assert.equal(await page.locator('[data-evidence="0"].is-found').count(),0);
    assert.equal(await page.locator('[data-evidence-pip="1"].lit').count(),1,"second clue first");
@@ -581,7 +652,7 @@ async function main(){
    assert((await page.locator(".evidence-meter").innerText()).includes("1 / 2"));
    assert(await page.locator('button[data-act="encounter"]').isDisabled());
    assert.equal(await page.locator('[data-clue="1"].found').count(),2,"marker and tray agree");
-   await click(page,'button[data-clue="1"][data-place="tray"]');
+   await findClueAt(page,1);
    assert.deepEqual((await readState(page)).clues.kama,[1],"repeated inspection does not duplicate clues");
    await click(page,'header button[data-view="map"]');
    assert.equal(await page.locator('header button[data-view="map"]').getAttribute("aria-current"),"page");
@@ -590,7 +661,7 @@ async function main(){
    await click(page,'.adventure-guide [data-resume-room="kama"]');
    assert.deepEqual((await readState(page)).clues.kama,[1],"resume preserves clues");
    assert.equal(await page.locator('[data-evidence="1"].is-found').count(),1);
-   await click(page,'button[data-clue="0"][data-place="marker"]');
+   await page.locator('button[data-clue="0"][data-place="marker"]').focus();await page.keyboard.press("Enter");
    assert.equal(await page.locator(".evidence-list .is-found").count(),2);
    assert(!(await page.locator('button[data-act="encounter"]').isDisabled()));
    if(viewport.width===390){await page.setViewportSize({width:320,height:720});await shot(page,"320-evidence-notebook");await page.setViewportSize(viewport);}
@@ -1126,8 +1197,8 @@ async function main(){
     await milestonePage.evaluate(()=>{state=normalize({collected:["kama","wash","hibachi","andon"],clues:{},ruby:true});save();render()});
     assert.equal(await milestonePage.locator(".journal-lamps .lit").count(),4);
     await click(milestonePage,'.home-guide [data-resume-room="iron"]');
-    await click(milestonePage,'button[data-clue="0"][data-place="tray"]');
-    await click(milestonePage,'button[data-clue="1"][data-place="tray"]');
+    await findClueAt(milestonePage,0);
+    await findClueAt(milestonePage,1);
     await click(milestonePage,'button[data-act="encounter"]');
     assert((await milestonePage.locator(".scene .spirit").evaluate(e=>getComputedStyle(e).animationName)).includes("lantern-arrival"),"encounter motion enabled");
     const a=await milestonePage.evaluate(()=>({identity:current.options.indexOf(current.tool),usage:current.answer}));
@@ -1159,8 +1230,8 @@ async function main(){
    await page.waitForFunction(n=>APPROVED_ASSETS.size===n,production.assets.length);
    await click(page,'header button[data-view="map"]');
    await click(page,'button[data-room="kama"]');
-   await click(page,'button[data-clue="0"][data-place="tray"]');
-   await click(page,'button[data-clue="1"][data-place="tray"]');
+   await findClueAt(page,0);
+   await findClueAt(page,1);
    await click(page,'button[data-act="encounter"]');
    const answer=await page.evaluate(()=>({identity:DATA[0].options.indexOf(DATA[0].tool),usage:DATA[0].answer}));
    await click(page,'button[data-answer="'+answer.identity+'"]');await click(page,'button[data-answer="'+answer.usage+'"]');

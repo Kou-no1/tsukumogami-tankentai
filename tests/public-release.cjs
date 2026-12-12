@@ -145,8 +145,11 @@ async function checkBrowser(expected){
   await click(page,'header button[data-view="map"]');
   assert(await page.locator('button[data-chapter="2"]').isDisabled());
   await click(page,'button[data-room="kama"]');
-  await click(page,'button[data-clue="0"][data-place="tray"]');
-  await click(page,'button[data-clue="1"][data-place="tray"]');
+  for(const i of [0,1]){
+   const target=page.locator('button[data-clue="'+i+'"][data-place="marker"]');await target.scrollIntoViewIfNeeded();
+   const box=await target.boundingBox();assert(box,"search target geometry");
+   await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
+  }
   await click(page,'button[data-act="encounter"]');
   const answer=await page.evaluate(()=>({identity:DATA[0].options.indexOf(DATA[0].tool),usage:DATA[0].answer}));
   await click(page,'button[data-answer="'+answer.identity+'"]');

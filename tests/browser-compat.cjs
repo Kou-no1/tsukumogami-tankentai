@@ -24,6 +24,11 @@ const server=http.createServer(async(req,res)=>{
 });
 async function wait(page,predicate,arg,timeout=30000){await page.waitForFunction(predicate,arg,{timeout})}
 async function click(page,selector){await page.locator(selector).first().click()}
+async function findClueAt(page,i){
+ await page.locator("[data-search-scene]").scrollIntoViewIfNeeded();
+ const point=await page.evaluate(i=>{const r=document.querySelector("[data-search-scene]").getBoundingClientRect(),p=(roomMeta(current)?.hotspots||FALLBACK_POINTS)[i];return {x:r.left+r.width*p[0]/100,y:r.top+r.height*p[1]/100}},i);
+ if(engine==="webkit")await page.touchscreen.tap(point.x,point.y);else await page.mouse.click(point.x,point.y);
+}
 async function state(page){return page.evaluate(()=>JSON.parse(localStorage.getItem("tsukumogami:v1")||"null"))}
 async function imageReady(page,selector,width=0){
  await page.locator(selector).first().scrollIntoViewIfNeeded();
@@ -58,13 +63,14 @@ async function main(){
   assert(await page.locator('button[data-chapter="2"]').isDisabled(),"chapter gate");
   await click(page,'button[data-room="kama"]');
   assert(await page.locator('button[data-act="encounter"]').isDisabled());
-  if(engine==="webkit")await page.locator('button[data-clue="0"][data-place="tray"]').tap();
-  else await click(page,'button[data-clue="0"][data-place="tray"]');
+  assert.equal(await page.locator("[data-search-scene] .spot-number").count(),0,"unfound locations have no number labels");
+  assert.equal(await page.locator(".search-support").getAttribute("open"),null,"assistance is optional");
+  await findClueAt(page,0);
   await page.reload();
   await wait(page,()=>document.querySelector('.adventure-guide [data-resume-room="kama"]'));
   assert.deepEqual((await state(page)).clues.kama,[0],"clue survives reload");
   await click(page,'.adventure-guide [data-resume-room="kama"]');
-  await click(page,'button[data-clue="1"][data-place="tray"]');
+  await findClueAt(page,1);
   await imageReady(page,'.scene img[data-art-path="assets/room-kama.webp"]');
   await shot(page,"exploration");
   await click(page,'button[data-act="encounter"]');
