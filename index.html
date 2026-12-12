@@ -710,7 +710,17 @@ nav{gap:8px}nav button{min-height:48px;font-size:16px}
 .calm .discovery-motion.discovery-banner,.calm .discovery-motion .discovery-lanterns span{animation:none!important}
 
 .adventure-return{margin:0 0 12px}.adventure-return .adventure-extra{display:flex;align-items:center;min-height:48px;justify-content:center;margin:0;text-decoration:none;font-weight:800;text-align:center}@media print{.adventure-return{display:none!important}}
-</style><link rel="stylesheet" href="./learning-path.css"><script src="./learning-path.js"></script></head><body><div class="shell"><header class="top"><button type="button" class="brand" data-view="home" aria-label="タイトルへ戻る">つくもがみ探検隊<small>忘れられた道具たち</small></button><nav aria-label="メニュー"><button data-view="museum">資料館</button><button data-view="map">探索</button><button data-view="book">図鑑</button><button data-view="friends">仲間</button><button data-view="settings">設定</button></nav></header><main id="app"></main><dialog id="art-viewer" aria-labelledby="art-viewer-title"><div class="art-viewer-head"><h2 id="art-viewer-title">イラストを大きく見る</h2><button type="button" data-art-viewer-close autofocus>閉じる</button></div><div class="art-viewer-stage" tabindex="0" aria-label="イラスト表示領域"><img id="art-viewer-image" alt=""></div><div class="art-viewer-actions" role="group" aria-label="表示倍率"><button type="button" data-art-scale="fit" aria-pressed="true">全体を見る</button><button type="button" data-art-scale="zoom" aria-pressed="false">拡大して見る</button></div><p class="note">拡大すると画像を上下左右に動かせるよ。学習用のイラストです。</p><p id="art-viewer-status" role="status"></p></dialog><footer>まなびたね · 全四章・終章 v1.0.0-rc.92　妖怪の名前と物語は創作です。</footer></div>
+/* rc.91–92: inspect the room art without revealing hotspots; revisit found evidence. */
+.room-observation{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 14px}
+.room-observation button{min-height:48px;flex:0 1 auto}.room-observation small{flex:1 1 180px;line-height:1.5}
+.art-viewer-stage[data-art-kind=room] img{width:100%;max-width:900px}
+.art-viewer-stage[data-art-kind=room].is-zoomed img{width:max(1280px,150%);max-width:none;margin:0}
+.recovery-evidence{margin:14px 0;border:1px solid #ae9670;border-radius:12px;padding:12px;background:#2a3936;color:#f4ebd6}
+.recovery-evidence summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:bold}
+.recovery-evidence summary::before{content:"＋";margin-right:8px}.recovery-evidence[open] summary::before{content:"−"}
+.recovery-evidence ol{padding-left:1.5em;margin:8px 0}.recovery-evidence li{margin:8px 0}
+.recovery-evidence p{margin:6px 0}.recovery-evidence summary:focus-visible{outline:3px solid #ffe2a1;outline-offset:3px}
+</style><link rel="stylesheet" href="./learning-path.css"><script src="./learning-path.js"></script></head><body><div class="shell"><header class="top"><button type="button" class="brand" data-view="home" aria-label="タイトルへ戻る">つくもがみ探検隊<small>忘れられた道具たち</small></button><nav aria-label="メニュー"><button data-view="museum">資料館</button><button data-view="map">探索</button><button data-view="book">図鑑</button><button data-view="friends">仲間</button><button data-view="settings">設定</button></nav></header><main id="app"></main><dialog id="art-viewer" aria-labelledby="art-viewer-title"><div class="art-viewer-head"><h2 id="art-viewer-title">イラストを大きく見る</h2><button type="button" data-art-viewer-close autofocus>閉じる</button></div><div class="art-viewer-stage" tabindex="0" aria-label="イラスト表示領域"><img id="art-viewer-image" alt=""></div><div class="art-viewer-actions" role="group" aria-label="表示倍率"><button type="button" data-art-scale="fit" aria-pressed="true">全体を見る</button><button type="button" data-art-scale="zoom" aria-pressed="false">拡大して見る</button></div><p class="note">拡大すると画像を上下左右に動かせるよ。学習用のイラストです。</p><p id="art-viewer-status" role="status"></p></dialog><footer>まなびたね · 全四章・終章 v1.0.0-rc.93　妖怪の名前と物語は創作です。</footer></div>
 <script>
 "use strict";
 // An app-level recovery link, not a replacement for server-side HTTPS enforcement.
@@ -969,6 +979,16 @@ function spotButton(t,cs,i,place){
   return '<button type="button" class="clue-card '+(done?'found':'')+'" data-clue="'+i+'" data-place="tray" aria-label="'+(done?'発見済み：':'調べる：')+label+'"><span class="clue-copy"><strong>'+label+'</strong><small>'+(done?'✓ 発見ずみ':'ここを調べる')+'</small></span></button>';
 }
 function clueTray(t,cs){return '<div class="clue-tray" aria-label="調べる場所">'+t.spots.map((_,i)=>spotButton(t,cs,i,"tray")).join("")+'</div>'}
+function roomObservation(t){
+ if(!roomMeta(t))return "";
+ return '<div class="room-observation"><button type="button" data-art-zoom="room" data-art-id="'+t.id+'">絵を大きく見てみる</button><small>拡大して観察してから、元の絵に戻って手がかりを探そう。</small></div>';
+}
+function recoveredEvidence(t){
+ if(!state.collected.includes(t.id))return "";
+ const cs=state.clues[t.id]||[];
+ const facts=[0,1].filter(j=>cs.includes(j));
+ return '<details class="recovery-evidence"><summary>手がかりをふり返る</summary>'+ (facts.length?'<ol>'+facts.map(j=>'<li><strong>'+searchText(t.spots[j])+'</strong><p>'+searchText(t.clues[j])+'</p></li>').join("")+'</ol>':'<p>この端末には手がかりの記録が残っていないよ。</p>')+'<p><strong>見つけた道具：</strong>'+searchText(t.tool)+'</p><p>形や使い方と、見つけた手がかりがどうつながるか話してみよう。</p></details>';
+}
 function searchTools(t,cs){
  const s=searchState(t),ready=cs.length===2;
  const hint=s.level&&s.hint!==null?'「'+t.spots[s.hint]+'」のあたりを調べてみよう。'+(s.level===2?' 絵の中で、少し光っているところだよ。':''):'';
@@ -1108,18 +1128,20 @@ function setArtScale(scale){
 }
 function openArtViewer(button){
  const t=friendData(button.dataset.artId),kind=button.dataset.artZoom;
- if(!t||!state.collected.includes(t.id)||!["portrait","tool","compare-old","compare-now"].includes(kind))return;
+ if(!t||!["portrait","tool","compare-old","compare-now","room"].includes(kind))return;
+ if(kind==="room"){if(view!=="room"||step!=="search"||current.id!==t.id||!chapterUnlocked(t.chapter)||!roomMeta(t))return}
+ else if(!state.collected.includes(t.id))return;
  if(kind.startsWith("compare-")&&button.closest(".life-comparison")?.dataset.compareTool!==t.id)return;
  const chosen=kind==="portrait"&&button.closest(".portrait-stack")?.querySelector('[data-portrait-choice="original"][aria-pressed="true"]')?"original":"restored";
- const key=kind==="compare-now"?"modern":kind==="tool"||kind==="compare-old"?"tools":chosen==="restored"&&APPROVED_ASSETS.has(ART_SLOTS.restored[t.id])?"restored":"spirits";
+ const key=kind==="room"?"rooms":kind==="compare-now"?"modern":kind==="tool"||kind==="compare-old"?"tools":chosen==="restored"&&APPROVED_ASSETS.has(ART_SLOTS.restored[t.id])?"restored":"spirits";
  const path=ART_SLOTS[key][t.id];if(!APPROVED_ASSETS.has(path))return;
  const d=document.getElementById("art-viewer"),img=document.getElementById("art-viewer-image");
  if(!d||d.open||typeof d.showModal!=="function")return;
  artViewerInvoker=button;
- const title=kind==="compare-now"?(MODERN_ART_LABELS[t.id]||t.now)+"（今の道具の一例）":kind==="tool"||kind==="compare-old"?t.tool:t.y+(key==="restored"?"（記憶回復後）":"（出会ったとき）");
+ const title=kind==="room"?t.room+"の景色":kind==="compare-now"?(MODERN_ART_LABELS[t.id]||t.now)+"（今の道具の一例）":kind==="tool"||kind==="compare-old"?t.tool:t.y+(key==="restored"?"（記憶回復後）":"（出会ったとき）");
  document.getElementById("art-viewer-title").textContent=title;
  document.getElementById("art-viewer-status").textContent="";
- img.alt=title;
+ img.alt=title;d.querySelector(".art-viewer-stage").dataset.artKind=kind;
  img.onerror=()=>{document.getElementById("art-viewer-status").textContent="イラストを読み込めませんでした。閉じてもう一度ためしてね。"};
  img.src=localArtUrls.get(path)||path;
  d.showModal();setArtScale("fit");d.querySelector("[data-art-viewer-close]")?.focus({preventScroll:true});
@@ -1399,8 +1421,8 @@ function handlePortraitChoice(button){
 function entry(t){const fresh=view==="room"&&newlyFound;return '<div class="entry '+(fresh&&discoveryMotion?"reveal":"")+'">'+memoryPortrait(t)+'<div>'+'<p class="eyebrow">'+(fresh?"記憶を取りもどした！":"記憶の記録")+'</p><h2>'+t.y+'</h2><p>正体：<strong>'+t.tool+'</strong></p>'+(t.id==="phone"?'<p class="note">妖怪の絵は創作です。ダイヤルの穴の数や数字の配置は実物と異なることがあります。下の簡略模型で操作のしくみを体験し、実物の写真と見くらべてね。</p>':"")+'<div class="character-profile"><p><strong>性格：</strong>'+FRIENDS[t.id].person+'</p><p><strong>仲間の力：</strong>'+FRIENDS[t.id].power+'</p></div><div class="paper"><p>'+t.desc+'</p><div class="compare"><div><small>昔</small><br><strong>'+t.tool+'</strong></div><div><small>今</small><br><strong>'+t.now+'</strong></div></div>'+t.change+'<div class="object-plate">'+art(t,false)+'<div><small>'+(t.id==="phone"?(APPROVED_ASSETS.has(ART_SLOTS.tools[t.id])?"黒電話の外観イメージ（数字は省略・実物写真は下の資料）":"黒電話の簡略図（実物写真は下の資料リンク）"):"昔の道具のすがた（イメージ）")+'</small><p><strong>'+t.tool+'</strong></p>'+artZoomButton(t,"tool")+'</div></div></div></div></div>'+phoneLearning(t)+handsOnEntry(t)+(view==="detail"?compareMission(t):"")}
 function room(){const t=current,cs=state.clues[t.id]||[],ready=cs.length===2;let body='<p class="eyebrow">'+chapterOf(t.chapter).label+'　<ruby>'+t.room+'<rt>'+t.read+'</rt></ruby></p>';
 if(step==="secret")return secretScene(t);
-if(step==="success")return '<section class="panel pad">'+discoverySummary(t)+entry(t)+progress()+adventureGuide()+compareMission(t)+companionBar()+secretPanel(t)+'<div class="result-actions" aria-label="発見したあとの行動"><button data-view="map">別の部屋をえらぶ</button><button data-view="book">図鑑で調べる</button><button data-view="museum">資料館に帰る</button></div></section>';
-if(step==="search")body+='<h2>手がかりを探そう</h2>'+roomSteps(step)+'<p class="mood">'+roomMood(t)+'</p><p class="room-instruction" id="search-instruction">絵の中の気になるところをタップ・クリックして、2つの手がかりを探そう。</p>'+cluePips(cs)+sceneOpen(t,true)+scene(t)+motes()+t.spots.map((_,i)=>spotButton(t,cs,i,"marker")).join("")+'</div>'+searchTools(t,cs)+evidenceNotebook(t,cs)+'<div class="room-next"><small>'+(ready?"手がかりがそろったよ！":"あと "+(2-cs.length)+" つの手がかりを見つけよう。")+'</small><button class="primary" data-act="encounter" '+(!ready?"disabled":"")+'>妖怪を呼び出す</button></div>';
+if(step==="success")return '<section class="panel pad">'+discoverySummary(t)+entry(t)+recoveredEvidence(t)+progress()+adventureGuide()+compareMission(t)+companionBar()+secretPanel(t)+'<div class="result-actions" aria-label="発見したあとの行動"><button data-view="map">別の部屋をえらぶ</button><button data-view="book">図鑑で調べる</button><button data-view="museum">資料館に帰る</button></div></section>';
+if(step==="search")body+='<h2>手がかりを探そう</h2>'+roomSteps(step)+'<p class="mood">'+roomMood(t)+'</p><p class="room-instruction" id="search-instruction">絵の中の気になるところをタップ・クリックして、2つの手がかりを探そう。</p>'+cluePips(cs)+sceneOpen(t,true)+scene(t)+motes()+t.spots.map((_,i)=>spotButton(t,cs,i,"marker")).join("")+'</div>'+roomObservation(t)+searchTools(t,cs)+evidenceNotebook(t,cs)+'<div class="room-next"><small>'+(ready?"手がかりがそろったよ！":"あと "+(2-cs.length)+" つの手がかりを見つけよう。")+'</small><button class="primary" data-act="encounter" '+(!ready?"disabled":"")+'>妖怪を呼び出す</button></div>';
 else {const usage=step==="usage",options=usage?t.uses:t.options;body+='<h2>'+(usage?"道具の使い方を思い出そう":"妖怪の正体を見つけよう")+'</h2>'+roomSteps(step)+sceneOpen(t)+scene(t)+motes()+'<div class="spirit '+(!usage&&encounterMotion?"encounter-arrival":"")+'">'+art(t)+'</div></div><div class="dialogue">'+(usage?t.q:t.voice)+'</div><p class="quiz-prompt">'+(usage?"正しい使い方を選ぼう":"どの道具が正体かな？")+'</p>'+evidenceNotebook(t,cs)+'<div class="choices">'+options.map((v,i)=>'<button class="answer-choice" data-answer="'+i+'" '+(wrong.has(i)?"disabled":"")+'><span class="choice-index" aria-hidden="true">'+(i+1)+'</span><span class="choice-copy">'+v+(wrong.has(i)?'<small>もう一度考えよう</small>':"")+'</span></button>').join("")+'</div><div class="status quiz-feedback" role="status" aria-live="polite">'+message+'</div>'}
 return '<section class="panel pad">'+body+'<div class="actions"><button data-view="map">部屋選択へ戻る</button></div></section>'}
 
