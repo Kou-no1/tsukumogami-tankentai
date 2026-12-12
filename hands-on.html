@@ -336,6 +336,20 @@ main{max-width:1000px}
 @media(max-width:700px){.chapter-picker,.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.chapter-picker .chapter-label{padding:8px}.chapter-picker strong{font-size:17px}}
 @media(max-width:360px){.chapter-picker,.tool-grid{gap:7px}.chapter-picker strong{font-size:16px}.chapter-picker small,#menu .tool-card small{font-size:13px}#activity .activity-intro{grid-template-columns:65px minmax(0,1fr);gap:8px}#activity .activity-intro figure img{height:60px}.activity-heading .activity-menu-return{font-size:14px;padding:7px 10px}}
 
+
+/* rc.60: recovered spirits introduce the real-world tool activity. */
+.activity-spirit{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;margin:10px 0;padding:10px;background:#253047;border:1px solid #a88b5d;border-radius:12px;color:#f5e8ce}
+.activity-spirit[data-known=false]{grid-template-columns:48px minmax(0,1fr)}
+.spirit-picture{display:grid;place-items:center;width:76px;aspect-ratio:1;background:radial-gradient(circle,#8b7650,#374052 74%);border:1px solid #a88b5d;border-radius:10px;overflow:hidden}
+.spirit-picture img{width:100%;height:100%;object-fit:contain}
+.spirit-placeholder{width:48px;height:48px;border:1px dashed #bda57b;border-radius:10px;display:grid;place-items:center;font-size:24px;color:#e4c991}
+.spirit-copy{min-width:0;overflow-wrap:anywhere}
+.spirit-copy strong{display:block;font-size:18px;line-height:1.4}
+.spirit-copy small{font-size:13px;color:#ead6ae;display:block;font-weight:bold}
+.spirit-copy p{font-size:15px;line-height:1.5;margin:5px 0 0}
+.activity-spirit .spirit-memory-link{display:flex;align-items:center;justify-content:center;grid-column:1/-1;text-decoration:none;min-height:48px;padding:8px 12px;border:1px solid #bba177;border-radius:9px;color:#f5e8ce;background:#333b4d;font-weight:bold;text-align:center}
+.activity-spirit[data-complete=true]{border-color:#e2c388;background:#343945}
+@media(max-width:360px){.activity-spirit{grid-template-columns:60px minmax(0,1fr);gap:8px}.spirit-picture{width:60px}.spirit-copy strong{font-size:16px}}
 </style></head><body><main>
 <nav class="nav"><a href="./index.html">← 探検隊にもどる</a><a href="./observe.html">道具の観察室</a></nav>
 <h1>昔の道具を動かそう</h1><p>好きな場所から、道具のひみつを見つけよう。</p><div class="gallery-intro"><h2>どこを体験する？</h2><p id="gallery-count" role="status">このページで体験：0 / 24</p></div><progress id="gallery-progress" value="0" max="24" aria-label="このページで体験した道具の数"></progress><div id="chapter-picker" class="chapter-picker" role="group" aria-label="体験する場所"></div><div class="chapter-filter-row"><p id="gallery-filter-label">すべての道具</p><button type="button" id="chapter-all" aria-controls="menu" aria-pressed="true">すべて表示</button></div><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
@@ -395,6 +409,29 @@ function setGallery(id,focus=false){
  const g=galleries.find(x=>x.id===id);el("gallery-filter-label").textContent=g?g.name+"の道具（"+g.ids.length+"種類）":"すべての道具（"+ordered.length+"種類）";
  if(focus){const h=el("menu").querySelector(id===0?".tool-chapter h3":'.tool-chapter[data-gallery="'+id+'"] h3');if(h){h.focus({preventScroll:true});h.scrollIntoView({block:"start",behavior:"instant"})}}
 }
+// Names and powers mirror the main game's 24 normal spirits. The new dialogue is fictional.
+const activityCast=Object.freeze({"kama":{"name":"かまじい","power":"湯気の記憶","hint":"釜のつばに注目じゃ。熱がどう伝わるか見てみよう。","done":"昔の人は熱を利用して、ごはんを炊いていたんじゃ。"},"wash":{"name":"ゴシゴシ坊","power":"ぴかぴか泡","hint":"板のギザギザに注目！ 服をこする工夫を見つけよう。","done":"手の力と板の工夫で洗濯していたんだね！"},"hibachi":{"name":"ひばち丸","power":"ぬくもり探知","hint":"灰、炭、熱の広がりを順に見てみよう。","done":"火鉢のぬくもりを知ることができたね。実物の火には近づかないでね。"},"andon":{"name":"あかり童子","power":"記憶の灯り","hint":"紙の覆いと光の見え方を比べてみてね。","done":"紙で光をやわらげる工夫が分かったね。"},"iron":{"name":"スミアツ鬼","power":"熱の見ぬき","hint":"中の炭の熱が、どこへ伝わるか注目だぞ。","done":"底に熱が伝わると、しわをのばせるんだな。"},"senba":{"name":"せんば鬼","power":"稲穂の記憶","hint":"稲の穂と並んだ歯の働きを見てみよう。","done":"穂からもみを取るのが脱穀だよ。"},"tomi":{"name":"かぜ丸","power":"風のしるべ","hint":"風を使うと、もみと軽いくずはどうなるかな？","done":"風で分けるのが選別。脱穀とは違う仕事だね！"},"mill":{"name":"ぐるぐる坊","power":"石のひびき","hint":"上の石を回すと、穀物の形はどう変わるかな。","done":"石の間ですりつぶすと粉になるんだね。"},"hoe":{"name":"くわ之助","power":"土のささやき","hint":"土をたがやす刃の工夫を画面で見つけよう。","done":"土を掘り起こす昔の人の工夫が分かったね。"},"basket":{"name":"かご童子","power":"荷物の記憶","hint":"荷物を入れて、肩ひもの役割を見てみよう。","done":"背負って運ぶと両手を使いやすくなるんだ！"},"thresh":{"name":"ふみふみ太郎","power":"回転のひみつ","hint":"足の力と回転する胴のつながりに注目だ！","done":"回転を利用して脱穀する工夫を見つけたね。"},"slate":{"name":"せきばん先生","power":"白い文字の記憶","hint":"書いて消せる石板で、文字を練習してみるんじゃ。","done":"同じ板を繰り返し使えるのが工夫なんじゃ。"},"abacus":{"name":"ぱちぱち丸","power":"数のひらめき","hint":"玉の位置を見て、数を作ってみよう！","done":"玉と位を使って数を表せたね！"},"brush":{"name":"すみ筆童子","power":"墨のしるべ","hint":"墨ができるまでと、筆で書く様子を見てね。","done":"墨を作って書く工夫が分かったね。"},"randoseru":{"name":"らん太","power":"通学の記憶","hint":"学校で使う物をまとめて入れよう。","done":"学用品を背負って運ぶ工夫を見つけたね！"},"kendama":{"name":"けん玉小僧","power":"玉のリズム","hint":"玉の動きを見て、皿の位置を合わせよう！","done":"昔から受け継がれる遊びの工夫を見つけたね。"},"otedama":{"name":"ぽんぽん姫","power":"ぽんぽんの輪","hint":"玉が下りてくる場所をよく見てね。","done":"手と目を使って遊ぶ楽しさを見つけたね！"},"phone":{"name":"もしもし丸","power":"つながる声","hint":"練習番号を入れて、ダイヤルの働きを見てね。","done":"昔の電話は、円盤を回して番号を伝えたんだ。"},"tv":{"name":"テレビ仙人","power":"映像の記憶","hint":"同じ場面の白黒とカラーを比べてみよう。","done":"白黒では明るさの違い、カラーでは色の違いも見えるね。"},"gramophone":{"name":"らっぱ博士","power":"音のひびき","hint":"レコードのみぞと針の働きを見てみよう。","done":"振動から音が伝わる仕組みを見つけたね！"},"chabudai":{"name":"ちゃぶ之助","power":"だんらんの輪","hint":"食事の場所と、片づけた部屋を比べよう。","done":"一つの部屋を広く使う工夫があったんだ。"},"icebox":{"name":"ひえひえ坊","power":"氷のきらめき","hint":"上の段の氷に注目。氷はずっと残るかな？","done":"氷がとけると補充が必要なんだね。"},"radio":{"name":"でんぱ童子","power":"電波のしるべ","hint":"つまみを動かして、放送を選んでみよう。","done":"選局すると聞く放送を変えられるんだね！"},"sewing":{"name":"カタカタ姫","power":"カタカタの技","hint":"足の力が車輪や針にどう伝わるか見てみよう。","done":"足の力を利用して布をぬう工夫が分かったね！"}});
+function readRecovered(){
+ try{const v=JSON.parse(localStorage.getItem("tsukumogami:v1")||"null");return new Set(Array.isArray(v?.collected)?v.collected.filter(id=>byId.has(id)):[])}catch{return new Set()}
+}
+function refreshSpirit(t){
+ const host=el("activity-spirit");if(!host)return;
+ const recovered=readRecovered(),known=recovered.has(t.id),g=galleryFor(t.id),unlocked=galleries.filter(c=>c.id<g.id).every(c=>c.ids.every(id=>recovered.has(id))),done=el("fact")?.hidden===false;
+ const signature=t.id+":"+known+":"+unlocked+":"+done;
+ if(host.dataset.signature===signature)return;
+ host.dataset.signature=signature;host.dataset.known=String(known);host.dataset.complete=String(done);host.replaceChildren();
+ const profile=activityCast[t.id],copy=node("div",undefined,"spirit-copy");
+ if(known){
+  const picture=node("div",undefined,"spirit-picture"),im=node("img");im.alt=profile.name;im.decoding="async";im.addEventListener("error",()=>im.replaceWith(node("span","妖怪の姿","missing")),{once:true});im.src="./assets/restored-"+t.id+".webp";picture.append(im);host.append(picture);
+  copy.append(node("strong",profile.name),node("small","仲間の力："+profile.power),node("p",done?profile.done:profile.hint));
+ }else{
+  const placeholder=node("span","？","spirit-placeholder");placeholder.setAttribute("aria-hidden","true");host.append(placeholder);
+  copy.append(node("strong","まだ出会っていない妖怪"),node("p",done?"道具の工夫が分かったね。次は探索で記憶を探そう。":"道具を体験して、昔の人の工夫を見つけよう。"));
+ }
+ host.append(copy);
+ const route=known?"./index.html?memory="+t.id:"./index.html?explore="+t.id;
+ const jump=link(known?"妖怪の記憶を見る":unlocked?"この道具の探索へ":"探索できる場所を見る",route);jump.id="spirit-memory-link";jump.className="spirit-memory-link";host.append(jump);
+}
 function nextTool(t){
  const g=galleryFor(t.id),same=g.ids.map(id=>byId.get(id)).filter(x=>!completed.has(x.id));
  return same[0]||ordered.find(x=>!completed.has(x.id))||null;
@@ -403,7 +440,7 @@ function finish(t){
  completed.add(t.id);updateMenu();const fact=el("fact");fact.hidden=false;fact.textContent="✓ 工夫を発見！ "+t.fact;
  const next=nextTool(t),follow=el("activity-follow"),b=el("activity-next");follow.hidden=false;
  el("activity-next-message").textContent=next?"次の道具にも挑戦しよう。":"全24種類を体験したね！ 気になった道具をもう一度調べよう。";
- b.hidden=!next;if(next)b.textContent="次の体験： "+next.name+" →";
+ b.hidden=!next;if(next)b.textContent="次の体験： "+next.name+" →";refreshSpirit(t);
 }
 function updateMenu(){
  for(const b of el("menu").querySelectorAll("button[data-tool]")){const t=byId.get(b.dataset.tool),ok=completed.has(t.id);b.dataset.complete=String(ok);b.setAttribute("aria-pressed",String(t.id===selected.id));b.querySelector("small").textContent=ok?"✓ 体験済み":t.action}
@@ -784,10 +821,12 @@ function tv(stage,t){
 function render(){
  const t=selected,a=el("activity"),g=galleryFor(t.id);a.replaceChildren();a.dataset.tool=t.id;
  const heading=node("h2",t.name),head=node("div",undefined,"activity-heading"),back=button("↑ 道具を選び直す","activity-menu-return",returnToMenu);back.className="activity-menu-return";head.append(heading,back);
- const f=node("figure");f.append(img(t),node("figcaption",t.name));const intro=node("div",undefined,"paper");intro.append(node("h3",t.action),node("p",t.intro));const exhibit=node("div",undefined,"activity-intro");exhibit.append(f,intro);a.append(node("p",g.name+"の体験","activity-chapter"),head,exhibit);
+ const f=node("figure");f.append(img(t),node("figcaption",t.name));const intro=node("div",undefined,"paper");intro.append(node("h3",t.action),node("p",t.intro));const exhibit=node("div",undefined,"activity-intro");exhibit.append(f,intro);const spirit=node("aside",undefined,"activity-spirit");spirit.id="activity-spirit";spirit.setAttribute("aria-label","妖怪の案内");a.append(node("p",g.name+"の体験","activity-chapter"),head,exhibit,spirit);
  const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;
  const follow=node("div",undefined,"activity-follow");follow.id="activity-follow";follow.hidden=true;const message=node("p","");message.id="activity-next-message";const next=button("次の体験","activity-next",()=>{const n=nextTool(t);if(n)choose(n)});next.className="primary";follow.append(message,next);
- const restart=button("もう一度","restart",()=>{render();focusActivity()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,follow,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone,senba,thresh,icebox,kama,andon,hibachi,iron,hoe,basket,brush,chabudai,radio,randoseru,kendama,otedama,tv})[t.id](stage,t);
+ const restart=button("もう一度","restart",()=>{render();focusActivity()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,follow,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone,senba,thresh,icebox,kama,andon,hibachi,iron,hoe,basket,brush,chabudai,radio,randoseru,kendama,otedama,tv})[t.id](stage,t);refreshSpirit(t);
 }
 render();updateMenu();if(byId.has(initialTool))requestAnimationFrame(focusActivity);
+window.addEventListener("storage",e=>{if(e.key===null||e.key==="tsukumogami:v1")refreshSpirit(selected)});
+window.addEventListener("pageshow",()=>refreshSpirit(selected));
 </script></body></html>
