@@ -53,6 +53,7 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright@1.55.0
       - run: npx playwright install --with-deps chromium
       - run: node tests/missions.cjs
+      - run: node tests/quest-gestures.cjs
       - run: node tests/mission-journey.cjs chromium
       - run: node tests/learning-path.cjs
       - run: node tests/browser-smoke.cjs

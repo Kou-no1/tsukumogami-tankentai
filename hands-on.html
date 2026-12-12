@@ -427,6 +427,9 @@ main{max-width:1000px}
 
 /* rc.67: preserve each model geometry and gesture handlers; give the workshop a clear focus. */
 .model-workshop-label{margin:18px 0 0;color:#ffe2a5;font-weight:800;letter-spacing:.04em}.stage{border:2px solid #c8a16c;box-shadow:inset 0 0 0 2px #152438,0 8px 22px #070b1760;background-color:#1c2939}.stage button:focus-visible,.stage [tabindex]:focus-visible{outline:3px solid #ffda86;outline-offset:3px}.activity-intro figure{box-shadow:0 5px 14px #070b1740}.completion:not([hidden]){border-left:5px solid #729b78;font-weight:700}.model-workshop-label+.stage{margin-top:6px}@media(prefers-reduced-motion:reduce){.stage *{scroll-behavior:auto!important}}
+
+/* rc.75: direct rotation previews; model buttons are the accessible alternative. */
+#mill-disc,#tomi-wheel{touch-action:none;cursor:grab;user-select:none;outline:2px solid #d4b97c;outline-offset:3px}#mill-disc{transform:rotate(calc(var(--angle,0deg) + var(--gesture-angle,0deg)))}#tomi-wheel{transform:rotate(calc(var(--rotation,0deg) + var(--gesture-angle,0deg)))}#mill-disc[data-turning=true],#tomi-wheel[data-turning=true]{transition:none;cursor:grabbing;outline-color:#ffe1a5}@media(prefers-reduced-motion:reduce){#mill-disc,#tomi-wheel{transition:none}}
 </style><link rel="stylesheet" href="./learning-path.css"></head><body><main>
 <nav class="nav"><a href="./index.html">← 探検隊にもどる</a><a href="./observe.html">道具の観察室</a></nav>
 <h1>昔の道具を動かそう</h1><p>好きな場所から、道具のひみつを見つけよう。</p><div id="learning-path"></div><div class="gallery-intro"><h2>どこを体験する？</h2><div><p id="gallery-count" role="status">今回の体験：0 / 24</p><p id="comparison-progress">くらべた道具：0 / 24</p></div></div><progress id="gallery-progress" value="0" max="24" aria-label="今回体験した道具の数"></progress><section class="passport-tools" aria-label="今回の体験パスポート"><p id="passport-note" class="passport-note">同じタブで体験と比較を記録するよ。妖怪の記憶とは別の記録です。</p><div class="passport-actions"><button type="button" id="passport-resume" class="primary">次の未体験の道具へ</button><button type="button" id="passport-compare" disabled>比較の続きへ</button><button type="button" id="passport-reset" aria-expanded="false" aria-controls="passport-confirm" disabled>今回の体験・比較をリセット</button></div><div id="passport-confirm" class="passport-confirm" hidden><p>今回の体験と比較の記録だけを消します。妖怪の記憶や設定は消えません。</p><div class="passport-actions"><button type="button" id="passport-confirm-reset">体験・比較だけ消す</button><button type="button" id="passport-cancel-reset">消さない</button></div></div><p id="passport-feedback" class="passport-feedback" role="status" hidden></p></section><div id="chapter-picker" class="chapter-picker" role="group" aria-label="体験する場所"></div><div class="chapter-filter-row"><p id="gallery-filter-label">すべての道具</p><button type="button" id="chapter-all" aria-controls="menu" aria-pressed="true">すべて表示</button></div><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
@@ -756,12 +759,29 @@ function wash(stage,t){
  const end=e=>{if(start?.id===e.pointerId)start=null};for(const event of ["pointerup","pointercancel","lostpointercapture"])board.addEventListener(event,end);draw();
 }
 function mill(stage,t){
- stage.append(node("h3","① 穀物を入れて、上の石を回そう"));const model=node("div",undefined,"mill");model.setAttribute("aria-hidden","true");const grain=node("div",undefined,"grain"),disc=node("div",undefined,"disc"),flour=node("div","粉の受け皿","flour");disc.id="mill-disc";flour.id="mill-flour";model.append(grain,disc,flour);stage.append(model,node("p","上から見た石臼の動きの簡略モデル（実物の構造図ではないよ）","model-label"));
+ stage.append(node("h3","① 穀物を入れて、上の石を回そう"),node("p","石のふちを指で円を描くように動かすか、下のボタンを押してみよう。","direct-hint"));const model=node("div",undefined,"mill");model.setAttribute("aria-hidden","true");const grain=node("div",undefined,"grain"),disc=node("div",undefined,"disc"),flour=node("div","粉の受け皿","flour");disc.id="mill-disc";flour.id="mill-flour";model.append(grain,disc,flour);stage.append(model,node("p","上から見た石臼の動きの簡略モデル（実物の構造図ではないよ）","model-label"));
  let fed=false,turns=0;const progress=node("p","穀物を入れよう","progress-text");progress.id="mill-progress";
  const controls=node("div",undefined,"controls"),feed=button("穀物を入れる","mill-feed",()=>{fed=true;draw();status("次は上の石を回そう。");turn.focus()}),turn=button("上の石を回す","mill-turn",()=>{if(!fed||turns>=3)return;turns++;draw();status(turns===3?"粉ができた！":"上の石と下の石の間ですりつぶしているよ。");if(turns===3){finish(t);focusAfterOperation()}});controls.append(feed,turn);stage.append(progress,controls,node("p","3回は体験用の目安。実際の製粉量や時間を示すものではないよ。","model-label"));
- function draw(){grain.replaceChildren();for(let i=0;i<(fed?6-turns*2:0);i++)grain.append(node("span"));disc.style.setProperty("--angle",turns*120+"deg");flour.dataset.filled=String(turns===3);flour.textContent=turns===3?"粉ができた！":"粉の受け皿";feed.disabled=fed;turn.disabled=!fed||turns>=3;progress.textContent=fed?"上の石を回す体験："+turns+" / 3":"穀物を入れよう"}draw();
+ function draw(){grain.replaceChildren();for(let i=0;i<(fed?6-turns*2:0);i++)grain.append(node("span"));disc.style.setProperty("--angle",turns*120+"deg");flour.dataset.filled=String(turns===3);flour.textContent=turns===3?"粉ができた！":"粉の受け皿";feed.disabled=fed;turn.disabled=!fed||turns>=3;progress.textContent=fed?"上の石を回す体験："+turns+" / 3":"穀物を入れよう"}bindCircularTurn(disc,()=>fed&&turns<3,()=>turn.click());draw();
 }
 
+// Circular drag for a simplified turning model. A continuous gesture counts at most once;
+// cancellation, short arcs and the center of the disc never count. Buttons remain equivalent.
+function bindCircularTurn(element,enabled,commit){
+ let center=null,last=null,arc=0;
+ const reset=()=>{center=null;last=null;arc=0;delete element.dataset.turning;element.style.removeProperty("--gesture-angle")};
+ function sample(g){
+  if(!center)return;
+  const dx=g.x-center.x,dy=g.y-center.y,r=Math.hypot(dx,dy);
+  if(r<center.minRadius){last=null;arc=0;element.style.setProperty("--gesture-angle","0deg");return}
+  const next=Math.atan2(dy,dx)*180/Math.PI;
+  if(last!==null){const delta=((next-last+540)%360)-180;if(Math.abs(delta)>100){arc=0}else arc=Math.max(-120,Math.min(120,arc+delta))}
+  last=next;element.style.setProperty("--gesture-angle",arc+"deg");
+ }
+ bindModelGesture(element,{enabled,start:g=>{
+  const box=element.getBoundingClientRect();center={x:box.left+box.width/2,y:box.top+box.height/2,minRadius:Math.min(box.width,box.height)*.16};arc=0;last=null;element.dataset.turning="true";sample(g);
+ },move:sample,end:g=>{if(g.moved)sample(g);const completed=g.moved&&Math.abs(arc)>=80&&enabled();reset();if(completed)commit()},cancel:reset});
+}
 // A drag is an alternative input, never an additional click. Native clicks and keyboard activation remain intact.
 function bindModelGesture(element,actions){
  let active=null,skipClick=false;
@@ -828,7 +848,7 @@ function abacus(stage,t){
 
 
 function tomi(stage,t){
- stage.append(node("h3","風で分けてみよう"));
+ stage.append(node("h3","風で分けてみよう"),node("p","もみとくずを入れたら、車輪を指で円を描くように動かすか、ボタンで回そう。","direct-hint"));
  const model=node("div",undefined,"mechanism");model.setAttribute("aria-hidden","true");
  const hopper=node("div",undefined,"tomi-hopper"),mix=node("div",undefined,"tomi-mix");hopper.append(node("strong","もみ・くず"),mix);
  const body=node("div",undefined,"tomi-body"),wheel=node("div",undefined,"tomi-wheel"),wind=node("div",undefined,"wind-lane");wheel.id="tomi-wheel";wind.append(node("strong","風 →"),node("p","軽いくずを送る"));body.append(wheel,wind);
@@ -842,7 +862,7 @@ function tomi(stage,t){
  stage.append(progress,controls,node("p","風で分ける考え方を示す簡略モデル。粒の数・風の強さ・回す回数は実測ではないよ。","model-label"));
  function pieces(target,count,cls){target.replaceChildren();for(let i=0;i<count;i++)target.append(node("span",undefined,cls))}
  function draw(){mix.replaceChildren();if(loaded){for(let i=0;i<3-turns;i++)mix.append(node("span",undefined,"kernel"),node("span",undefined,"husk"))}pieces(heavyItems,turns,"kernel");pieces(lightItems,turns,"husk");wheel.style.setProperty("--rotation",turns*180+"deg");wind.dataset.active=String(loaded&&turns>0);load.disabled=loaded;turn.disabled=!loaded||turns>=3;progress.textContent=loaded?"風を起こす体験： "+turns+" / 3　もみ "+turns+" ・ くず "+turns:"もみと軽いくずを入れよう"}
- draw();
+ bindCircularTurn(wheel,()=>loaded&&turns<3,()=>turn.click());draw();
 }
 function gramophone(stage,t){
  stage.append(node("h3","レコードを回してみよう"));

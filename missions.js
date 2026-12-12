@@ -588,6 +588,44 @@ const MISSIONS = [
     "prompt": "形と使い方のつながりを、鍬と背負いかごの両方について説明しよう。"
   }
 ];
+const QUESTS = Object.freeze({
+  "clothes": {
+    "speaker": "wash",
+    "request": "昔の人は、服をきれいにするためにどんな工夫をしていたのかな？ 洗う仕事と、しわをのばす仕事の違いを見つけてほしいな。",
+    "done": "衣服を大切にする工夫を、二つの道具から考えたんだね。説明をだれかに聞いてもらおう！",
+    "name": "ゴシゴシ坊"
+  },
+  "rice": {
+    "speaker": "senba",
+    "request": "稲の穂からもみを取る仕事と、風で分ける仕事。どんな違いがあるか、三つの道具を調べてほしいな。",
+    "done": "脱穀と選別の違いを調べた記録ができたね。お米のくらしの知恵を伝えよう！",
+    "name": "せんば鬼"
+  },
+  "sound": {
+    "speaker": "phone",
+    "request": "声を伝える道具、放送を聞く道具、記録した音を聞く道具。どう違うのか、一緒に調べてみよう。",
+    "done": "声や音を届ける道具の違いをまとめたね。昔と今の音のくらしを話してみよう！",
+    "name": "もしもし丸"
+  },
+  "food": {
+    "speaker": "kama",
+    "request": "食べ物をあたためる道具と、冷やす道具があるぞ。形や熱の伝わり方に注目して調べてみておくれ。",
+    "done": "あたためる工夫と冷やす工夫を説明にしたんじゃな。見つけたことを大切にするのじゃ！",
+    "name": "かまじい"
+  },
+  "school": {
+    "speaker": "slate",
+    "request": "昔の学校では、どうやって文字を書いたり計算したりしていたのかな。二つの道具の働きを調べてみよう。",
+    "done": "学ぶための昔の工夫をまとめたんじゃな。今の学びとくらべて話してみよう！",
+    "name": "せきばん先生"
+  },
+  "field": {
+    "speaker": "hoe",
+    "request": "畑の土をたがやす仕事と、荷物を運ぶ仕事。道具の形がどんな役に立ったのか、見つけてほしいな。",
+    "done": "畑の仕事を助ける二つの工夫をまとめたね。身近な道具にも目を向けてみよう！",
+    "name": "くわ之助"
+  }
+});
 const KEY="tsukumogami:missions:session:v1", MAX_RAW=65536, LIMIT=180;
 const byTool=new Map(TOOLS.map(t=>[t.id,t])), byMission=new Map(MISSIONS.map(m=>[m.id,m]));
 const CHAPTERS=["古民家","農村","夜の学校","昭和の商店街"];
@@ -614,7 +652,7 @@ function createStore(storage){
  function reset(){memory=empty();if(available)try{storage.removeItem(KEY)}catch{available=false}}
  refresh();return {read:()=>normalize(memory),commit,refresh,reset,available:()=>available};
 }
-if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,normalize,createStore,KEY,SOURCES,FIELDS};return}
+if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,QUESTS,normalize,createStore,KEY,SOURCES,FIELDS};return}
 let storage;try{storage=window.sessionStorage}catch{}
 const store=createStore(storage), root=document.getElementById("missions-app"), storageStatus=document.getElementById("mission-storage");
 const query=new URLSearchParams(location.search);
@@ -650,19 +688,57 @@ function renderParts(){
  t.parts.forEach((p,i)=>{const card=n("div",undefined,"m-part-card"),fact=n("p",p.fact,"m-fact");fact.hidden=true;fact.id="part-fact-"+i;const b=button((i+1)+"　"+p.label,()=>{save(d=>{d.parts[t.id]=[...new Set([...(d.parts[t.id]||[]),i])]});refresh()});b.dataset.part=String(i);b.setAttribute("aria-controls",fact.id);buttons.push(b);facts.push(fact);card.append(b,fact);details.append(card)});
  panel.append(count,bar,details,toolLinks(t),link("この道具で地域探究ノートを書く",url("research",t.id),"m-primary"),link(origin?"調べたことをミッションへ持ち帰る →":"総合ミッションへ戻る",backToMission(t.id),origin?"m-primary":"m-link"));root.append(panel);refresh();
 }
+function recoveredSpirits(){
+ try{const raw=localStorage.getItem("tsukumogami:v1");if(!raw||raw.length>262144)return new Set();const value=JSON.parse(raw);
+  return new Set(Array.isArray(value?.collected)?value.collected.filter(id=>byTool.has(id)):[]);
+ }catch{return new Set()}
+}
+function questIdentity(m){
+ const q=QUESTS[m.id],known=!!q&&recoveredSpirits().has(q.speaker);
+ return {q,known,name:known?q.name:"なぞの依頼主"};
+}
+function questPortrait(identity){
+ const p=n("span",undefined,"m-quest-portrait");p.setAttribute("aria-hidden","true");
+ const fallback=n("span","？","m-quest-placeholder");p.append(fallback);
+ if(identity.known){const im=n("img");im.alt="";im.src="./assets/restored-"+identity.q.speaker+".webp";im.decoding="async";im.addEventListener("error",()=>{im.remove();fallback.hidden=false},{once:true});im.addEventListener("load",()=>{fallback.hidden=true},{once:true});p.append(im)}
+ return p;
+}
+function questPanel(m){
+ const panel=n("aside",undefined,"m-quest-panel");panel.id="quest-panel";panel.setAttribute("aria-label","妖怪からの依頼（創作）");
+ const face=n("div",undefined,"m-quest-face"),copy=n("div",undefined,"m-quest-copy"),name=n("strong"),speech=n("p"),stamp=n("p",undefined,"m-quest-stamp");
+ name.id="quest-speaker";speech.id="quest-speech";stamp.id="quest-stamp";copy.append(n("small","妖怪からの依頼・創作"),name,speech,stamp);panel.append(face,copy);
+ let signature="";
+ function draw(finished){
+  const identity=questIdentity(m),key=String(identity.known)+":"+String(finished);if(signature===key)return;signature=key;panel.dataset.known=String(identity.known);panel.dataset.finished=String(finished);face.replaceChildren(questPortrait(identity));
+  name.textContent=identity.name;
+  speech.textContent=finished?(identity.known?identity.q.done:"調べたことを説明にまとめたね。ありがとう！ もっと昔の道具を調べてみよう。"):(identity.known?identity.q.request:"昔のくらしの道具には、どんな工夫がかくれているかな？ いっしょに調べてほしいな。");
+  stamp.textContent=finished?"✓ 依頼の説明をまとめたよ":identity.known?"出会った仲間からの依頼":"妖怪にまだ出会っていなくても、依頼に挑戦できるよ。";
+ }
+ return {panel,draw};
+}
+function questSteps(m){
+ const list=n("ol",undefined,"m-quest-steps");list.setAttribute("aria-label","依頼の進み具合");
+ const steps=[["調べる","#mission-evidence-count"],["くらべる","#mission-compare-heading"],["説明する","#mission-note"]];
+ const marks=steps.map(([label,href],i)=>{const li=n("li"),a=link("",href,"m-quest-step"),mark=n("span",String(i+1),"m-step-mark");mark.setAttribute("aria-hidden","true");a.append(mark,n("strong",label));li.append(a);list.append(li);return {li,a,mark}});
+ function draw(flags){
+  const current=flags.findIndex(v=>!v);
+  marks.forEach(({li,a,mark},i)=>{li.dataset.done=String(flags[i]);mark.textContent=flags[i]?"✓":String(i+1);a.setAttribute("aria-label",steps[i][0]+"："+(flags[i]?"記録あり":i===current?"次のおすすめ":"これから"));if(i===current)a.setAttribute("aria-current","step");else a.removeAttribute("aria-current")});
+ }
+ return {list,draw};
+}
 function missionList(){
  const s=section("ミッションをえらぶ");const grid=n("div",undefined,"m-mission-grid");
- for(const m of MISSIONS){const a=link("",url("mission",m.id,"mission"),"m-card m-mission-card");a.dataset.mission=m.id;const art=n("div",undefined,"m-mission-art");for(const id of m.tools.slice(0,2))art.append(picture(byTool.get(id)));const done=store.read().missions[m.id]?.finished,checked=m.tools.filter(id=>evidence(id).ready).length;const bar=n("progress");bar.max=m.tools.length;bar.value=checked;bar.setAttribute("aria-label",m.title+"で調べた道具");a.append(art,n("strong",m.title),n("small",done?"✓ 説明をまとめた記録あり":m.tools.length+"つの道具をくらべよう"),bar,n("small","調べた道具 "+checked+" / "+m.tools.length));grid.append(a)}
+ for(const m of MISSIONS){const a=link("",url("mission",m.id,"mission"),"m-card m-mission-card");a.dataset.mission=m.id;const art=n("div",undefined,"m-mission-art");for(const id of m.tools.slice(0,2))art.append(picture(byTool.get(id)));const done=store.read().missions[m.id]?.finished,checked=m.tools.filter(id=>evidence(id).ready).length;const bar=n("progress");bar.max=m.tools.length;bar.value=checked;bar.setAttribute("aria-label",m.title+"で調べた道具");const identity=questIdentity(m),tag=n("span",undefined,"m-quest-list-tag");tag.append(questPortrait(identity),n("span",identity.known?identity.name+"からの依頼":"なぞの依頼"));a.append(art,tag,n("strong",m.title),n("small",done?"✓ 説明をまとめた記録あり":m.tools.length+"つの道具をくらべよう"),bar,n("small","調べた道具 "+checked+" / "+m.tools.length));grid.append(a)}
  s.append(grid);return s;
 }
 function renderMission(){
  root.append(n("h1","くらしの工夫ミッション"),n("p","ちがう道具の形や働きをくらべて、自分のことばで工夫を伝えよう。時間制限はありません。"));
  const m=byMission.get(query.get("mission"));
  if(!m){root.append(missionList());return}
- document.body.classList.add("m-mission-detail");const s=section(m.title);s.append(link("← ミッションをえらび直す",url("mission")));const overview=n("p",undefined,"m-count");overview.id="mission-evidence-count";overview.setAttribute("role","status");const bar=n("progress");bar.max=m.tools.length;bar.setAttribute("aria-label","調べた道具の数");s.append(overview,bar);
+ document.body.classList.add("m-mission-detail");const s=section(m.title);s.append(link("← ミッションをえらび直す",url("mission")));const overview=n("p",undefined,"m-count");overview.id="mission-evidence-count";overview.setAttribute("role","status");const bar=n("progress");bar.max=m.tools.length;bar.setAttribute("aria-label","調べた道具の数");const quest=questPanel(m),steps=questSteps(m);s.append(quest.panel,steps.list,overview,bar);
  const step1=n("h3","1　道具を調べる"),grid=n("div",undefined,"m-mission-grid");
  const statuses=[];for(const id of m.tools){const t=byTool.get(id),card=n("article",undefined,"m-evidence-card"),status=n("p",evidenceText(evidence(id)),"m-evidence");status.dataset.evidence=id;statuses.push(status);card.id="mission-tool-"+id;card.tabIndex=-1;card.setAttribute("aria-label",t.name+"の調べた記録");card.append(picture(t),n("h4",t.name),status,link("着目点を発見する",url("parts",id),"m-primary"),link("動かして確かめる",action("hands-on",id)),link("観察室・資料へ",action("observe",id)));grid.append(card)}
- s.append(step1,n("p","それぞれの道具で、着目点の発見・観察・操作のいずれかを一つ試そう。前に取り組んだ記録も使えます。"),grid,n("h3","2　はたらきをくらべる"),n("p",m.question));
+ const compareHeading=n("h3","2　はたらきをくらべる");compareHeading.id="mission-compare-heading";compareHeading.tabIndex=-1;s.append(step1,n("p","それぞれの道具で、着目点の発見・観察・操作のいずれかを一つ試そう。前に取り組んだ記録も使えます。"),grid,compareHeading,n("p",m.question));
  const answers=n("div",undefined,"m-answer-grid"),feedback=n("p",undefined,"m-feedback");feedback.id="mission-feedback";feedback.setAttribute("role","status");
  const notes=n("textarea");notes.id="mission-note";notes.maxLength=LIMIT;notes.rows=5;notes.placeholder="わたしが見つけた工夫は…";const label=n("label",m.prompt);label.htmlFor=notes.id;
  const count=n("p",undefined,"m-note");const status=n("p",undefined,"m-finish-status");status.id="mission-finish-status";status.setAttribute("role","status");
@@ -677,7 +753,7 @@ function renderMission(){
   feedback.textContent=d.claim===null?"":d.claim===m.correct?"✓ "+m.reason:"ちがいをもう一度見つけよう。道具の働きに注目してね。";
   count.textContent=notes.value.length+" / "+LIMIT+"文字";finish.disabled=!ready()||d.finished;
   status.textContent=d.finished?"✓ 説明をまとめたよ！ 内容を自分で見直してみよう。":ready()?"説明を完成にできます。":"各道具の発見・観察・操作、正しい選択、自分の説明がそろうと完成できます。";
-  const checked=m.tools.filter(id=>evidence(id).ready).length;overview.textContent="調べた道具 "+checked+" / "+m.tools.length;bar.value=checked;
+  const checked=m.tools.filter(id=>evidence(id).ready).length;overview.textContent="調べた道具 "+checked+" / "+m.tools.length;bar.value=checked;quest.draw(d.finished);steps.draw([checked===m.tools.length,d.claim===m.correct,d.finished]);
   statuses.forEach((el,i)=>{el.textContent=evidenceText(evidence(m.tools[i]))});printText.textContent=d.note||"（ここに説明を書こう）";
   printEvidence.replaceChildren(...m.tools.map(id=>n("li",byTool.get(id).name+"： "+evidenceText(evidence(id)))));
   printState.textContent=d.finished?"説明をまとめた記録あり":"途中の記録（下書き）";
