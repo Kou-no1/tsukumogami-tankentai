@@ -229,6 +229,20 @@ async function main(){
     for(const direction of ["down","up","down","up"])await click(page,"#wash-"+direction);
     assert.match(await page.locator("#wash-progress").innerText(),/4 \/ 4/);await click(page,"#wash-rinse");assert(await page.locator("#fact").isVisible());
     assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"1");assert.match(await page.locator("#chapter-progress-1").innerText(),/1 \/ 5/);assert(await page.locator("#activity-next").isVisible());
+    // Compare the old and modern tools after the actual wash model completion.
+    assert(await page.locator("#comparison-toggle").isVisible());await click(page,"#comparison-toggle");
+    assert.equal(await page.locator("#activity-compare").getAttribute("data-tool"),"wash");
+    assert.equal(await page.locator("#activity-compare .workshop-compare-pair img").count(),2);
+    assert(await page.locator("#activity-compare .workshop-compare-pair img").evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>i.decode()));return imgs.every(i=>i.naturalWidth>0)}));
+    const washQs=await page.evaluate(()=>comparisonQuestions(byId.get("wash")));
+    const washQ0=page.locator('#activity-compare [data-question="0"]');
+    await washQ0.getByRole("button",{name:washQs[0].answers.find(x=>x!==washQs[0].correct),exact:true}).click();
+    assert.match(await page.locator("#activity-compare-score").innerText(),/0 \/ 2/);
+    await washQ0.getByRole("button",{name:washQs[0].correct,exact:true}).click();
+    await page.locator('#activity-compare [data-question="1"]').getByRole("button",{name:washQs[1].correct,exact:true}).click();
+    assert.match(await page.locator("#activity-compare-score").innerText(),/2 \/ 2/);assert.match(await page.locator("#comparison-progress").innerText(),/1 \/ 24/);
+    assert.deepEqual(await readState(page),before,"comparison does not write exploration data");
+    await click(page,"#comparison-toggle");assert(!(await page.locator("#activity-compare").isVisible()));
     await click(page,"#activity-next");assert.equal(await page.locator("#activity").getAttribute("data-tool"),"kama");assert(!(await page.locator("#activity-follow").isVisible()));
     await click(page,'#menu button[data-tool="wash"]');
     await click(page,"#restart");assert(await page.locator("#wash-rinse").isDisabled());assert(!(await page.locator("#fact").isVisible()));
@@ -326,6 +340,32 @@ async function main(){
     assert(await page.locator("#fact").isVisible());assert.match(await page.locator("#tv-progress").innerText(),/6 \/ 6/);
     assert.equal(await page.locator('#menu button small').filter({hasText:"体験済み"}).count(),24);
     assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"24");
+    // All tool experiences have completed in this same offline page. Verify the new reflection data matches the main game.
+    const mainSource=await fs.readFile(path.join(root,"index.html"),"utf8");
+    const life=JSON.parse(mainSource.match(/const LIFE_COMPARE=Object\.freeze\((\{[^\n]+\})\);/)[1]);
+    const compareRows=await page.evaluate(()=>Object.fromEntries(Object.entries(activityComparisons).map(([id,c])=>[id,[c.same,c.old,c.now]])));
+    assert.deepEqual(compareRows,life);
+    for(const id of Object.keys(life)){
+      await click(page,'#menu button[data-tool="'+id+'"]');assert(await page.locator("#comparison-toggle").isVisible());
+      await click(page,"#comparison-toggle");await fit(page,"comparison "+id);
+      const questions=await page.evaluate(id=>comparisonQuestions(byId.get(id)),id);
+      assert.equal(questions.length,2);
+      assert(await page.locator("#activity-compare .workshop-compare-pair img").evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>i.decode()));return imgs.every(i=>i.naturalWidth>0)}));
+      if(id==="abacus"){for(const key of ["7","add","5","equals"])await click(page,'#activity-compare [data-calc-key="'+key+'"]');assert.equal(await page.locator("#activity-compare [data-calc-result]").innerText(),"12");await click(page,'#activity-compare [data-calc-key="clear"]');assert.equal(await page.locator("#activity-compare [data-calc-result]").innerText(),"0")}
+      for(const [i,q] of questions.entries()){
+        assert.equal(new Set(q.answers).size,3);
+        const correct=page.locator('#activity-compare [data-question="'+i+'"]').getByRole("button",{name:q.correct,exact:true});
+        if(!(await correct.isDisabled()))await correct.click();
+        assert(await correct.isDisabled());
+      }
+      assert.match(await page.locator("#activity-compare-score").innerText(),/2 \/ 2/);
+    }
+    assert.match(await page.locator("#comparison-progress").innerText(),/24 \/ 24/);
+    assert.deepEqual(await readState(page),before,"all 24 comparison reflections preserve exploration data");
+    // Re-enter TV and finish again so the original final-activity checks retain their meaning.
+    await click(page,'#menu button[data-tool="tv"]');await click(page,"#tv-power");
+    for(let i=0;i<3;i++){await click(page,"#tv-channel-"+i);await click(page,"#tv-mono");await click(page,"#tv-observe");await click(page,"#tv-color");await click(page,"#tv-observe")}
+
     assert(!(await page.locator("#activity-next").isVisible()));assert.match(await page.locator("#activity-next-message").innerText(),/全24種類/);
     for(const [chapter,count] of [[1,5],[2,6],[3,6],[4,7]])assert.match(await page.locator("#chapter-progress-"+chapter).innerText(),new RegExp(count+" / "+count));
     assert.equal(await page.locator("#menu button[data-tool]").count(),24);await click(page,"#activity-menu-return");assert(await page.locator('#menu button[data-tool="tv"]').evaluate(b=>document.activeElement===b));

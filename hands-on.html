@@ -350,9 +350,48 @@ main{max-width:1000px}
 .activity-spirit .spirit-memory-link{display:flex;align-items:center;justify-content:center;grid-column:1/-1;text-decoration:none;min-height:48px;padding:8px 12px;border:1px solid #bba177;border-radius:9px;color:#f5e8ce;background:#333b4d;font-weight:bold;text-align:center}
 .activity-spirit[data-complete=true]{border-color:#e2c388;background:#343945}
 @media(max-width:360px){.activity-spirit{grid-template-columns:60px minmax(0,1fr);gap:8px}.spirit-picture{width:60px}.spirit-copy strong{font-size:16px}}
+
+/* rc.61: an optional illustrated reflection after each tool experience. */
+.comparison-gateway{margin:14px 0;display:grid;gap:10px}
+.comparison-gateway>button{min-height:52px;width:100%;text-align:left}
+#activity-compare{border:1px solid #b99b6d;border-radius:12px;background:#202b3f;padding:clamp(10px,2.5vw,18px);min-width:0}
+#activity-compare h3{font-family:serif;font-size:clamp(20px,4vw,26px);margin-bottom:8px}
+.workshop-compare-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.workshop-compare-pair article{min-width:0;padding:10px;border-radius:10px;border:1px solid #c7ad81;background:#f3e6c7;color:#282a2c;overflow-wrap:anywhere}
+.workshop-compare-pair figure{margin:0 0 8px}
+.workshop-compare-pair figure img{display:block;width:100%;height:clamp(100px,20vw,185px);object-fit:contain}
+.workshop-compare-pair strong{display:block;font-size:17px}
+.workshop-compare-pair figcaption{font-weight:bold;text-align:center;margin-top:5px}
+.workshop-compare-pair article p{font-size:15px;line-height:1.6;margin:8px 0 0}
+.workshop-compare-pair .missing{min-height:100px;display:grid;place-items:center;text-align:center;background:#e1d2b7;color:#282a2c}
+.workshop-compare-pair .era-tag{display:block;font-weight:bold;color:#65523b;margin-bottom:6px}
+.workshop-compare-task{padding:10px;border:1px solid #a88b5d;border-radius:9px;margin:12px 0;min-width:0}
+.workshop-compare-task[data-solved=true]{border-color:#a7cdb3}
+.workshop-compare-task h4{font-size:17px;margin:0 0 8px}
+.workshop-compare-options{display:grid;gap:7px}
+.workshop-compare-options button{min-width:0;min-height:48px;text-align:left;line-height:1.55}
+#activity-compare .workshop-compare-options button[data-selected=true]{background:#e5bb77;color:#202428;border-color:#f5d8a4;opacity:1}
+#activity-compare .workshop-compare-options button[data-correct-answer=true]{background:#bad9c5;color:#24372e;border-color:#d7e8db;opacity:1}
+.workshop-compare-feedback{min-height:1.4em;color:#f3dbaf;margin:8px 0 0;font-size:15px}
+#comparison-progress{font-weight:bold;color:#e8d1a9;margin:5px 0 0}
+#activity-compare .calc-model p{color:#273e32}
+#activity-compare .calc-note{font-size:13px}
+#activity-compare .calc-model{margin:10px 0;padding:10px;border:2px solid #87978e;border-radius:12px;background:linear-gradient(145deg,#f6f1e4,#c2c6bb);color:#25332b;box-shadow:0 3px 0 #687c70}
+#activity-compare .calc-display{min-height:68px;padding:8px 10px;margin-bottom:10px;border:2px solid #788a7e;border-radius:8px;background:#cfddbd;color:#20372a;text-align:right}
+#activity-compare .calc-history{display:block;min-height:1.4em;font-size:14px;overflow-wrap:anywhere}
+#activity-compare .calc-result{display:block;font-size:clamp(22px,4vw,32px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25;overflow-wrap:anywhere}
+#activity-compare .calc-keypad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#activity-compare .calc-keypad button{font-size:20px;line-height:1.2;min-height:52px;padding:5px 2px;border-radius:7px;background:#35454c;color:#fff5dd;border:1px solid #142a2f;box-shadow:0 2px 0 #17272b;touch-action:manipulation}
+#activity-compare .calc-keypad button[data-calc-key="clear"]{background:#805b49}
+#activity-compare .calc-keypad button[data-calc-key="equals"]{background:#365d50}
+#activity-compare .calc-keypad button:focus-visible{outline:3px solid #121f23;outline-offset:2px}
+#activity-compare .calc-keypad button:active{transform:translateY(1px);box-shadow:none}
+#activity-compare .calc-model .calc-message{min-height:2.8em;color:#273e32;font-size:15px;line-height:1.5;margin:10px 0 0}
+@media(max-width:560px){.workshop-compare-pair[data-tool=abacus]{grid-template-columns:1fr}.workshop-compare-pair article{padding:7px}.workshop-compare-pair figcaption{font-size:15px}.workshop-compare-pair article p{font-size:14px}.workshop-compare-pair figure img{height:115px}#activity-compare .calc-keypad{gap:6px}}
+
 </style></head><body><main>
 <nav class="nav"><a href="./index.html">← 探検隊にもどる</a><a href="./observe.html">道具の観察室</a></nav>
-<h1>昔の道具を動かそう</h1><p>好きな場所から、道具のひみつを見つけよう。</p><div class="gallery-intro"><h2>どこを体験する？</h2><p id="gallery-count" role="status">このページで体験：0 / 24</p></div><progress id="gallery-progress" value="0" max="24" aria-label="このページで体験した道具の数"></progress><div id="chapter-picker" class="chapter-picker" role="group" aria-label="体験する場所"></div><div class="chapter-filter-row"><p id="gallery-filter-label">すべての道具</p><button type="button" id="chapter-all" aria-controls="menu" aria-pressed="true">すべて表示</button></div><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
+<h1>昔の道具を動かそう</h1><p>好きな場所から、道具のひみつを見つけよう。</p><div class="gallery-intro"><h2>どこを体験する？</h2><div><p id="gallery-count" role="status">このページで体験：0 / 24</p><p id="comparison-progress">くらべた道具：0 / 24</p></div></div><progress id="gallery-progress" value="0" max="24" aria-label="このページで体験した道具の数"></progress><div id="chapter-picker" class="chapter-picker" role="group" aria-label="体験する場所"></div><div class="chapter-filter-row"><p id="gallery-filter-label">すべての道具</p><button type="button" id="chapter-all" aria-controls="menu" aria-pressed="true">すべて表示</button></div><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
 <p class="note">画面内で仕組みを学ぶ簡略モデルです。回数・汚れ・粉の量は実測ではありません。実物の道具は大人と安全に観察しよう。絵は学習用イラストです。</p></main>
 <script>
 "use strict";
@@ -432,6 +471,115 @@ function refreshSpirit(t){
  const route=known?"./index.html?memory="+t.id:"./index.html?explore="+t.id;
  const jump=link(known?"妖怪の記憶を見る":unlocked?"この道具の探索へ":"探索できる場所を見る",route);jump.id="spirit-memory-link";jump.className="spirit-memory-link";host.append(jump);
 }
+
+/* The historical comparison sentences and image labels are mirrored from the main game.
+   The browser test checks every entry against LIFE_COMPARE; no new asset or save key. */
+const activityComparisons=Object.freeze({"kama":{"label":"炊飯器","same":"ごはんを炊くこと","old":"火加減を見守って炊く","now":"電気で炊き、火加減を見守る手間が減る","distractors":["slate","phone"],"order":[0,1]},"wash":{"label":"縦型洗濯機","same":"服の汚れを落とすこと","old":"手で板に服をこすりつける","now":"洗う・すすぐ・脱水を機械が行う","distractors":["mill","radio"],"order":[1,2]},"hibachi":{"label":"電気ストーブ","same":"体を暖めること","old":"灰の上で炭を燃やす","now":"電気ストーブなどでは炭をおこさずに暖められる","distractors":["basket","slate"],"order":[2,0]},"andon":{"label":"LED照明","same":"暗い場所を明るくすること","old":"油皿の芯に火をともす","now":"LED照明などではスイッチで明かりをつけられる","distractors":["wash","senba"],"order":[0,1]},"iron":{"label":"電気アイロン","same":"服のしわをのばすこと","old":"炭で金属の底を熱する","now":"電気で熱し、温度を調整しやすくなった","distractors":["tv","mill"],"order":[1,2]},"senba":{"label":"コンバイン","same":"稲の穂からもみを取ること","old":"稲の穂を長い歯に通す","now":"コンバインなどで刈り取りと脱穀を続けて行える","distractors":["phone","iron"],"order":[2,0]},"tomi":{"label":"穀物選別機","same":"穀物と軽いくずを分けること","old":"ハンドルを回して風を起こす","now":"動力を使う選別機で多くの穀物を処理できる","distractors":["slate","phone"],"order":[0,1]},"mill":{"label":"製粉機","same":"穀物を粉にすること","old":"上下の石の間ですりつぶす","now":"製粉機などで多くの穀物を粉にできる","distractors":["tv","randoseru"],"order":[1,2]},"hoe":{"label":"耕うん機","same":"土をたがやすこと","old":"柄を持ち、刃で土を掘り起こす","now":"広い畑では耕うん機なども使う","distractors":["radio","iron"],"order":[2,0]},"basket":{"label":"軽トラック","same":"農作物や荷物を運ぶこと","old":"かごを背負って歩く","now":"運搬車や軽トラックなども使う","distractors":["andon","tv"],"order":[0,1]},"thresh":{"label":"動力脱穀機","same":"稲の穂からもみを取ること","old":"足でペダルを踏み、歯の付いた胴を回す","now":"動力を使う脱穀機やコンバインなどが使われる","distractors":["brush","icebox"],"order":[1,2]},"slate":{"label":"ノートと鉛筆","same":"文字や計算を練習すること","old":"石板に石筆で書き、消して使う","now":"紙のノートでは書いた記録を残しやすい","distractors":["icebox","hoe"],"order":[2,0]},"abacus":{"label":"電卓","same":"数を表して計算すること","old":"指で玉を動かして計算する","now":"電卓などでは機械に計算を任せやすい","distractors":["wash","tomi"],"order":[0,1]},"brush":{"label":"ペンとインク","same":"文字や絵を書くこと","old":"すずりで墨をすり、筆で書く","now":"作られた墨液や鉛筆・ペンなども使う","distractors":["icebox","tomi"],"order":[1,2]},"randoseru":{"label":"現代のランドセル","same":"学用品を運ぶこと","old":"革のランドセルや風呂敷などを使う","now":"素材や重さ、形の選択肢が増えた","distractors":["radio","iron"],"order":[2,0]},"kendama":{"label":"けん玉（現在の一例）","same":"玉を皿に乗せる技などを楽しむこと","old":"木のけん玉で技に挑戦する","now":"競技用のけん玉なども使われる","distractors":["icebox","brush"],"order":[0,1]},"otedama":{"label":"お手玉（現在の一例）","same":"袋を投げたり受け取ったりして遊ぶこと","old":"布の袋に小豆などを入れて遊ぶ","now":"今も地域や家庭、学校などで受け継がれている","distractors":["hoe","phone"],"order":[1,2]},"phone":{"label":"スマートフォン","same":"離れた人と話すこと","old":"ダイヤルを回して番号を入力する","now":"ボタンや画面で番号を入力できる","distractors":["kama","hoe"],"order":[2,0]},"tv":{"label":"薄型テレビ","same":"映像と音を楽しむこと","old":"明るさの違いで白黒の映像を映す","now":"カラー放送や薄型テレビが普及した","distractors":["wash","hoe"],"order":[0,1]},"gramophone":{"label":"携帯型デジタル音楽プレーヤー","same":"記録された音を聞くこと","old":"レコードのみぞを針でたどり、振動を音にする","now":"電気を使う再生機やデジタル音楽も広まった","distractors":["basket","kama"],"order":[1,2]},"chabudai":{"label":"ダイニングテーブルといす","same":"食事をする場所として使うこと","old":"床や畳に座って低い台を囲む","now":"椅子に座るダイニングテーブルなども普及した","distractors":["abacus","radio"],"order":[2,0]},"icebox":{"label":"電気冷蔵庫","same":"食べ物を冷やすこと","old":"氷を買って補充する","now":"電気冷蔵庫で氷を補充する手間が減った","distractors":["sewing","abacus"],"order":[0,1]},"radio":{"label":"小型ラジオ","same":"音声のニュースや音楽を聞くこと","old":"放送局からの電波を受け取る","now":"インターネットの音声配信なども広まった","distractors":["hoe","wash"],"order":[1,2]},"sewing":{"label":"電動ミシン","same":"布をぬうこと","old":"足でペダルを動かし、針を動かす","now":"電気で動かすミシンなども使う","distractors":["tomi","phone"],"order":[2,0]}});
+const compared=new Map();
+const CALC_OPERATORS=Object.freeze({add:"+",sub:"−",mul:"×",div:"÷"});
+const CALC_KEYS=Object.freeze([["7","7"],["8","8"],["9","9"],["div","÷","わる"],["4","4"],["5","5"],["6","6"],["mul","×","かける"],["1","1"],["2","2"],["3","3"],["sub","−","ひく"],["0","0"],["clear","C","はじめから"],["equals","＝","こたえを見る"],["add","＋","たす"]]);
+const calculatorState=new WeakMap();
+function freshCalculator(){return {input:"0",left:null,op:null,waiting:false,finished:false,error:false,history:"",message:"7 ＋ 5 ＝ を試してみよう。"}}
+function calculatorStep(previous,key){
+ const s={...previous};
+ if(key==="clear")return freshCalculator();
+ if(!CALC_KEYS.some(k=>k[0]===key))return s;
+ if(/^[0-9]$/.test(key)){
+  if(s.error||s.finished){Object.assign(s,freshCalculator());}
+  const next=s.waiting||s.input==="0"?key:s.input+key;
+  if(next.length>6)return {...s,message:"入力は6けたまでだよ。Cでやり直せるよ。"};
+  return {...s,input:next,waiting:false,message:s.op?"＝ を押すと答えが出るよ。":"数字を入れたよ。計算の記号を選ぼう。"};
+ }
+ if(Object.prototype.hasOwnProperty.call(CALC_OPERATORS,key)){
+  if(s.error)return {...s,message:"Cを押してはじめから試そう。"};
+  if(s.op&&!s.waiting)return {...s,message:"まず ＝ で答えを確かめよう。"};
+  const left=Number(s.input);
+  return {...s,left,op:key,waiting:true,finished:false,history:s.input+" "+CALC_OPERATORS[key],message:"次の数を入れよう。"};
+ }
+ if(key!=="equals"||s.error)return s;
+ if(!s.op||s.waiting)return {...s,message:"数字と計算の記号を入れてから ＝ を押そう。"};
+ const right=Number(s.input),a=s.left;
+ const history=String(a)+" "+CALC_OPERATORS[s.op]+" "+s.input+" ＝";
+ if(s.op==="div"&&right===0)return {...freshCalculator(),input:"計算できない",history,error:true,message:"0でわることはできないよ。Cを押してやり直そう。"};
+ const value=s.op==="add"?a+right:s.op==="sub"?a-right:s.op==="mul"?a*right:a/right;
+ if(!Number.isFinite(value)||Math.abs(value)>999999999999)return {...freshCalculator(),input:"けたが多い",history,error:true,message:"答えが大きすぎるよ。Cでやり直そう。"};
+ const rounded=Number(value.toFixed(6)),approx=rounded!==value;
+ return {...freshCalculator(),input:String(rounded),finished:true,history:history+(approx?" 約":""),message:approx?"小数第6位までの近い値を表示したよ。":"答えが出たよ。そろばんと同じように数の計算ができるね。"};
+}
+function calculatorModel(){
+ return '<div class="calc-model" data-calc-model aria-label="電卓の操作模型"><div class="calc-display"><span class="calc-history" data-calc-history aria-hidden="true">　</span><output class="calc-result" data-calc-result aria-label="表示された数" aria-live="polite">0</output></div><div class="calc-keypad" role="group" aria-label="電卓のキー">'+CALC_KEYS.map(([key,label,spoken])=>'<button type="button" data-calc-key="'+key+'" aria-label="'+(spoken||label)+'">'+label+'</button>').join("")+'</div><p class="calc-message" data-calc-message role="status">7 ＋ 5 ＝ を試してみよう。</p></div><p class="calc-note">操作模型：電卓のキーで1つの計算を試せるよ。実物の機種とは異なります。入力・答えは保存も送信もしません。</p>';
+}
+
+function compareProgress(){
+ const n=Array.from(compared.values()).filter(s=>s.size===2).length;
+ el("comparison-progress").textContent="くらべた道具："+n+" / "+ordered.length;
+}
+function comparisonQuestions(t){
+ const c=activityComparisons[t.id];
+ return ["same","now"].map((key,i)=>{
+  const answers=c.distractors.map(id=>activityComparisons[id][key]);answers.splice(c.order[i],0,c[key]);
+  return {key,question:i===0?"昔も今も、何のために使う道具かな？":"今の道具の例や受け継がれ方はどれかな？",correct:c[key],answers};
+ });
+}
+function comparisonFigure(t,era,c){
+ const article=node("article"),label=era==="old"?"昔の道具":"今の道具の例";
+ article.append(node("span",label,"era-tag"));
+ if(era==="now"&&t.id==="abacus"){
+  const holder=node("div");holder.innerHTML=calculatorModel();const model=holder.querySelector("[data-calc-model]");
+  for(const b of model.querySelectorAll("[data-calc-key]"))b.addEventListener("click",()=>{
+   const s=calculatorStep(calculatorState.get(model)||freshCalculator(),b.dataset.calcKey);calculatorState.set(model,s);
+   model.querySelector("[data-calc-result]").textContent=s.input;
+   model.querySelector("[data-calc-history]").textContent=s.history||"　";
+   model.querySelector("[data-calc-message]").textContent=s.message;
+  });
+  article.append(node("strong",c.label),holder);
+ }else{
+  const f=node("figure"),im=node("img"),name=era==="old"?t.name:c.label;
+  im.alt=name+"の学習用イラスト";im.decoding="async";
+  im.addEventListener("error",()=>im.replaceWith(node("span","画像がなくても説明でくらべられるよ。","missing")),{once:true});
+  im.src="./assets/"+(era==="old"?"tool-":"modern-")+t.id+".webp";
+  f.append(im,node("figcaption",name));article.append(f);
+ }
+ article.append(node("p",era==="old"?c.old:c.now));
+ return article;
+}
+function buildComparison(t,host){
+ const c=activityComparisons[t.id];if(!c)return;
+ host.dataset.tool=t.id;host.replaceChildren();
+ const heading=node("h3","昔と今をくらべよう");heading.id="activity-compare-heading";heading.tabIndex=-1;
+ host.append(heading,node("p","二つの道具の役割や工夫を見つけよう。"));
+ const pair=node("div",undefined,"workshop-compare-pair");pair.dataset.tool=t.id;pair.append(comparisonFigure(t,"old",c),comparisonFigure(t,"now",c));host.append(pair);
+ host.append(node("p","絵は学習用の一例。昔の道具も今なお使われることがあるよ。地域や家庭によって使う道具は違うよ。","note"));
+ const answers=compared.get(t.id)||new Set(),tasks=[];
+ const result=node("p","", "progress-text");result.id="activity-compare-score";result.setAttribute("role","status");
+ function score(){result.textContent="できた数："+answers.size+" / 2"+(answers.size===2?"　✓ くらべるミッション完了！":"");compareProgress()}
+ for(const [i,q] of comparisonQuestions(t).entries()){
+  const task=node("section",undefined,"workshop-compare-task");task.dataset.question=String(i);
+  const title=node("h4",(i+1)+"　"+q.question),options=node("div",undefined,"workshop-compare-options"),feedback=node("p","","workshop-compare-feedback");
+  feedback.setAttribute("role","status");options.setAttribute("role","group");options.setAttribute("aria-label",q.question);const btns=[];
+  function draw(){const solved=answers.has(i);task.dataset.solved=String(solved);for(const b of btns){b.disabled=solved;b.dataset.correctAnswer=String(solved&&b.textContent===q.correct);b.setAttribute("aria-pressed",String(solved&&b.textContent===q.correct||!solved&&b.dataset.selected==="true"))}if(solved)feedback.textContent=i===0?"✓ 昔も今も、同じ役割があるね。":"✓ 今の道具や受け継がれ方の工夫を見つけたね。"}
+  for(const text of q.answers){const b=button(text,null,()=>{
+   if(answers.has(i))return;
+   for(const x of btns)x.dataset.selected=String(x===b);
+   if(text===q.correct){answers.add(i);compared.set(t.id,answers);draw();score();const next=tasks.find(x=>x.dataset.solved!=="true");(next?.querySelector("button:not(:disabled)")||el("activity-next")&&!el("activity-next").hidden&&el("activity-next")||el("comparison-toggle"))?.focus({preventScroll:true})}
+   else{feedback.textContent="もう一度、上の道具の説明をくらべてみよう。";draw()}
+  });btns.push(b);options.append(b)}
+  task.append(title,options,feedback);tasks.push(task);host.append(task);draw();
+ }
+ host.append(result);score();
+}
+function comparisonGateway(t){
+ const shell=node("section",undefined,"comparison-gateway");shell.id="comparison-gateway";shell.hidden=!completed.has(t.id);
+ const host=node("section");host.id="activity-compare";host.hidden=true;host.setAttribute("aria-labelledby","activity-compare-heading");
+ const toggle=button("昔と今をくらべる →","comparison-toggle",()=>{
+  if(!completed.has(t.id))return;
+  if(!host.dataset.tool)buildComparison(t,host);
+  host.hidden=!host.hidden;toggle.setAttribute("aria-expanded",String(!host.hidden));
+  toggle.textContent=host.hidden?"昔と今をくらべる →":"昔と今の比較を閉じる";
+  if(!host.hidden){const h=host.querySelector("h3");h.focus({preventScroll:true});h.scrollIntoView({block:"start",behavior:"instant"})}
+ });toggle.className="primary";toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-controls",host.id);shell.append(toggle,host);return shell;
+}
+
 function nextTool(t){
  const g=galleryFor(t.id),same=g.ids.map(id=>byId.get(id)).filter(x=>!completed.has(x.id));
  return same[0]||ordered.find(x=>!completed.has(x.id))||null;
@@ -440,7 +588,7 @@ function finish(t){
  completed.add(t.id);updateMenu();const fact=el("fact");fact.hidden=false;fact.textContent="✓ 工夫を発見！ "+t.fact;
  const next=nextTool(t),follow=el("activity-follow"),b=el("activity-next");follow.hidden=false;
  el("activity-next-message").textContent=next?"次の道具にも挑戦しよう。":"全24種類を体験したね！ 気になった道具をもう一度調べよう。";
- b.hidden=!next;if(next)b.textContent="次の体験： "+next.name+" →";refreshSpirit(t);
+ b.hidden=!next;if(next)b.textContent="次の体験： "+next.name+" →";el("comparison-gateway").hidden=false;refreshSpirit(t);
 }
 function updateMenu(){
  for(const b of el("menu").querySelectorAll("button[data-tool]")){const t=byId.get(b.dataset.tool),ok=completed.has(t.id);b.dataset.complete=String(ok);b.setAttribute("aria-pressed",String(t.id===selected.id));b.querySelector("small").textContent=ok?"✓ 体験済み":t.action}
@@ -824,7 +972,7 @@ function render(){
  const f=node("figure");f.append(img(t),node("figcaption",t.name));const intro=node("div",undefined,"paper");intro.append(node("h3",t.action),node("p",t.intro));const exhibit=node("div",undefined,"activity-intro");exhibit.append(f,intro);const spirit=node("aside",undefined,"activity-spirit");spirit.id="activity-spirit";spirit.setAttribute("aria-label","妖怪の案内");a.append(node("p",g.name+"の体験","activity-chapter"),head,exhibit,spirit);
  const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;
  const follow=node("div",undefined,"activity-follow");follow.id="activity-follow";follow.hidden=true;const message=node("p","");message.id="activity-next-message";const next=button("次の体験","activity-next",()=>{const n=nextTool(t);if(n)choose(n)});next.className="primary";follow.append(message,next);
- const restart=button("もう一度","restart",()=>{render();focusActivity()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,follow,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone,senba,thresh,icebox,kama,andon,hibachi,iron,hoe,basket,brush,chabudai,radio,randoseru,kendama,otedama,tv})[t.id](stage,t);refreshSpirit(t);
+ const restart=button("もう一度","restart",()=>{render();focusActivity()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,comparisonGateway(t),follow,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone,senba,thresh,icebox,kama,andon,hibachi,iron,hoe,basket,brush,chabudai,radio,randoseru,kendama,otedama,tv})[t.id](stage,t);refreshSpirit(t);
 }
 render();updateMenu();if(byId.has(initialTool))requestAnimationFrame(focusActivity);
 window.addEventListener("storage",e=>{if(e.key===null||e.key==="tsukumogami:v1")refreshSpirit(selected)});
