@@ -629,6 +629,9 @@ const QUESTS = Object.freeze({
 // rc.76–77: illustrated clues and fictional conversations. These activities never write a save key.
 const MYSTERIES=Object.freeze([["kama",["hibachi","kama","icebox"],"ごはんを炊くとき、かまどにのせて使ったのはどれ？","ふちの丸いつばに注目しよう。"],["wash",["wash","iron","slate"],"水や石けんで衣服をこすって洗う道具はどれ？","板の表面にギザギザがあるよ。"],["hibachi",["andon","chabudai","hibachi"],"灰と炭を使って暖をとる道具はどれ？","灰を入れる器に注目しよう。"],["andon",["iron","andon","radio"],"油皿の火を紙で囲んで、部屋を明るくした道具はどれ？","紙の覆いがあるよ。"],["iron",["icebox","sewing","iron"],"熱くした平らな底で衣服のしわをのばした道具はどれ？","炭を入れられる金属の道具だよ。"],["senba",["senba","tomi","basket"],"並んだ歯の間に稲の穂を通して、もみを落とす道具はどれ？","長い歯に注目しよう。"],["tomi",["mill","tomi","hoe"],"風を起こして軽いくずなどを分ける道具はどれ？","ハンドルで風を起こすよ。"],["mill",["hoe","senba","mill"],"上下の石の間で穀物をすりつぶして粉にする道具はどれ？","重なった丸い石を回すよ。"],["hoe",["tomi","hoe","thresh"],"柄の先の刃で土を掘り起こしたり草を取ったりするのはどれ？","長い柄と刃に注目しよう。"],["basket",["basket","randoseru","chabudai"],"編んだかごを背負って、農作物や薪などを運ぶ道具はどれ？","肩ひもと編んだ部分があるよ。"],["thresh",["senba","mill","thresh"],"足の動きで歯の付いた胴を回し、穂からもみを落とす道具はどれ？","足踏み板に注目しよう。"],["slate",["brush","slate","wash"],"石筆で文字を書き、消して繰り返し使えた学習道具はどれ？","平らな石の板があるよ。"],["abacus",["abacus","slate","phone"],"棒に通した玉を動かして数を表す道具はどれ？","玉の位置が数を表すよ。"],["brush",["slate","abacus","brush"],"水で墨をすって、文字や絵を書くための道具の組み合わせはどれ？","筆と石のくぼみに注目しよう。"],["randoseru",["basket","randoseru","otedama"],"教科書などを入れて背負う学校のかばんはどれ？","ふたと肩ひもがあるよ。"],["kendama",["kendama","abacus","otedama"],"ひもでつながった玉を皿に乗せる遊び道具はどれ？","皿とけん先があるよ。"],["otedama",["kendama","brush","otedama"],"粒を入れた小さな布の袋を投げたり受け取ったりする遊び道具はどれ？","布の袋に注目しよう。"],["phone",["radio","phone","tv"],"離れた相手と声をやり取りするために、ダイヤルを回して使った道具はどれ？","受話器と数字の穴があるよ。"],["tv",["tv","gramophone","radio"],"放送の映像を白・黒・灰色などの明るさの違いで映した道具はどれ？","映像が映る画面に注目しよう。"],["gramophone",["phone","tv","gramophone"],"レコードのみぞを針でたどり、記録された音を聞く道具はどれ？","回るレコードと針があるよ。"],["chabudai",["icebox","chabudai","kama"],"床や畳に座って食事をするときに使う低い食卓はどれ？","折りたたみ式の脚を持つものもあるよ。"],["icebox",["icebox","hibachi","kama"],"氷の力で食べ物を冷やした道具はどれ？","氷と食べ物を入れる場所があるよ。"],["radio",["gramophone","tv","radio"],"放送局からの電波を受信して、音声の放送を聞く道具はどれ？","選局の目盛りやスピーカーに注目しよう。"],["sewing",["thresh","sewing","iron"],"足でペダルを動かし、針を動かして布をぬう道具はどれ？","糸や針、足踏み板があるよ。"]].map(([answer,choices,clue,hint])=>Object.freeze({answer,choices:Object.freeze(choices),clue,hint})));
 const STORIES=Object.freeze({"clothes":{"prompt":"「衣服を大切にする工夫を、今のくらしにも見つけられるかな？」","choices":["洗うときの工夫を考える","しわをのばすときの工夫を考える"],"replies":["汚れを落とす仕事は今もあるね。水の使い方や洗う動きに目を向けてみよう。","しわをのばす仕事も続いているね。平らな底や熱の使い方をくらべてみよう。"]},"rice":{"prompt":"「お米のための道具は、どうしていくつもあるのかな？」","choices":["穂からもみを取る仕事","軽いくずなどを分ける仕事"],"replies":["同じ脱穀でも、千歯こきと足踏み脱穀機では力の使い方がちがうね。","唐箕は風を使う工夫があるよ。脱穀の仕事とは何がちがうか見てみよう。"]},"sound":{"prompt":"「音が聞こえる道具でも、みんな同じ仕事をしているのかな？」","choices":["相手と話す道具を考える","放送や記録された音を考える"],"replies":["電話では声をやり取りするね。相手と話すための工夫を見てみよう。","ラジオは放送、蓄音機は記録された音。どうやって聞くかをくらべよう。"]},"food":{"prompt":"「食べ物をあたためることと冷やすこと。どんな工夫があるかな？」","choices":["熱を伝える工夫","氷で冷やす工夫"],"replies":["羽釜が熱を受け取る仕組みを調べよう。実物の火は使わなくて大丈夫だよ。","氷冷蔵庫の氷の場所と食べ物の棚に注目してみよう。"]},"school":{"prompt":"「昔の学校では、何度も書いたり計算したりする工夫があったんだよ。」","choices":["文字を書いて消す","玉を動かして数を表す"],"replies":["石板は書いて消すことができたね。どんな材料が使われたかを見よう。","そろばんは玉の位置で数を表すね。今も使われる道具だよ。"]},"field":{"prompt":"「畑で働くとき、道具の形はどんな仕事に役立つのかな？」","choices":["土を動かす仕事","荷物を運ぶ仕事"],"replies":["鍬の柄と刃にはそれぞれ役割があるね。形と仕事のつながりを見つけよう。","背負いかごの肩ひもと容器に注目しよう。人の体と道具の関係を考えてみよう。"]}});
+// Optional additional rooms: unlocks are derived, no new save fields.
+const CHAMBERS=Object.freeze([{"id":"clothes-room","chapter":1,"title":"布の記憶の小部屋","scene":"map","tools":["wash","iron"],"powers":["ぴかぴか泡","熱の見ぬき"],"first":0,"clue":"古い布に汚れが残っている。汚れを落とす工夫につながる力はどっち？","question":"洗濯板を使うときに役立つのは、どの形の工夫？","options":["板のギザギザ","ダイヤルの穴","そろばんの玉"],"correct":0,"explanation":"ギザギザの板に布をこすって汚れを落とす。衣服を整えるもう一つの道具が炭火アイロンだよ。"},{"id":"wind-room","chapter":2,"title":"風の記憶の小部屋","scene":"map-farm","tools":["senba","tomi"],"powers":["稲穂の記憶","風のしるべ"],"first":1,"clue":"もみと軽いくずが混ざっている。分ける仕組みを考えるために、どの力を使う？","question":"唐箕で軽いくずなどを分けるために利用するものは？","options":["火の熱","風","氷の冷たさ"],"correct":1,"explanation":"唐箕はハンドルで風を起こして、もみなどと軽いくずを分ける。千歯こきは穂からもみを落とす別の仕事をするよ。"},{"id":"number-room","chapter":3,"title":"数の記憶の小部屋","scene":"map-school","tools":["slate","abacus"],"powers":["白い文字の記憶","数のひらめき"],"first":1,"clue":"数を位ごとに表したい。玉を動かす工夫を思い出せる力はどっち？","question":"そろばんで玉を動かすとき、数を表すために大切なのは？","options":["玉の色だけ","板の大きさだけ","玉の位置と位"],"correct":2,"explanation":"そろばんは玉の位置と位で数を表す。石板では文字や計算を書いて消す工夫があったね。"},{"id":"voice-room","chapter":4,"title":"声の記憶の小部屋","scene":"map-town","tools":["phone","radio"],"powers":["つながる声","電波のしるべ"],"first":0,"clue":"遠くにいる相手と声をやり取りしたい。どの力が役立つかな？","question":"黒電話とラジオの違いとして正しいのは？","options":["どちらも記録した音だけを聞く","黒電話は会話、ラジオは放送を聞く","どちらも映像を見る"],"correct":1,"explanation":"黒電話は声をやり取りし、ラジオは放送を受信して音を聞く。どちらも離れた場所とつながる工夫だけれど、役割が違うね。"}].map(c=>Object.freeze(c)));
+function chamberReady(room,found){return room.tools.every(id=>found.has(id))}
 const KEY="tsukumogami:missions:session:v1", MAX_RAW=65536, LIMIT=180;
 const byTool=new Map(TOOLS.map(t=>[t.id,t])), byMission=new Map(MISSIONS.map(m=>[m.id,m]));
 const CHAPTERS=["古民家","農村","夜の学校","昭和の商店街"];
@@ -665,11 +668,11 @@ function nextMissionStep(m,record,readEvidence){
  if(!record.note.trim())return {kind:"explain"};
  return {kind:"finish"};
 }
-if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,QUESTS,MYSTERIES,STORIES,mysteryQuestions,normalize,createStore,KEY,SOURCES,FIELDS,nextMissionStep};return}
+if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,QUESTS,MYSTERIES,STORIES,CHAMBERS,chamberReady,mysteryQuestions,normalize,createStore,KEY,SOURCES,FIELDS,nextMissionStep};return}
 let storage;try{storage=window.sessionStorage}catch{}
 const store=createStore(storage), root=document.getElementById("missions-app"), storageStatus=document.getElementById("mission-storage");
 const query=new URLSearchParams(location.search);
-const mode=["parts","research","teacher","mystery","stories","showcase"].includes(query.get("mode"))?query.get("mode"):"mission";
+const mode=["parts","research","teacher","mystery","stories","showcase","chambers","afterstory","sample"].includes(query.get("mode"))?query.get("mode"):"mission";
 const course=["first-tools","grade3-life-tools","tool-research"].includes(query.get("course"))?query.get("course"):"";
 const n=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
 const section=(title,cls="m-panel")=>{const s=n("section",undefined,cls);s.append(n("h2",title));return s};
@@ -701,11 +704,14 @@ function renderParts(){
  t.parts.forEach((p,i)=>{const card=n("div",undefined,"m-part-card"),fact=n("p",p.fact,"m-fact");fact.hidden=true;fact.id="part-fact-"+i;const b=button((i+1)+"　"+p.label,()=>{save(d=>{d.parts[t.id]=[...new Set([...(d.parts[t.id]||[]),i])]});refresh()});b.dataset.part=String(i);b.setAttribute("aria-controls",fact.id);buttons.push(b);facts.push(fact);card.append(b,fact);details.append(card)});
  panel.append(count,bar,details,toolLinks(t),link("この道具で地域探究ノートを書く",url("research",t.id),"m-primary"),link(origin?"調べたことをミッションへ持ち帰る →":"総合ミッションへ戻る",backToMission(t.id),origin?"m-primary":"m-link"));root.append(panel);refresh();
 }
-function recoveredSpirits(){
- try{const raw=localStorage.getItem("tsukumogami:v1");if(!raw||raw.length>262144)return new Set();const value=JSON.parse(raw);
-  return new Set(Array.isArray(value?.collected)?value.collected.filter(id=>byTool.has(id)):[]);
- }catch{return new Set()}
+function adventureSnapshot(){
+ const empty={found:new Set(),festival:false};try{const raw=localStorage.getItem("tsukumogami:v1");if(!raw||raw.length>262144)return empty;const value=JSON.parse(raw);
+  const found=new Set(Array.isArray(value?.collected)?value.collected.filter(id=>byTool.has(id)):[]);
+  const reflections=Array.isArray(value?.festivalReflections)?value.festivalReflections:[];
+  return {found,festival:found.size===TOOLS.length&&value.festivalComplete===true&&[1,2,3,4].every(id=>reflections.includes(id))};
+ }catch{return empty}
 }
+function recoveredSpirits(){return adventureSnapshot().found}
 function questIdentity(m){
  const q=QUESTS[m.id],known=!!q&&recoveredSpirits().has(q.speaker);
  return {q,known,name:known?q.name:"なぞの依頼主"};
@@ -781,7 +787,50 @@ function renderShowcase(){
  function draw(){grid.replaceChildren();const list=TOOLS.filter(t=>showcaseFilter==="all"||(showcaseFilter==="ready"?evidence(t.id).ready:!evidence(t.id).ready));count.textContent=list.length+"件の道具";filterButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.shelfFilter===showcaseFilter)));for(const t of list){const a=link("",url("parts",t.id),"m-card");a.dataset.showcaseTool=t.id;a.append(picture(t),n("strong",t.name),n("small",evidenceText(evidence(t.id))),n("small",CHAPTERS[t.chapter-1]));grid.append(a)}if(!list.length)grid.append(n("p","この条件の道具はありません。"))}
  [["all","すべて"],["ready","調べた道具"],["todo","これから調べる"]].forEach(([id,label])=>{const b=button(label,()=>{showcaseFilter=id;draw()});b.dataset.shelfFilter=id;filterButtons.push(b);filters.append(b)});shelf.append(filters,count,grid);root.append(shelf);draw();
 }
-function workshopEntries(){const s=section("もっと探検する","m-panel m-no-print"),grid=n("div",undefined,"m-mission-grid");for(const [mode,title,description,id] of [["mystery","道具のなぞとき","絵とヒントで道具を見つけよう。","abacus"],["stories","妖怪たちの小さなお話","創作の会話から調べたいことを考えよう。","kama"],["showcase","わたしの小さな博物館","調査の記録と作品を見直そう。","wash"]]){const a=link("",url(mode),"m-card");a.append(picture(byTool.get(id)),n("strong",title),n("small",description));grid.append(a)}s.append(grid);return s}
+// Additional fictional rooms are page-only and do not change the original adventure.
+const chamberProgress=new Map();
+function chapterPicture(c){const fig=n("figure",undefined,"m-chamber-art"),im=n("img");im.alt="";im.src="./assets/"+c.scene+".webp";im.decoding="async";im.addEventListener("error",()=>{fig.classList.add("m-chamber-missing");im.hidden=true},{once:true});fig.append(im);return fig}
+function renderChambers(){
+ root.append(n("h1","仲間の力・記憶の小部屋"),n("p","出会った仲間の力を使って、四つの小部屋のなぞを解こう。通常の探索や完全収集とは別の、創作の追加冒険です。ページを読み直すと、この小部屋の進み具合は最初からになります。"));
+ const found=recoveredSpirits(),room=CHAMBERS.find(c=>c.id===query.get("room"));
+ if(!room){const panel=section("小部屋をえらぶ"),grid=n("div",undefined,"m-mission-grid");for(const c of CHAMBERS){const ready=chamberReady(c,found),a=link("",url("chambers",c.id,"room"),"m-card");a.dataset.chamber=c.id;a.dataset.unlocked=String(ready);a.append(chapterPicture(c),n("strong",ready?c.title:"なぞの小部屋"),n("small",CHAPTERS[c.chapter-1]),n("small",ready?"仲間がそろったよ →":"この章の必要な仲間を探そう"));grid.append(a)}panel.append(grid,link("元の冒険へ戻る","./index.html","m-primary"));root.append(panel);return}
+ const panel=section(chamberReady(room,found)?room.title:"まだ開いていない小部屋");panel.append(link("← 小部屋をえらび直す","./missions.html?mode=chambers"+(course?"&course="+encodeURIComponent(course):"")));
+ if(!chamberReady(room,found)){panel.append(chapterPicture(room),n("p","この小部屋には、必要な仲間との出会いがまだ足りません。冒険で道具の記憶を取りもどそう。"),link("元の冒険へ戻る","./index.html","m-primary"));root.append(panel);return}
+ panel.append(chapterPicture(room));const task=n("div",undefined,"m-chamber-task");panel.append(task);root.append(panel);let stage=chamberProgress.get(room.id)||0;
+ function draw(focus=false){task.replaceChildren();const title=n("h3",stage===2?"✓ 小部屋の記憶を見つけたよ！":stage===0?"1　仲間の力を選ぶ":"2　道具の工夫を考える");title.id="chamber-stage";title.tabIndex=-1;task.append(title);const meter=n("progress");meter.max=2;meter.value=stage;meter.setAttribute("aria-label","小部屋で解いた段階");task.append(meter);
+  if(stage===2){task.append(n("p",room.explanation),n("p","この小部屋のなぞときはページ内の達成です。妖怪や学習の記録は増えません。","m-note"),link("道具を動かして確かめる",action("hands-on",room.tools[room.first]),"m-primary"),link("ほかの小部屋へ","./missions.html?mode=chambers"),button("もう一度",()=>{stage=0;chamberProgress.set(room.id,0);draw(true)}));if(focus)title.focus();return}
+  const feedback=n("p",undefined,"m-feedback");feedback.id="chamber-feedback";feedback.setAttribute("role","status");const grid=n("div",undefined,"m-answer-grid");
+  const expectedStage=stage;const answer=i=>{if(stage!==expectedStage)return;if(i!==(stage===0?room.first:room.correct)){feedback.textContent="もう一度考えよう。道具がどんな仕事をするか思い出してね。";return}stage++;chamberProgress.set(room.id,stage);draw(true)};
+  task.append(n("p",stage===0?room.clue:room.question,"m-mystery-clue"),grid,feedback);
+  if(stage===0){room.tools.forEach((id,i)=>{const b=button("",()=>answer(i),"m-card m-chamber-power");b.dataset.chamberChoice=String(i);b.append(questPortrait({known:true,q:{speaker:id}}),n("strong",room.powers[i]),n("small",byTool.get(id).name+"の仲間の力"));grid.append(b)})}
+  else room.options.forEach((label,i)=>{const b=button(label,()=>answer(i));b.dataset.chamberChoice=String(i);grid.append(b)});
+  if(focus)title.focus()
+ }
+ draw();
+}
+function renderAfterstory(){
+ root.append(n("h1","祭りのあとに届いた手紙"),n("p","終章のあとに楽しむ創作のお話。道具の記憶を今のくらしへつなげよう。"));
+ const snap=adventureSnapshot(),panel=section(snap.festival?"四つの章から届いた手紙":"記憶の祭りのあとで");
+ if(!snap.festival){panel.append(n("p","四つの章を探検し、記憶の祭りを終えると手紙が読めるよ。"),link("元の冒険へ戻る","./index.html","m-primary"));root.append(panel);return}
+ const letters=[["clothes","古民家から","服をきれいにする仕事には、今もいろいろな工夫があるよ。家の中で同じ仕事をする道具を見つけてね。"],["rice","農村から","穂からもみを取る仕事、分ける仕事、運ぶ仕事。ごはんの前にはたくさんの工夫がつながっているよ。"],["school","学校から","書いたり計算したりする方法は変わっても、考えたことを表す工夫は続いているよ。"],["sound","商店街から","声や音を届ける道具は、今も形を変えてくらしの中にいるよ。どんな違いがあるか探してみてね。"]];
+ const grid=n("div",undefined,"m-mission-grid");for(const [id,title,text] of letters){const m=byMission.get(id),identity=questIdentity(m),card=n("article",undefined,"m-card m-letter");card.dataset.afterstory=id;card.append(questPortrait(identity),n("h3",title),n("p",identity.name+"からの創作の手紙"),n("p",text),link("このテーマを調べる",url("mission",id,"mission"),"m-primary"));grid.append(card)}panel.append(grid,link("記憶の小部屋へ",url("chambers")),link("作品を博物館で見直す",url("showcase")));root.append(panel);
+}
+function renderSample(){
+ document.body.classList.add("m-teacher-mode");root.append(n("h1","授業・家庭教材の見本（試作）"),n("p","販売中の商品ではありません。授業や家庭での使い方を確認するための印刷見本です。無料教材は従来どおり使えます。"));
+ const controls=n("div",undefined,"m-actions m-no-print");controls.append(button("A4で3枚を印刷する",()=>window.print(),"m-primary"),link("先生・保護者向けへ",url("teacher")),link("衣服のミッションへ",url("mission","clothes","mission")));root.append(controls);
+ const pack=n("div",undefined,"m-teacher-pack m-sample-pack"),p1=section("1　先生用｜衣服の工夫を考える授業","m-print-sheet"),p2=section("2　児童用｜道具の調査カード","m-print-sheet"),p3=section("3　家庭用｜くらしの小さな聞き取り","m-print-sheet");
+ function pair(parent){const row=n("div",undefined,"m-sample-pair");for(const id of ["wash","iron"]){const t=byTool.get(id),cell=n("div",undefined,"m-sample-tool");cell.append(picture(t),n("strong",t.name));row.append(cell)}parent.append(row)}
+ function lines(parent,title){parent.append(n("h3",title),n("div",undefined,"m-writing-lines"))}
+ p1.append(n("p","まなびたね ｜ つくもがみ探検隊　授業支援見本"),n("p","小3社会「市の様子の移り変わり」の生活の道具に関する補助教材。単元全体を代替しません。"));pair(p1);
+ p1.append(n("h3","45分の展開例"),n("p","5分：絵を見て何の道具か予想。10分：形や材料に注目。15分：操作模型と昔・今の比較。10分：根拠を使った説明。5分：共有と次の問い。"),n("h3","発問と見取り"),n("p","「ギザギザと平らな底は何のため？」「二つの道具の仕事はどこが違う？」「今も続いている仕事は？」"),n("p","見取りの観点例：形と役割を結びつけているか、同じ点と違う点を説明できるか、根拠を示せるか。口頭・指さし・ペア記入も可。操作の速さだけで判断しない。"),n("p","絵は学習用イラスト。実物の炭火・熱い金属の操作は求めません。出典はアプリ内の道具の参考資料を参照。"));
+ p2.append(n("p","めあて：昔の道具の形と仕事をつなげて考えよう。"));pair(p2);for(const title of ["洗濯板で見つけた形や工夫","炭火アイロンで見つけた形や工夫","今の道具と同じ仕事・変わったところ","何を見てそう考えた？"])lines(p2,title);
+ p2.append(n("p","見つけたことを自分の言葉で書こう。絵や口頭で伝えてもよいよ。"));
+ p3.append(n("p","10〜15分の活動例。名前・住所・連絡先は書かない。聞き取りは相手の許可を得る。家に昔の道具がなければ本や資料館で調べよう。"),n("h3","声かけの例"),n("p","「昔と今で同じ仕事は何？」「どんな形が役に立ったのかな？」「家庭や地域によって違うところはあるかな？」"));
+ for(const title of ["調べた資料・見つけたこと","今も続いている工夫","まだ分からないこと・次に確かめたいこと"])lines(p3,title);
+ p3.append(n("h3","おうちの人へ"),n("p","実物の火・刃・古い電気器具・回転部に触れる必要はありません。地域や時代で使い方は異なります。聞き取りを強制せず、安全に調べましょう。"),n("p","まなびたね ｜ 教材見本・販売前の試作"));
+ pack.append(p1,p2,p3);root.append(pack);
+}
+function workshopEntries(){const s=section("もっと探検する","m-panel m-no-print"),grid=n("div",undefined,"m-mission-grid");for(const [mode,title,description,id] of [["mystery","道具のなぞとき","絵とヒントで道具を見つけよう。","abacus"],["stories","妖怪たちの小さなお話","創作の会話から調べたいことを考えよう。","kama"],["showcase","わたしの小さな博物館","調査の記録と作品を見直そう。","wash"],["chambers","記憶の小部屋","仲間の力を使って、別のなぞを解こう。","andon"],["afterstory","祭りのあとに","終章のあとの手紙を読もう。","phone"]]){const a=link("",url(mode),"m-card");a.append(picture(byTool.get(id)),n("strong",title),n("small",description));grid.append(a)}s.append(grid);return s}
 function missionList(){
  const s=section("ミッションをえらぶ");const grid=n("div",undefined,"m-mission-grid");
  for(const m of MISSIONS){const a=link("",url("mission",m.id,"mission"),"m-card m-mission-card");a.dataset.mission=m.id;const art=n("div",undefined,"m-mission-art");for(const id of m.tools.slice(0,2))art.append(picture(byTool.get(id)));const rec=store.read().missions[m.id]||{claim:null,note:"",finished:false},done=rec.finished,checked=m.tools.filter(id=>evidence(id).ready).length;const started=checked>0||rec.claim!==null||!!rec.note.trim();const bar=n("progress");bar.max=m.tools.length;bar.value=checked;bar.setAttribute("aria-label",m.title+"で調べた道具");const identity=questIdentity(m),tag=n("span",undefined,"m-quest-list-tag");tag.append(questPortrait(identity),n("span",identity.known?identity.name+"からの依頼":"なぞの依頼"));a.append(art,tag,n("strong",m.title),n("small",done?"✓ 説明をまとめた記録あり":started?"つづきから調べる":m.tools.length+"つの道具をくらべよう"),bar,n("small","調べた道具 "+checked+" / "+m.tools.length));grid.append(a)}
@@ -848,7 +897,7 @@ function renderResearch(){
 }
 function renderTeacher(){
  root.append(n("h1","先生・保護者向け授業パック"),n("p","小3社会の生活の道具・くらしの変化を中心とした補助教材です。学年は目安です。地域の具体的な歴史は地域資料などで補ってください。"));
- const tools=n("div",undefined,"m-actions m-no-print");tools.append(button("A4で3枚を印刷する",()=>window.print(),"m-primary"),link("既存の授業見本", "./docs/lesson-pack-sample.html"),link("総合ミッションへ",url("mission")));root.append(tools);
+ const tools=n("div",undefined,"m-actions m-no-print");tools.append(button("A4で3枚を印刷する",()=>window.print(),"m-primary"),link("既存の授業見本", "./docs/lesson-pack-sample.html"),link("新しい印刷教材の試作",url("sample")),link("総合ミッションへ",url("mission")));root.append(tools);
  const routes=section("授業・家庭の活動をえらぶ","m-panel m-no-print");
  const plans=n("div",undefined,"m-mission-grid");
  for(const [title,description,href] of [["5分の導入","絵となぞから一つの道具を予想する。",mysteryUrl("all")],["15分の探究","道具を観察し、動かして比較する。",url("mission")],["まとめ・交流","実際の説明や展示作品を見ながら話す。",url("showcase")]]){const a=link("",href,"m-card");a.append(n("strong",title),n("small",description));plans.append(a)}
@@ -869,6 +918,6 @@ function resetControls(){
  const d=n("details",undefined,"m-panel m-no-print"),summary=n("summary","共用端末の新しい記録を確認・消去する");d.append(summary,n("p","消去するのは今回のミッション・着目点・探究ノートだけ。妖怪の探索記録、観察・仕事体験・展示、操作・比較の記録には触れません。"));
  const confirm=n("div");confirm.hidden=true;const open=button("新しい記録の消去を確認する",()=>{confirm.hidden=false;cancel.focus()});const cancel=button("消さない",()=>{confirm.hidden=true;open.focus()});const clear=button("新しい記録だけ消す",()=>{store.reset();render();root.querySelector("h1")?.focus()});clear.id="mission-reset-confirm";confirm.append(n("p","このタブの新しい記録を消します。よろしいですか？"),cancel,clear);d.append(open,confirm);root.append(d);
 }
-function render(){root.replaceChildren();document.body.classList.remove("m-teacher-mode","m-mission-detail");if(mode==="parts")renderParts();else if(mode==="research")renderResearch();else if(mode==="teacher")renderTeacher();else if(mode==="mystery")renderMystery();else if(mode==="stories")renderStories();else if(mode==="showcase")renderShowcase();else renderMission();const h=root.querySelector("h1");if(h)h.tabIndex=-1;if(["mission","parts","research"].includes(mode))resetControls();storageNote();if(["mystery","stories","showcase"].includes(mode))storageStatus.textContent="この画面では、妖怪や学習の保存記録を書き換えません。なぞとき・会話はページ内の活動です。"}
+function render(){root.replaceChildren();document.body.classList.remove("m-teacher-mode","m-mission-detail");if(mode==="parts")renderParts();else if(mode==="research")renderResearch();else if(mode==="teacher")renderTeacher();else if(mode==="mystery")renderMystery();else if(mode==="stories")renderStories();else if(mode==="showcase")renderShowcase();else if(mode==="chambers")renderChambers();else if(mode==="afterstory")renderAfterstory();else if(mode==="sample")renderSample();else renderMission();const h=root.querySelector("h1");if(h)h.tabIndex=-1;if(["mission","parts","research"].includes(mode))resetControls();storageNote();if(["mystery","stories","showcase","chambers","afterstory","sample"].includes(mode))storageStatus.textContent="この画面では、妖怪や学習の保存記録を書き換えません。なぞときや追加の小部屋はページ内の活動です。"}
 render();window.addEventListener("pageshow",e=>{if(e.persisted){store.refresh();window.TsukuLearning?.refresh();render()}});
 })();
