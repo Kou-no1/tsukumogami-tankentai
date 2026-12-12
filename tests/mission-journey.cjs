@@ -1,6 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs/promises"),path=require("node:path"),http=require("node:http"),playwright=require("playwright");
-const {MISSIONS,TOOLS,CHAMBERS,chamberReady,chamberRoute,finaleRoute,KEY}=require("../missions.js");
+const {MISSIONS,TOOLS,LESSON_PLANS,ATLAS_MODERN,lessonThemes,atlasTools,atlasPages,CHAMBERS,chamberReady,chamberRoute,finaleRoute,KEY}=require("../missions.js");
 const root=path.resolve(__dirname,".."),prefix="/tsukumogami-tankentai/",engine=process.argv[2]||"chromium";
 const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".css":"text/css",".json":"application/json",".webmanifest":"application/manifest+json",".webp":"image/webp",".svg":"image/svg+xml",".png":"image/png"};
 const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"http://localhost");if(!u.pathname.startsWith(prefix)){res.writeHead(404).end();return}const file=path.resolve(root,decodeURIComponent(u.pathname.slice(prefix.length))||"index.html");if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}const body=await fs.readFile(file);res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream"}).end(body)}catch{if(!res.headersSent)res.writeHead(404);res.end()}});
@@ -77,6 +77,17 @@ const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"htt
  await extra.locator('header [data-view="museum"]').click();await extra.locator(".duet-entry").click();assert.equal(await extra.locator("[data-duet-card][data-unlocked=true]").count(),12);
  for(const d of ids.duets){await extra.locator('[data-duet="'+d.id+'"]').press("Enter");assert.equal(await extra.locator("[data-duet-detail]").getAttribute("data-duet-detail"),d.id);assert.equal(await extra.locator(".duet-dialogue li").count(),4);assert.equal(d.lines.length,4);assert.equal(await extra.locator(".duet-tool-links a").count(),2);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await extra.locator('#app [data-view="duets"]').first().click()}
  assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),rawAll);
+ // rc.97: independent classroom previews, safe filters and preserved records.
+ assert.deepEqual(Object.keys(LESSON_PLANS).sort(),MISSIONS.map(m=>m.id).sort());assert.equal(lessonThemes("rice").length,1);assert.equal(lessonThemes("__proto__").length,6);assert.equal(Object.keys(ATLAS_MODERN).length,23);assert.equal(atlasPages("").length,12);
+ assert.deepEqual(["1","2","3","4"].map(g=>atlasTools(g).length),[5,6,6,7]);assert.equal(atlasPages("4").length,4);assert.equal(atlasTools("__proto__").length,24);
+ const previewBefore=await extra.evaluate(key=>[localStorage.getItem("tsukumogami:v1"),sessionStorage.getItem(key),sessionStorage.getItem("tsukumogami:learning:session:v1"),sessionStorage.getItem("tsukumogami:activities:session:v1")],KEY);
+ await extra.goto(base+"missions.html?mode=lessonpack");assert.equal(await extra.locator(".m-product-sheet").count(),12);assert.match(await extra.locator("#preview-print").textContent(),/12/);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ for(const m of MISSIONS){await extra.goto(base+"missions.html?mode=lessonpack&theme="+m.id);assert.equal(await extra.locator(".m-product-sheet").count(),2);assert.equal(await extra.locator('[data-lesson-page="'+m.id+'-teacher"]').count(),1);assert.equal(await extra.locator('[data-lesson-page="'+m.id+'-child"]').count(),1);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))}
+ await extra.goto(base+"missions.html?mode=lessonpack&theme=__proto__");assert.equal(await extra.locator(".m-product-sheet").count(),12);
+ await extra.goto(base+"missions.html?mode=atlas");assert.equal(await extra.locator("[data-atlas-tool]").count(),24);assert.equal(await extra.locator(".m-atlas-images img").count(),47);assert.equal(await extra.locator(".m-atlas-text").count(),1);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ for(const g of ["1","2","3","4"]){await extra.goto(base+"missions.html?mode=atlas&group="+g);assert.equal(await extra.locator("[data-atlas-tool]").count(),atlasTools(g).length);assert.equal(await extra.locator(".m-product-sheet").count(),atlasPages(g).length)}
+ await extra.goto(base+"missions.html?mode=atlas&group=__proto__");assert.equal(await extra.locator("[data-atlas-tool]").count(),24);
+ assert.deepEqual(await extra.evaluate(key=>[localStorage.getItem("tsukumogami:v1"),sessionStorage.getItem(key),sessionStorage.getItem("tsukumogami:learning:session:v1"),sessionStorage.getItem("tsukumogami:activities:session:v1")],KEY),previewBefore);
  await isolated.close();
  assert.deepEqual(errors,[]);
  await context.close();console.log(engine+": mission→parts→operation→observation→research→same mission; route validation, focus and save preservation passed");
