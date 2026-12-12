@@ -8,7 +8,7 @@ const engine=process.argv[2];
 if(!["webkit","firefox"].includes(engine))throw Error("Choose webkit or firefox");
 const root=path.resolve(__dirname,".."),prefix="/tsukumogami-tankentai/";
 const out=path.join(root,"artifacts","browser-compat",engine);
-const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".json":"application/json",".webmanifest":"application/manifest+json",".svg":"image/svg+xml",".png":"image/png",".webp":"image/webp"};
+const mime={".css":"text/css",".html":"text/html; charset=utf-8",".js":"application/javascript",".json":"application/json",".webmanifest":"application/manifest+json",".svg":"image/svg+xml",".png":"image/png",".webp":"image/webp"};
 let originDown=false;
 const server=http.createServer(async(req,res)=>{
  try{

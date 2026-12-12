@@ -9,6 +9,9 @@ on:
       - practice.html
       - observe.html
       - hands-on.html
+      - learn.html
+      - learning-path.js
+      - learning-path.css
       - sw.js
       - manifest.webmanifest
       - 'assets/**'
@@ -22,6 +25,9 @@ on:
       - practice.html
       - observe.html
       - hands-on.html
+      - learn.html
+      - learning-path.js
+      - learning-path.css
       - sw.js
       - manifest.webmanifest
       - 'assets/**'
@@ -40,6 +46,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright@1.55.0
       - run: npx playwright install --with-deps chromium
+      - run: node tests/learning-path.cjs
       - run: node tests/browser-smoke.cjs
       - uses: actions/upload-artifact@v4
         if: always()

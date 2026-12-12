@@ -7,7 +7,7 @@ const {createHash}=require("node:crypto");
 const {chromium} = require("playwright");
 const root = path.resolve(__dirname, ".."), prefix="/tsukumogami-tankentai/";
 const output=path.join(root,"artifacts","browser-smoke");
-const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".json":"application/json",".webmanifest":"application/manifest+json",".svg":"image/svg+xml",".png":"image/png",".webp":"image/webp",".mp4":"video/mp4"};
+const mime={".css":"text/css",".html":"text/html; charset=utf-8",".js":"application/javascript",".json":"application/json",".webmanifest":"application/manifest+json",".svg":"image/svg+xml",".png":"image/png",".webp":"image/webp",".mp4":"video/mp4"};
 // Explicit origin fault injection: Chromium's page offline emulation need not block worker-owned fetches.
 const blockedPaths=new Set(),blockedHits=new Map();let servedWorker=null;
 const server=http.createServer(async(req,res)=>{

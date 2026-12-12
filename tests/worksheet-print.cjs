@@ -5,7 +5,7 @@ const path=require("node:path");
 const http=require("node:http");
 const {chromium}=require("playwright");
 const root=path.resolve(__dirname,".."),output=path.join(root,"artifacts","worksheet-print");
-const mime={".html":"text/html; charset=utf-8",".webp":"image/webp",".js":"application/javascript",".json":"application/json"};
+const mime={".css":"text/css",".html":"text/html; charset=utf-8",".webp":"image/webp",".js":"application/javascript",".json":"application/json"};
 const server=http.createServer(async(req,res)=>{
  try{const u=new URL(req.url,"http://localhost"),file=path.resolve(root,decodeURIComponent(u.pathname).replace(/^\/+/,""));if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}
  const bytes=await fs.readFile(file);res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream"}).end(bytes);

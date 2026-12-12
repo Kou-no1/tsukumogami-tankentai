@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#19272c">
+  <title>学びの道順｜つくもがみ探検隊</title>
+  <link rel="stylesheet" href="./learning-path.css">
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0,#30354b,#101a2b 72%);color:#f5e8ca;font:16px/1.75 "BIZ UDPGothic","Yu Gothic",sans-serif}main{max-width:1080px;margin:auto;padding:18px clamp(12px,3vw,28px) 40px}a{color:#ffe0a5}nav{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}nav a{display:flex;align-items:center;min-height:48px;padding:9px 13px;border:1px solid #b39a70;border-radius:9px;color:#f8ead0;background:#28384a;text-decoration:none;font-weight:700}nav a:focus-visible{outline:3px solid #ffe2a1;outline-offset:4px}.learn-brand{font-family:serif;font-size:21px;font-weight:bold;margin:0 0 8px}.learn-intro{margin:0 0 20px;color:#e7d7b7}body:has(.tl-course-heading) .learn-intro{display:none}@media(max-width:600px){body:has(.tl-course-heading) .learn-brand{display:none}}.learn-footer{margin:26px 0 0;text-align:center;color:#cfbea0;font-size:13px}[hidden]{display:none!important}
+  </style>
+  <script src="./learning-path.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="学びのメニュー"><a href="./index.html">← 探検隊</a><a href="./learn.html">学び方をえらぶ</a></nav>
+    <p class="learn-brand">つくもがみ探検隊｜学びの道順</p>
+    <p class="learn-intro">形を見つけ、道具を動かし、昔と今をくらべる。見つけた工夫を、ひとつの展示にしよう。</p>
+    <div id="learn-app"></div>
+    <noscript><section class="tl-lesson"><h1>道具を調べる学び</h1><p>学びの道順を表示するには、JavaScriptを有効にしてください。</p><p><a href="./observe.html">道具を観察する</a>・<a href="./hands-on.html">道具を動かす</a>・<a href="./worksheet.html">学習ノート</a></p></section></noscript>
+    <footer class="learn-footer">まなびたね · 妖怪の名前と物語は創作です。</footer>
+  </main>
+  <script>if(location.protocol==="http:"&&location.hostname==="manabitane.jp"&&location.pathname==="/tsukumogami-tankentai/learn.html")location.replace("https://manabitane.jp/tsukumogami-tankentai/learn.html"+location.search+location.hash);window.TsukuLearning.renderLearn(document.getElementById("learn-app"));</script>
+</body>
+</html>
