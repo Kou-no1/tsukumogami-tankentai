@@ -26,3 +26,8 @@
 3. 公開時は既存の公開版・タグ・差分・戻す手順を確認し、公開後のHTTPSとキャッシュ更新を確認する。
 
 このファイルのチェック欄は人が確認して記入する。自動テストの成功をもって、未確認の実機や教材の項目を合格にしない。
+
+
+## rc.100 自動検査確認（2026-12-12）
+
+対象 `812941283b6758ed68b42b1fc11ffb3aa309b7b5`。ブラウザ・印刷全ジョブ成功。[ブラウザ](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/48960062563) / [印刷](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/48960062570)。以後の版は各最新SHAで再確認。人による確認と公開判断は未実施のままとする。

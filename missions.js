@@ -929,7 +929,7 @@ if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,J
 let storage;try{storage=window.sessionStorage}catch{}
 const store=createStore(storage), root=document.getElementById("missions-app"), storageStatus=document.getElementById("mission-storage");
 const query=new URLSearchParams(location.search);
-const mode=["parts","research","teacher","mystery","stories","showcase","chambers","afterstory","sample","lessonpack","atlas","journeys"].includes(query.get("mode"))?query.get("mode"):"mission";
+const mode=["parts","research","teacher","mystery","stories","showcase","chambers","afterstory","sample","lessonpack","atlas","journeys","classroom"].includes(query.get("mode"))?query.get("mode"):"mission";
 const course=["first-tools","grade3-life-tools","tool-research"].includes(query.get("course"))?query.get("course"):"";
 const n=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
 const section=(title,cls="m-panel")=>{const s=n("section",undefined,cls);s.append(n("h2",title));return s};
@@ -955,16 +955,20 @@ function renderParts(){
  const t=byTool.get(query.get("tool"));root.append(n("h1","道具の着目点を発見しよう"),n("p","絵と名前を見て、気になった部分や材料を選ぼう。表示される説明は、道具の工夫を考える手がかりです。"));
  if(!t){if(origin)root.append(returnAction());root.append(selectTool("parts"));return}
  const panel=section(t.name),head=n("div",undefined,"m-tool-layout"),copy=n("div");copy.append(n("p",t.desc),n("p","イラストは外観の学習用イメージ。内部や見えにくい部分も、名前と説明で調べます。","m-note"),external(t),n("p",t.sourceNote,"m-note"));const figure=picture(t),im=figure.querySelector("img"),visual=n("div",undefined,"m-part-visual"),markers=[];
- figure.classList.add("m-part-picture");visual.append(figure,n("p","絵の番号をタップして工夫を発見しよう。絵にない部分は下の説明ボタンで調べられるよ。","m-note"));head.append(visual,copy);panel.append(link("← ほかの道具をえらぶ",url("parts")),origin?returnAction(t.id):n("span"),head);
+ figure.classList.add("m-part-picture");let freeSearch=false,availableArt=false;const searchMessage=n("p","", "m-note");searchMessage.id="part-search-message";searchMessage.setAttribute("role","status");const searchToggle=button("目印なしで探す",()=>{freeSearch=!freeSearch;searchToggle.setAttribute("aria-pressed",String(freeSearch));searchToggle.textContent=freeSearch?"目印を表示する":"目印なしで探す";searchMessage.textContent=freeSearch?"絵の気になる場所をタップしよう。困ったら目印を表示できるよ。":"番号をタップして調べよう。";showMarkers()});searchToggle.id="part-search-toggle";searchToggle.hidden=true;searchToggle.setAttribute("aria-pressed","false");visual.append(figure,searchToggle,searchMessage,n("p","絵の番号をタップして工夫を発見しよう。絵にない部分は下の説明ボタンで調べられるよ。","m-note"));head.append(visual,copy);panel.append(link("← ほかの道具をえらぶ",url("parts")),origin?returnAction(t.id):n("span"),head);
  const count=n("p","", "m-count");count.id="part-count";count.setAttribute("role","status");const bar=n("progress");bar.max=2;bar.setAttribute("aria-label","発見した着目点の数");
  const details=n("div",undefined,"m-part-grid"),buttons=[],facts=[];
- const refresh=()=>{const ids=store.read().parts[t.id]||[];count.textContent="発見 "+ids.length+" / 2";bar.value=ids.length;for(let i=0;i<2;i++){buttons[i].setAttribute("aria-pressed",String(ids.includes(i)));facts[i].hidden=!ids.includes(i)}for(const [i,b] of markers){const found=ids.includes(i);b.setAttribute("aria-pressed",String(found));b.textContent=found?"✓":String(i+1)}};
+ const refresh=()=>{const ids=store.read().parts[t.id]||[];count.textContent="発見 "+ids.length+" / 2";bar.value=ids.length;for(let i=0;i<2;i++){buttons[i].setAttribute("aria-pressed",String(ids.includes(i)));facts[i].hidden=!ids.includes(i)}for(const [i,b] of markers){const found=ids.includes(i);b.setAttribute("aria-pressed",String(found));b.textContent=found?"✓":String(i+1);b.hidden=!availableArt||freeSearch&&!found}};
  const discover=i=>{const current=store.read().parts[t.id]||[];if(!current.includes(i))save(d=>{d.parts[t.id]=[...new Set([...(d.parts[t.id]||[]),i])]});refresh()};
  const coords=PART_HOTSPOTS[t.id]||[];
  coords.forEach((point,i)=>{if(!point)return;const b=button(String(i+1),()=>{discover(i);facts[i].tabIndex=-1;facts[i].focus({preventScroll:true});facts[i].scrollIntoView({block:"nearest"})},"m-part-hotspot");b.dataset.partHotspot=String(i);b.setAttribute("aria-label",t.parts[i].label+"を調べる（絵の"+(i+1)+"）");b.setAttribute("aria-controls","part-fact-"+i);b.style.left=(point[0]/512*100)+"%";b.style.top=(point[1]/512*100)+"%";b.hidden=true;markers.push([i,b]);figure.append(b)});
  // Only expose positions when this illustration is available and has the reviewed square geometry.
- const showMarkers=()=>{const ok=im.complete&&im.naturalWidth===512&&im.naturalHeight===512&&!im.hidden;for(const [,b] of markers)b.hidden=!ok};
- im.addEventListener("load",showMarkers);im.addEventListener("error",()=>{for(const [,b] of markers)b.hidden=true});showMarkers();
+ const showMarkers=()=>{availableArt=im.complete&&im.naturalWidth===512&&im.naturalHeight===512&&!im.hidden;searchToggle.hidden=!availableArt||markers.length===0;figure.dataset.freeSearch=String(freeSearch&&availableArt);const ids=store.read().parts[t.id]||[];for(const [i,b] of markers)b.hidden=!availableArt||freeSearch&&!ids.includes(i)};
+ im.addEventListener("load",showMarkers);im.addEventListener("error",()=>{freeSearch=false;showMarkers()});showMarkers();
+ im.addEventListener("click",e=>{if(!freeSearch||!availableArt)return;const r=im.getBoundingClientRect();if(!r.width||!r.height)return;const ids=store.read().parts[t.id]||[];let best=null,dist=Infinity;
+  coords.forEach((p,i)=>{if(!p||ids.includes(i))return;const d=Math.hypot(e.clientX-r.left-p[0]/512*r.width,e.clientY-r.top-p[1]/512*r.height);if(d<=Math.max(24,Math.min(r.width,r.height)*.095)&&d<dist){best=i;dist=d}});
+  if(best===null){searchMessage.textContent="ここでは新しい工夫は見つからなかったよ。ほかの場所も見てみよう。";return}discover(best);searchMessage.textContent="✓ "+t.parts[best].label+"を発見！ 下の説明も読んでみよう。";
+ });
  t.parts.forEach((p,i)=>{const card=n("div",undefined,"m-part-card"),fact=n("p",p.fact,"m-fact");fact.hidden=true;fact.id="part-fact-"+i;const b=button((i+1)+"　"+p.label,()=>discover(i));b.dataset.part=String(i);b.setAttribute("aria-controls",fact.id);buttons.push(b);facts.push(fact);card.append(b,fact);details.append(card)});
  panel.append(count,bar,details,toolLinks(t),link("この道具で地域探究ノートを書く",url("research",t.id),"m-primary"),link(origin?"調べたことをミッションへ持ち帰る →":"総合ミッションへ戻る",backToMission(t.id),origin?"m-primary":"m-link"));root.append(panel);refresh();
 }
@@ -1166,7 +1170,7 @@ function renderSample(){
  pack.append(p1,p2,p3);root.append(pack);
 }
 // Printable previews never call save(), mark(), or any completion API.
-function previewLink(mode,parameter,value){const q=new URLSearchParams({mode});if(value)q.set(parameter,value);return "./missions.html?"+q.toString()}
+function previewLink(mode,parameter,value){const q=new URLSearchParams({mode});if(value)q.set(parameter,value);if(course)q.set("course",course);return "./missions.html?"+q.toString()}
 function previewControls(mode,count){
  const tools=n("div",undefined,"m-actions m-no-print");const print=button("A4 "+count+"ページを印刷する",()=>window.print(),"m-primary");print.id="preview-print";tools.append(print,link("先生・保護者へ",previewLink("teacher")),link(mode==="atlas"?"授業実践パックへ":"比較図鑑へ",previewLink(mode==="atlas"?"lessonpack":"atlas")));return tools
 }
@@ -1274,9 +1278,45 @@ function renderResearch(){
  for(const [k,title] of FIELDS){const wrap=n("div",undefined,"m-field"),label=n("label",title),input=n("textarea");input.id="research-"+k;input.rows=4;input.maxLength=LIMIT;input.value=get()[k];label.htmlFor=input.id;input.addEventListener("input",()=>{save(d=>{d.research[t.id]={...get(),[k]:input.value}});update()});wrap.append(label,input);s.append(wrap);const mirror=n("p");mirrors.set(k,mirror);printable.append(n("h4",title),mirror)}
  s.append(n("p","資料の名前と分かったことを残そう。確かめていないことは、まだ分からないと書いて大丈夫。","m-note"),printable,button("探究ノートを印刷する",()=>window.print(),"m-primary"),link(origin?"総合ミッションにもどる →":"総合ミッションへ",backToMission(t.id)));root.append(s);update();
 }
+function classroomUrl(id,stage){
+ const q=new URLSearchParams({mode:"classroom"});if(byMission.has(id))q.set("theme",id);if(["intro","observe","operate","explain","share"].includes(stage))q.set("stage",stage);
+ q.set("course",course||"grade3-life-tools");return "./missions.html?"+q.toString()
+}
+function classroomStudentLink(id){const q=new URLSearchParams({mission:id,course:course||"grade3-life-tools"});return "./missions.html?"+q.toString()}
+function renderClassroom(){
+ root.append(n("h1","先生の授業スタート画面"),n("p","小3社会の生活の道具を扱う補助教材。授業の進み具合に合わせて、見せたい場面を選べます。児童の記録や名前を集める機能ではありません。"));
+ const m=byMission.get(query.get("theme"));
+ if(!m){const picker=section("授業テーマをえらぶ"),grid=n("div",undefined,"m-mission-grid");
+  for(const item of MISSIONS){const a=link("",classroomUrl(item.id,"intro"),"m-card m-classroom-card");a.dataset.classroomTheme=item.id;a.append(picture(byTool.get(item.tools[0])),n("strong",item.title),n("small",LESSON_PLANS[item.id].goal),n("small","45分の展開と児童用リンク →"));grid.append(a)}
+  picker.append(grid,link("先生・保護者向け教材へ",url("teacher")));root.append(picker);return}
+ const plan=LESSON_PLANS[m.id],selected=["intro","observe","operate","explain","share"].includes(query.get("stage"))?query.get("stage"):"intro";
+ const stages=[["intro","5分","予想する",plan.intro],["observe","10分","形を観察する",plan.look],["operate","15分","動かしてくらべる",plan.operate],["explain","10分","考えを説明する",plan.question],["share","5分","交流・発展",plan.extension]];
+ const panel=section(m.title),tabs=n("div",undefined,"m-classroom-stages");tabs.setAttribute("role","group");tabs.setAttribute("aria-label","授業の場面");
+ for(const [id,time,label] of stages){const a=link("",classroomUrl(m.id,id),"m-card");a.dataset.classroomStage=id;if(id===selected)a.setAttribute("aria-current","step");a.append(n("small",time),n("strong",label));tabs.append(a)}
+ panel.append(link("← テーマをえらび直す",classroomUrl()),n("p","めあて："+plan.goal,"m-classroom-goal"),tabs,n("p","時間は目安です。時間制限や児童のクリア条件ではありません。","m-note"));
+ const current=stages.find(s=>s[0]===selected),focus=section(current[2],"m-classroom-focus");focus.id="classroom-focus";focus.append(n("p",current[3],"m-classroom-prompt"));
+ if(selected==="intro"||selected==="observe"||selected==="operate"){
+  const tools=n("div",undefined,"m-mission-grid");for(const id of m.tools){const t=byTool.get(id),card=n("article",undefined,"m-evidence-card");card.append(picture(t),n("h3",t.name));
+   if(selected==="observe")card.append(link("絵の着目点を調べる",classroomStudentLink(m.id).replace("./missions.html?","./missions.html?mode=parts&tool="+encodeURIComponent(id)+"&"),"m-primary"));
+   if(selected==="operate"){const q=new URLSearchParams({tool:id,mission:m.id,course:course||"grade3-life-tools"});card.append(link("操作模型へ","./hands-on.html?"+q.toString(),"m-primary"))}
+   tools.append(card)}focus.append(tools)
+ }
+ if(selected==="explain"||selected==="share"){focus.append(link("児童のミッションへ",classroomStudentLink(m.id),"m-primary"));
+  if(selected==="explain"){const help=n("details",undefined,"m-writing-help");help.append(n("summary","先生用の説明例（必要なときだけ）"),n("p",plan.example));focus.append(help)}
+  if(selected==="share")focus.append(link("作品の博物館へ",url("showcase")),n("p","このタブの作品だけを見直せます。ほかの児童の端末の記録は表示されません。","m-note"))
+ }
+ const nextIndex=stages.findIndex(s=>s[0]===selected)+1;
+ if(nextIndex<stages.length)focus.append(link("次の場面："+stages[nextIndex][2]+" →",classroomUrl(m.id,stages[nextIndex][0]),"m-primary"));
+ panel.append(focus);root.append(panel);
+ const sharing=section("児童に配るリンクと印刷教材"),student=classroomStudentLink(m.id),field=n("input"),label=n("label","このテーマの児童用URL"),feedback=n("p",undefined,"m-note");
+ field.id="classroom-student-url";field.type="url";field.readOnly=true;field.value=new URL(student,location.href).href;label.htmlFor=field.id;feedback.id="classroom-copy-status";feedback.setAttribute("role","status");
+ const copyButton=button("児童用URLをコピー",async()=>{try{if(!navigator.clipboard?.writeText)throw Error("clipboard unavailable");await navigator.clipboard.writeText(field.value);feedback.textContent="URLをコピーしました。"}catch{field.focus();field.select();feedback.textContent="URLを選択しました。端末のコピー操作を使ってください。"}});copyButton.id="classroom-copy";
+ const printLink=link("このテーマの授業案・ワーク（A4 2枚）",previewLink("lessonpack","theme",m.id),"m-primary");printLink.id="classroom-print";
+ sharing.append(n("p","URLには教材のテーマと学び方だけが入ります。氏名・学習記録・端末IDは含めません。"),label,field,copyButton,feedback,printLink,link("全24道具の比較図鑑",previewLink("atlas")),n("p","共有端末では妖怪の記録は端末内、学習の記録は同じタブ内に残る場合があります。利用者を交代するときは教員が各画面の記録を確認してください。自動消去や他端末同期はありません。","m-note"));root.append(sharing);
+}
 function renderTeacher(){
  root.append(n("h1","先生・保護者向け授業パック"),n("p","小3社会の生活の道具・くらしの変化を中心とした補助教材です。学年は目安です。地域の具体的な歴史は地域資料などで補ってください。"));
- const tools=n("div",undefined,"m-actions m-no-print");tools.append(button("A4で3枚を印刷する",()=>window.print(),"m-primary"),link("既存の授業見本", "./docs/lesson-pack-sample.html"),link("新しい印刷教材の試作",url("sample")),link("6テーマの授業実践パック",url("lessonpack"),"m-primary"),link("昔と今の比較図鑑",url("atlas")),link("総合ミッションへ",url("mission")));root.append(tools);
+ const tools=n("div",undefined,"m-actions m-no-print");tools.append(link("授業スタート画面へ",classroomUrl(),"m-primary"),button("A4で3枚を印刷する",()=>window.print(),"m-primary"),link("既存の授業見本", "./docs/lesson-pack-sample.html"),link("新しい印刷教材の試作",url("sample")),link("6テーマの授業実践パック",url("lessonpack"),"m-primary"),link("昔と今の比較図鑑",url("atlas")),link("総合ミッションへ",url("mission")));root.append(tools);
  const routes=section("授業・家庭の活動をえらぶ","m-panel m-no-print");
  const plans=n("div",undefined,"m-mission-grid");
  for(const [title,description,href] of [["5分の導入","絵となぞから一つの道具を予想する。",mysteryUrl("all")],["15分の探究","道具を観察し、動かして比較する。",url("mission")],["仕事をつなぐ探究","複数の章の道具を、仕事の場面と理由で結びつける。",url("journeys")],["まとめ・交流","実際の説明や展示作品を見ながら話す。",url("showcase")]]){const a=link("",href,"m-card");a.append(n("strong",title),n("small",description));plans.append(a)}
@@ -1297,7 +1337,7 @@ function resetControls(){
  const d=n("details",undefined,"m-panel m-no-print"),summary=n("summary","共用端末の新しい記録を確認・消去する");d.append(summary,n("p","消去するのは今回のミッション・着目点・探究ノートだけ。妖怪の探索記録、観察・仕事体験・展示、操作・比較の記録には触れません。"));
  const confirm=n("div");confirm.hidden=true;const open=button("新しい記録の消去を確認する",()=>{confirm.hidden=false;cancel.focus()});const cancel=button("消さない",()=>{confirm.hidden=true;open.focus()});const clear=button("新しい記録だけ消す",()=>{store.reset();render();root.querySelector("h1")?.focus()});clear.id="mission-reset-confirm";confirm.append(n("p","このタブの新しい記録を消します。よろしいですか？"),cancel,clear);d.append(open,confirm);root.append(d);
 }
-function render(){root.replaceChildren();document.body.classList.remove("m-teacher-mode","m-mission-detail");if(mode==="parts")renderParts();else if(mode==="research")renderResearch();else if(mode==="teacher")renderTeacher();else if(mode==="mystery")renderMystery();else if(mode==="stories")renderStories();else if(mode==="showcase")renderShowcase();else if(mode==="chambers")renderChambers();else if(mode==="afterstory")renderAfterstory();else if(mode==="sample")renderSample();else if(mode==="lessonpack")renderLessonPack();else if(mode==="atlas")renderAtlas();else if(mode==="journeys")renderJourneys();else renderMission();const h=root.querySelector("h1");if(h)h.tabIndex=-1;if(["mission","parts","research"].includes(mode))resetControls();storageNote();if(["mystery","stories","showcase","chambers","afterstory","sample","lessonpack","atlas","journeys"].includes(mode))storageStatus.textContent="この画面では、妖怪や学習の保存記録を書き換えません。なぞとき・小部屋・特別ミッションはページ内の活動です。"}
+function render(){root.replaceChildren();document.body.classList.remove("m-teacher-mode","m-mission-detail");if(mode==="parts")renderParts();else if(mode==="research")renderResearch();else if(mode==="teacher")renderTeacher();else if(mode==="mystery")renderMystery();else if(mode==="stories")renderStories();else if(mode==="showcase")renderShowcase();else if(mode==="chambers")renderChambers();else if(mode==="afterstory")renderAfterstory();else if(mode==="sample")renderSample();else if(mode==="lessonpack")renderLessonPack();else if(mode==="atlas")renderAtlas();else if(mode==="journeys")renderJourneys();else if(mode==="classroom")renderClassroom();else renderMission();const h=root.querySelector("h1");if(h)h.tabIndex=-1;if(["mission","parts","research"].includes(mode))resetControls();storageNote();if(["mystery","stories","showcase","chambers","afterstory","sample","lessonpack","atlas","journeys","classroom"].includes(mode))storageStatus.textContent="この画面では、妖怪や学習の保存記録を書き換えません。なぞとき・小部屋・特別ミッションはページ内の活動です。"}
 function initWorkshopNav(){
  const toggle=document.getElementById("workshop-nav-toggle"),more=document.getElementById("workshop-more");
  if(!toggle||!more)return;
