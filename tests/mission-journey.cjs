@@ -150,6 +150,11 @@ const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"htt
  // rc.121: card companion is independent of paid files and read-only for game records.
  assert.equal(CARD_SET.length,27);assert.equal(CARD_TASKS.length,15);assert.equal(new Set(CARD_SET.map(x=>x.number)).size,27);assert.deepEqual(CARD_SET.map(c=>c.number),Array.from({length:27},(_,i)=>(i<24?"M-":"R-")+String(i+1).padStart(2,"0")));
  assert.equal(cardCollection('{"version":2,"collected":["kama"]}').size,0);assert.equal(cardCollection('{"collected":["kama"],"rareOpened":["kasa"],"rareFound":["kasa"]}').size,1);assert.equal(cardRound("quiz","6").items.length,2);assert.equal(cardRound("quiz","999").group,1);
+ for(const [kind,pool] of [["quiz",CARD_SET],["team",CARD_TASKS]]){
+  const original=pool.slice(),first=cardRound(kind,"shuffle",()=>0),last=cardRound(kind,"shuffle",()=>0.999999);
+  assert.equal(first.group,"shuffle");assert.equal(first.total,Math.ceil(pool.length/5));assert.equal(first.items.length,5);assert.equal(new Set(first.items).size,5);
+  assert.ok(first.items.every(item=>pool.includes(item)));assert.deepEqual(last.items,pool.slice(0,5));assert.notDeepEqual(first.items,last.items);assert.deepEqual(pool,original);
+ }
  await extra.goto(base+"missions.html?mode=cardplay");assert.equal(await extra.locator("[data-card-number]").count(),27);assert.equal(await extra.locator("[data-card-number][data-found=true]").count(),0);assert.equal(await extra.locator("[data-card-number] img").count(),0);assert.match(await extra.locator("#cardplay-count").textContent(),/0 \/ 27/);
  const cardBefore=await snapshot();await extra.locator("[data-cardplay='quiz']").press("Enter");assert.equal(await extra.locator("#cardplay-answer").count(),0);
  for(let j=0;j<5;j++){await extra.locator("#cardplay-reveal").click();assert.ok(await extra.locator("#cardplay-answer").isVisible());await extra.locator("[data-cardplay-judge='"+(j===0?"pass":"yes")+"']").click();assert.equal(await extra.locator("[data-cardplay-judge]").count(),0);await extra.locator("#cardplay-next").click()}
@@ -159,6 +164,21 @@ const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"htt
  await extra.locator("#cardplay-review").click();await extra.locator("#cardplay-reveal").click();await extra.locator("[data-cardplay-judge='yes']").click();await extra.locator("#cardplay-next").click();assert.match(await extra.locator("#cardplay-score").textContent(),/1 \/ 1/);assert.equal(await extra.locator("#cardplay-review").count(),0);assert.match(await extra.locator("#cardplay-review-summary").textContent(),/すべて/);
  await extra.getByRole("button",{name:"同じセットをもう一度"}).click();assert.match(await extra.locator("#cardplay-score").textContent(),/0 \/ 5/);assert.equal(await extra.locator("#cardplay-answer").count(),0);
  await extra.locator("[data-cardplay='team']").click();await extra.locator("#cardplay-reveal").click();assert.match(await extra.locator("#cardplay-answer").textContent(),/ほかの道具/);await extra.locator("[data-cardplay-judge='yes']").click();await extra.locator("#cardplay-next").click();assert.equal(await extra.locator("#cardplay-answer").count(),0);
+ // rc.123: shuffled rounds keep a stable five-item selection, then replay or redraw without persistence.
+ await extra.goto(base+"missions.html?mode=cardplay&play=quiz");await extra.locator("[data-cardplay-set='shuffle']").press("Enter");
+ assert.equal(await extra.locator("[data-cardplay-set='shuffle']").getAttribute("aria-current"),"page");
+ assert.match(await extra.locator("#cardplay-stage").textContent(),/1 \/ 5/);
+ const shuffledPrompts=[];
+ for(let j=0;j<5;j++){
+  shuffledPrompts.push(await extra.locator(".m-cardplay-prompt").textContent());assert.equal(await extra.locator("#cardplay-answer").count(),0);
+  await extra.locator("#cardplay-reveal").click();await extra.locator("[data-cardplay-judge='"+(j===0?"pass":"yes")+"']").click();await extra.locator("#cardplay-next").click();
+ }
+ assert.equal(new Set(shuffledPrompts).size,5);assert.ok(shuffledPrompts.every(q=>CARD_SET.some(c=>c.clue===q)));
+ await extra.locator("#cardplay-review").click();assert.equal(await extra.locator(".m-cardplay-prompt").textContent(),shuffledPrompts[0]);await extra.locator("#cardplay-reveal").click();await extra.locator("[data-cardplay-judge='yes']").click();await extra.locator("#cardplay-next").click();
+ await extra.getByRole("button",{name:"同じセットをもう一度"}).click();assert.match(await extra.locator("#cardplay-score").textContent(),/0 \/ 5/);
+ for(const prompt of shuffledPrompts){assert.equal(await extra.locator(".m-cardplay-prompt").textContent(),prompt);await extra.locator("#cardplay-reveal").click();await extra.locator("[data-cardplay-judge='yes']").click();await extra.locator("#cardplay-next").click()}
+ await extra.locator("#cardplay-reshuffle").click();assert.match(await extra.locator("#cardplay-stage").textContent(),/1 \/ 5/);assert.equal(await extra.locator("#cardplay-answer").count(),0);
+ await extra.goto(base+"missions.html?mode=cardplay&play=team&round=shuffle");assert.match(await extra.locator("#cardplay-stage").textContent(),/1 \/ 5/);const teamPrompt=await extra.locator(".m-cardplay-prompt").textContent();assert.ok(CARD_TASKS.some(c=>c.title===teamPrompt));
  await extra.goto(base+"missions.html?mode=cardplay&play=quiz&round=6");assert.match(await extra.locator("#cardplay-stage").textContent(),/1 \/ 2/);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await extra.goto(base+"missions.html?mode=cardplay&play=__proto__&round=__proto__");assert.equal(await extra.locator("[data-card-number]").count(),27);assert.deepEqual(await snapshot(),cardBefore);
  const fullCardRaw=JSON.stringify({collected:TOOLS.map(t=>t.id),rareOpened:["kasa","tsurube","bell"],rareFound:["kasa","tsurube","bell"]});
  await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),fullCardRaw);await extra.reload();assert.equal(await extra.locator("[data-card-number][data-found=true]").count(),27);assert.match(await extra.locator("#cardplay-count").textContent(),/27 \/ 27/);assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),fullCardRaw);
