@@ -1,6 +1,6 @@
 /* Offline shell, same-origin only. User data remains in localStorage. */
 "use strict";
-const RELEASE="1.0.0-rc.118";
+const RELEASE="1.0.0-rc.120";
 const ROOT=new URL(self.registration.scope);
 const PREFIX="tsukumogami:"+ROOT.pathname+":";
 const SHELL=PREFIX+"shell:"+RELEASE;
@@ -8,7 +8,7 @@ const ART=PREFIX+"art:"+RELEASE;
 const abs=p=>new URL(p,ROOT).href;
 const CORE=["index.html","worksheet.html","practice.html","observe.html","hands-on.html","learn.html","missions.html","missions.js","missions.css","docs/lesson-pack-sample.html","learning-path.js","learning-path.css","manifest.webmanifest","assets/icon.svg","assets/icon-192.png","assets/icon-512.png","assets/manifest.json"];
 // Git blob revisions of the exact release files. Refresh after editing any CORE file.
-const CORE_REVISIONS=Object.freeze({"index.html":"ffd7cdfef7dfd9a9202055d328782c2bf3e2c86f","worksheet.html":"958e1ed48304b03080ebd7c4881d6889ca79ad26","practice.html":"9b63b9f04282bc3cbd3aa5ac3be8129dfd02c675","observe.html":"a4b1aa970bee7f5908923a5211e438406d250239","hands-on.html":"40baf60cec1d9c9f3ebeb3d14297e64a7e12237f","learn.html":"6e10ec578e5d9fcbfafd11cf21d480c2763213c1","missions.html":"4fff1c1b47694477386cc5f53e549843ba89c7b1","missions.js":"e2c354558908c381fe8a3a9696b3b029dab725ac","missions.css":"1d6c3d5e4fb6610c13c1144d908cc0b2096f55ed","docs/lesson-pack-sample.html":"21b53674b63b927e23a84c436022c4b956c1da2c","learning-path.js":"8814ef6e161d3456b63bbbea8c61c6c4cebf2355","learning-path.css":"263c302b2c700d4e30fb9f3f183f77e88c342807","manifest.webmanifest":"2457ef4913ac8778da4dbc3ead440216b151ca7a","assets/icon.svg":"932d64aa0555a72cb171227643365f11f407df68","assets/icon-192.png":"6b7e9f77e7471c8abf2f75e3f4741e20fd71ad6b","assets/icon-512.png":"3ed32a0d62d2a20264753a568bef00694b0aca08","assets/manifest.json":"2fad72e1d09b7a0f7159fd2c96aa87e705ec69e4"});
+const CORE_REVISIONS=Object.freeze({"index.html":"4c98d128f6090b5cd421b974e30f4385b3e3f1d6","worksheet.html":"958e1ed48304b03080ebd7c4881d6889ca79ad26","practice.html":"9b63b9f04282bc3cbd3aa5ac3be8129dfd02c675","observe.html":"a4b1aa970bee7f5908923a5211e438406d250239","hands-on.html":"40baf60cec1d9c9f3ebeb3d14297e64a7e12237f","learn.html":"6e10ec578e5d9fcbfafd11cf21d480c2763213c1","missions.html":"4fff1c1b47694477386cc5f53e549843ba89c7b1","missions.js":"b76d5d22f179e79860093229f7c01530f659a68d","missions.css":"1d6c3d5e4fb6610c13c1144d908cc0b2096f55ed","docs/lesson-pack-sample.html":"21b53674b63b927e23a84c436022c4b956c1da2c","learning-path.js":"8814ef6e161d3456b63bbbea8c61c6c4cebf2355","learning-path.css":"263c302b2c700d4e30fb9f3f183f77e88c342807","manifest.webmanifest":"2457ef4913ac8778da4dbc3ead440216b151ca7a","assets/icon.svg":"932d64aa0555a72cb171227643365f11f407df68","assets/icon-192.png":"6b7e9f77e7471c8abf2f75e3f4741e20fd71ad6b","assets/icon-512.png":"3ed32a0d62d2a20264753a568bef00694b0aca08","assets/manifest.json":"2fad72e1d09b7a0f7159fd2c96aa87e705ec69e4"});
 const coreType=p=>p.endsWith(".html")?"text/html":p.endsWith(".css")?"text/css":p.endsWith(".js")?"javascript":p.endsWith(".json")||p.endsWith(".webmanifest")?"json":p.endsWith(".svg")||p.endsWith(".png")?"image/":null;
 const isArt=p=>typeof p==="string"&&/^assets\/(?:title|museum|festival|map(?:-[a-z]+)?|(?:room|yokai|restored|tool|rare-yokai|modern)-[a-z0-9-]+)\.webp$/.test(p);
 const safeResponse=(r,type)=>r&&r.ok&&(!type||(r.headers.get("content-type")||"").toLowerCase().includes(type));
@@ -54,7 +54,12 @@ async function migrateArt(){
  }
  await Promise.all(Array.from({length:Math.min(4,paths.length)},()=>copyWorker()));
 }
-self.addEventListener("install",e=>e.waitUntil((async()=>{await preload();try{await migrateArt()}catch{/* A valid game shell can still install if artwork migration fails. */}})()));
+self.addEventListener("install",e=>e.waitUntil((async()=>{
+ // Keep the current release intact. A failed installation leaves no partial candidate shell.
+ // A release identifier must be unique for each published set of core files.
+ try{await preload()}catch(error){try{await caches.delete(SHELL)}catch{}throw error}
+ try{await migrateArt()}catch{/* A valid game shell can still install if artwork migration fails. */}
+})()));
 self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const k of await caches.keys()){if(k.startsWith(PREFIX)&&k!==SHELL&&k!==ART)await caches.delete(k)}await self.clients.claim()})()));
 async function coreCached(req,path){
  try{

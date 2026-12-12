@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, ".."), prefix="/tsukumogami-tankentai/";
 const output=path.join(root,"artifacts","browser-smoke");
 const mime={".css":"text/css",".html":"text/html; charset=utf-8",".js":"application/javascript",".json":"application/json",".webmanifest":"application/manifest+json",".svg":"image/svg+xml",".png":"image/png",".webp":"image/webp",".mp4":"video/mp4"};
 // Explicit origin fault injection: Chromium's page offline emulation need not block worker-owned fetches.
-const blockedPaths=new Set(),blockedHits=new Map();let servedWorker=null;
+const blockedPaths=new Set(),blockedHits=new Map(),substitutedPaths=new Map();let servedWorker=null;
 const server=http.createServer(async(req,res)=>{
  try{
   const u=new URL(req.url,"http://localhost");
@@ -18,7 +18,7 @@ const server=http.createServer(async(req,res)=>{
   if(blockedPaths.has(rel)){blockedHits.set(rel,(blockedHits.get(rel)||0)+1);res.writeHead(503,{"content-type":"text/plain","cache-control":"no-store"}).end("simulated network failure");return}
   const file=path.resolve(root,rel);
   if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}
-  const buf=rel==="sw.js"&&servedWorker!==null?Buffer.from(servedWorker):await fs.readFile(file);
+  const buf=rel==="sw.js"&&servedWorker!==null?Buffer.from(servedWorker):substitutedPaths.has(rel)?Buffer.from(substitutedPaths.get(rel)):await fs.readFile(file);
   res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream","cache-control":"no-cache"}).end(buf);
  }catch{res.writeHead(404).end("not found")}
 });
@@ -1347,6 +1347,30 @@ async function main(){
    servedWorker=workerSource.replace('const RELEASE="'+original.release+'";','const RELEASE="'+simulatedRelease+'";');
    assert.notEqual(servedWorker,workerSource);
    for(const p of production.assets)blockedPaths.add(p);
+   // rc.119: deliver one wrong-version core file, with the right MIME, during a real update.
+   // The browser must reject the candidate and keep the current active worker and record.
+   substitutedPaths.set("missions.js","/* simulated partial deployment: stale script */");
+   try{
+    const failed=await page.evaluate(async()=>{
+     let timer,listener;const rejected=new Promise((resolve,reject)=>{
+      timer=setTimeout(()=>reject(Error("failed update did not settle")),60000);
+      listener=()=>{const w=pwaRegistration.installing;if(!w)return;const changed=()=>{if(w.state==="redundant")resolve("redundant");else if(w.state==="installed")resolve("installed")};w.addEventListener("statechange",changed);changed()};
+      pwaRegistration.addEventListener("updatefound",listener);
+     });
+     try{await pwaRegistration.update();return await rejected}finally{clearTimeout(timer);pwaRegistration.removeEventListener("updatefound",listener)}
+    });
+    assert.equal(failed,"redundant","mixed-version candidate must not install");
+    assert.equal(await page.evaluate(()=>!!pwaRegistration.waiting),false);
+    assert.equal((await page.evaluate(()=>swRequest("STATUS"))).release,original.release);
+    assert.equal(await page.evaluate(release=>caches.keys().then(keys=>keys.some(k=>k.endsWith(":shell:"+release))),simulatedRelease),false,"failed candidate shell cleaned up");
+    assert.deepEqual(await readState(page),originalState,"failed update preserves collection");
+    await click(page,'header button[data-view="book"]');
+    await page.waitForFunction(()=>{const i=document.querySelector('button[data-entry="kama"] img[data-art-path="assets/restored-kama.webp"]');return i&&i.complete&&i.naturalWidth===512});
+    await click(page,'header button[data-view="settings"]');
+    assert.equal((await page.evaluate(()=>swRequest("STATUS"))).release,original.release,"old app still usable");
+   }finally{substitutedPaths.clear()}
+   // Serve a different worker byte sequence on retry so the browser detects a new install attempt.
+   servedWorker+="\n// retry after complete deployment\n";
    await page.evaluate(()=>pwaRegistration.update());
    await page.waitForFunction(()=>!!pwaRegistration?.waiting&&updateAvailable,undefined,{timeout:90000});
    const migrated=await page.evaluate(()=>swRequest("STATUS",pwaRegistration.waiting));
@@ -1371,7 +1395,7 @@ async function main(){
    await page.waitForFunction(()=>{const i=document.querySelector('button[data-entry="kama"] img[data-art-path="assets/restored-kama.webp"]');return i&&i.complete&&i.naturalWidth===512});
    assert.deepEqual(errors,[],"update scenario browser errors");
    console.log("PASS real worker update: "+migrated.cached+" verified images retained, two repaired, learning record preserved");
-  }finally{blockedPaths.clear();await context.close();servedWorker=null}
+  }finally{blockedPaths.clear();substitutedPaths.clear();await context.close();servedWorker=null}
  }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());
