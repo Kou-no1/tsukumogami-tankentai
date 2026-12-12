@@ -118,3 +118,13 @@ rc.114 `0e0e7b029550b6319731fdca75f0095cacd372df` のブラウザ・印刷CIは�
 - [ ] 版一致、17コア、136画像・バナーのハッシュ、オフラインと既存の回帰を維持。
 
 物理端末・児童・実授業・紙・史実/権利・動画実再生・本番HTTPS・公開判断は別確認とする。
+
+
+## rc.117 検査結果（2026-12-12）
+- rc.115 `cca38689623b4df7442bb0e72949d19c40f9f9bf`：[ブラウザ](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/48964979933)・[印刷](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/48964979954) CI成功。
+- rc.117 `5617d077fb5db5b557fdfc934835c0f338e2f69b`：[ブラウザ](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/48965328021)・[印刷](https://github.com/Kou-no1/tsukumogami-tankentai/actions/runs/48965327858) CI成功。初見ガイド、画像読み込み確認、保存保護を含む。人による受入は未実施。
+
+## rc.118 追加ゲート
+- [ ] 17コアのGit blob識別子をCIで実ファイルと照合し、版不一致を検出する。コア編集後の更新は `node tests/release-contract.cjs --refresh-core` を明示的に実行する。
+- [ ] 同じJavaScript MIMEの取り違え、通信断での拒否、復旧時の正しいファイル再取得、全136画像の再利用、既存の保存記録維持を検査。
+- [ ] 本番更新は公開承認後にのみ行う。配信先で全ファイルの一致を確認し、更新前のworker/キャッシュおよび記録を保持する。実際の配信切替・ロールバックは未検証。
