@@ -622,8 +622,12 @@ const mode=["parts","research","teacher"].includes(query.get("mode"))?query.get(
 const course=["first-tools","grade3-life-tools","tool-research"].includes(query.get("course"))?query.get("course"):"";
 const n=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
 const section=(title,cls="m-panel")=>{const s=n("section",undefined,cls);s.append(n("h2",title));return s};
-function url(mode,id,key="tool"){const q=new URLSearchParams();if(mode!=="mission")q.set("mode",mode);if(id)q.set(key,id);if(course)q.set("course",course);return "./missions.html"+(q.size?"?"+q.toString():"")}
-function action(page,id){const q=new URLSearchParams({tool:id});if(course)q.set("course",course);if(page==="compare"){page="hands-on";q.set("step","compare")}return "./"+page+".html?"+q.toString()}
+const origin=byMission.get(query.get("mission"));
+function url(mode,id,key="tool"){const q=new URLSearchParams();if(mode!=="mission"){q.set("mode",mode);if(origin)q.set("mission",origin.id)}if(id)q.set(key,id);if(course)q.set("course",course);return "./missions.html"+(q.toString()?"?"+q.toString():"")}
+function action(page,id){const q=new URLSearchParams({tool:id});if(course)q.set("course",course);if(origin)q.set("mission",origin.id);if(page==="compare"){page="hands-on";q.set("step","compare")}return "./"+page+".html?"+q.toString()}
+function backToMission(id){return origin?url("mission",origin.id,"mission")+(origin.tools.includes(id)?"#mission-tool-"+id:""):url("mission")}
+function returnAction(id){const a=link(origin?"← "+origin.title+"にもどる":"総合ミッションへ",backToMission(id),origin?"m-primary m-return":"m-link");a.id="mission-return";return a}
+function restoreReturnFocus(m){const prefix="#mission-tool-",hash=location.hash;if(!hash.startsWith(prefix))return;const id=hash.slice(prefix.length);if(!m.tools.includes(id))return;const card=document.getElementById("mission-tool-"+id);if(card)requestAnimationFrame(()=>{card.focus({preventScroll:true});card.scrollIntoView({block:"start"})})}
 function link(text,href,cls="m-link"){const a=n("a",text,cls);a.href=href;return a}
 function button(text,fn,cls="m-button"){const b=n("button",text,cls);b.type="button";b.addEventListener("click",fn);return b}
 function picture(t){const f=n("figure",undefined,"m-picture"),im=n("img"),fallback=n("span",t.name+"の絵を表示できません","m-fallback");im.alt=t.name+"の学習用イラスト";im.src="./assets/tool-"+t.id+".webp";im.decoding="async";im.addEventListener("error",()=>{im.hidden=true;fallback.hidden=false},{once:true});fallback.hidden=true;f.append(im,fallback);return f}
@@ -638,31 +642,32 @@ function selectTool(mode){const box=section("どの道具を調べる？");
 function toolLinks(t){const a=n("div",undefined,"m-actions");a.append(link("観察室で調べる",action("observe",t.id)),link("道具を動かす",action("hands-on",t.id),"m-primary"),link("昔と今の比較へ（体験後）",action("compare",t.id)));return a}
 function renderParts(){
  const t=byTool.get(query.get("tool"));root.append(n("h1","道具の着目点を発見しよう"),n("p","絵と名前を見て、気になった部分や材料を選ぼう。表示される説明は、道具の工夫を考える手がかりです。"));
- if(!t){root.append(selectTool("parts"));return}
- const panel=section(t.name),head=n("div",undefined,"m-tool-layout"),copy=n("div");copy.append(n("p",t.desc),n("p","イラストは外観の学習用イメージ。内部や見えにくい部分も、名前と説明で調べます。","m-note"),external(t),n("p",t.sourceNote,"m-note"));head.append(picture(t),copy);panel.append(link("← ほかの道具をえらぶ",url("parts")),head);
+ if(!t){if(origin)root.append(returnAction());root.append(selectTool("parts"));return}
+ const panel=section(t.name),head=n("div",undefined,"m-tool-layout"),copy=n("div");copy.append(n("p",t.desc),n("p","イラストは外観の学習用イメージ。内部や見えにくい部分も、名前と説明で調べます。","m-note"),external(t),n("p",t.sourceNote,"m-note"));head.append(picture(t),copy);panel.append(link("← ほかの道具をえらぶ",url("parts")),origin?returnAction(t.id):n("span"),head);
  const count=n("p","", "m-count");count.id="part-count";count.setAttribute("role","status");const bar=n("progress");bar.max=2;bar.setAttribute("aria-label","発見した着目点の数");
  const details=n("div",undefined,"m-part-grid"),buttons=[],facts=[];
  const refresh=()=>{const ids=store.read().parts[t.id]||[];count.textContent="発見 "+ids.length+" / 2";bar.value=ids.length;for(let i=0;i<2;i++){buttons[i].setAttribute("aria-pressed",String(ids.includes(i)));facts[i].hidden=!ids.includes(i)}};
  t.parts.forEach((p,i)=>{const card=n("div",undefined,"m-part-card"),fact=n("p",p.fact,"m-fact");fact.hidden=true;fact.id="part-fact-"+i;const b=button((i+1)+"　"+p.label,()=>{save(d=>{d.parts[t.id]=[...new Set([...(d.parts[t.id]||[]),i])]});refresh()});b.dataset.part=String(i);b.setAttribute("aria-controls",fact.id);buttons.push(b);facts.push(fact);card.append(b,fact);details.append(card)});
- panel.append(count,bar,details,toolLinks(t),link("この道具で地域探究ノートを書く",url("research",t.id),"m-primary"),link("総合ミッションへ戻る",url("mission")));root.append(panel);refresh();
+ panel.append(count,bar,details,toolLinks(t),link("この道具で地域探究ノートを書く",url("research",t.id),"m-primary"),link(origin?"調べたことをミッションへ持ち帰る →":"総合ミッションへ戻る",backToMission(t.id),origin?"m-primary":"m-link"));root.append(panel);refresh();
 }
 function missionList(){
  const s=section("ミッションをえらぶ");const grid=n("div",undefined,"m-mission-grid");
- for(const m of MISSIONS){const a=link("",url("mission",m.id,"mission"),"m-card m-mission-card");a.dataset.mission=m.id;const art=n("div",undefined,"m-mission-art");for(const id of m.tools.slice(0,2))art.append(picture(byTool.get(id)));const done=store.read().missions[m.id]?.finished;a.append(art,n("strong",m.title),n("small",done?"✓ 説明をまとめた記録あり":m.tools.length+"つの道具をくらべよう"));grid.append(a)}
+ for(const m of MISSIONS){const a=link("",url("mission",m.id,"mission"),"m-card m-mission-card");a.dataset.mission=m.id;const art=n("div",undefined,"m-mission-art");for(const id of m.tools.slice(0,2))art.append(picture(byTool.get(id)));const done=store.read().missions[m.id]?.finished,checked=m.tools.filter(id=>evidence(id).ready).length;const bar=n("progress");bar.max=m.tools.length;bar.value=checked;bar.setAttribute("aria-label",m.title+"で調べた道具");a.append(art,n("strong",m.title),n("small",done?"✓ 説明をまとめた記録あり":m.tools.length+"つの道具をくらべよう"),bar,n("small","調べた道具 "+checked+" / "+m.tools.length));grid.append(a)}
  s.append(grid);return s;
 }
 function renderMission(){
  root.append(n("h1","くらしの工夫ミッション"),n("p","ちがう道具の形や働きをくらべて、自分のことばで工夫を伝えよう。時間制限はありません。"));
  const m=byMission.get(query.get("mission"));
  if(!m){root.append(missionList());return}
- const s=section(m.title);s.append(link("← ミッションをえらび直す",url("mission")));
+ document.body.classList.add("m-mission-detail");const s=section(m.title);s.append(link("← ミッションをえらび直す",url("mission")));const overview=n("p",undefined,"m-count");overview.id="mission-evidence-count";overview.setAttribute("role","status");const bar=n("progress");bar.max=m.tools.length;bar.setAttribute("aria-label","調べた道具の数");s.append(overview,bar);
  const step1=n("h3","1　道具を調べる"),grid=n("div",undefined,"m-mission-grid");
- const statuses=[];for(const id of m.tools){const t=byTool.get(id),card=n("article",undefined,"m-evidence-card"),status=n("p",evidenceText(evidence(id)),"m-evidence");status.dataset.evidence=id;statuses.push(status);card.append(picture(t),n("h4",t.name),status,link("着目点を発見する",url("parts",id),"m-primary"),link("動かして確かめる",action("hands-on",id)),link("観察室・資料へ",action("observe",id)));grid.append(card)}
+ const statuses=[];for(const id of m.tools){const t=byTool.get(id),card=n("article",undefined,"m-evidence-card"),status=n("p",evidenceText(evidence(id)),"m-evidence");status.dataset.evidence=id;statuses.push(status);card.id="mission-tool-"+id;card.tabIndex=-1;card.setAttribute("aria-label",t.name+"の調べた記録");card.append(picture(t),n("h4",t.name),status,link("着目点を発見する",url("parts",id),"m-primary"),link("動かして確かめる",action("hands-on",id)),link("観察室・資料へ",action("observe",id)));grid.append(card)}
  s.append(step1,n("p","それぞれの道具で、着目点の発見・観察・操作のいずれかを一つ試そう。前に取り組んだ記録も使えます。"),grid,n("h3","2　はたらきをくらべる"),n("p",m.question));
  const answers=n("div",undefined,"m-answer-grid"),feedback=n("p",undefined,"m-feedback");feedback.id="mission-feedback";feedback.setAttribute("role","status");
  const notes=n("textarea");notes.id="mission-note";notes.maxLength=LIMIT;notes.rows=5;notes.placeholder="わたしが見つけた工夫は…";const label=n("label",m.prompt);label.htmlFor=notes.id;
  const count=n("p",undefined,"m-note");const status=n("p",undefined,"m-finish-status");status.id="mission-finish-status";status.setAttribute("role","status");
- const printCopy=n("div",undefined,"m-print-only"),printText=n("p");printCopy.append(n("h3","わたしの説明"),printText);
+ const printCopy=n("div",undefined,"m-print-only m-mission-print"),printText=n("p"),printClaim=n("p"),printState=n("p"),printEvidence=n("ul");
+ printCopy.append(n("p","まなびたね ｜ つくもがみ探検隊"),n("h1",m.title),printState,n("h2","調べた道具と記録"),printEvidence,n("h2","はたらきをくらべる"),n("p",m.question),printClaim,n("h2","わたしの説明"),n("p",m.prompt),printText,n("p","見つけたことを自分の言葉で説明しよう。説明の質は自分や先生と見直します。"));
  const finish=button("ミッションの説明を完成させる",()=>{if(!ready())return;save(d=>{d.missions[m.id].finished=true});update()},"m-primary");finish.id="mission-finish";
  const print=button("説明を印刷する",()=>window.print(),"m-button");const buttons=[];
  function record(){return store.read().missions[m.id]||{claim:null,note:"",finished:false}}
@@ -672,23 +677,27 @@ function renderMission(){
   feedback.textContent=d.claim===null?"":d.claim===m.correct?"✓ "+m.reason:"ちがいをもう一度見つけよう。道具の働きに注目してね。";
   count.textContent=notes.value.length+" / "+LIMIT+"文字";finish.disabled=!ready()||d.finished;
   status.textContent=d.finished?"✓ 説明をまとめたよ！ 内容を自分で見直してみよう。":ready()?"説明を完成にできます。":"各道具の発見・観察・操作、正しい選択、自分の説明がそろうと完成できます。";
+  const checked=m.tools.filter(id=>evidence(id).ready).length;overview.textContent="調べた道具 "+checked+" / "+m.tools.length;bar.value=checked;
   statuses.forEach((el,i)=>{el.textContent=evidenceText(evidence(m.tools[i]))});printText.textContent=d.note||"（ここに説明を書こう）";
+  printEvidence.replaceChildren(...m.tools.map(id=>n("li",byTool.get(id).name+"： "+evidenceText(evidence(id)))));
+  printState.textContent=d.finished?"説明をまとめた記録あり":"途中の記録（下書き）";
+  printClaim.textContent=d.claim===null?"選んだ答え：まだ選んでいない":"選んだ答え： "+m.choices[d.claim]+(d.claim===m.correct?"（正解）":"（もう一度考えよう）");
  }
  m.choices.forEach((c,i)=>{const b=button(c,()=>{save(d=>{const old=d.missions[m.id]||{claim:null,note:"",finished:false};d.missions[m.id]={...old,claim:i,finished:old.claim===i&&old.finished}});update()});b.dataset.claim=String(i);buttons.push(b);answers.append(b)});
  notes.value=record().note;notes.addEventListener("input",()=>{save(d=>{const old=d.missions[m.id]||{claim:null,note:"",finished:false};d.missions[m.id]={...old,note:notes.value,finished:old.note===notes.value&&old.finished}});update()});
- s.append(answers,feedback,n("h3","3　見つけた工夫を説明する"),label,notes,count,finish,status,printCopy,print,link("地域探究ノートへ",url("research",m.tools[0]),"m-link"));root.append(s);update();
+ s.append(answers,feedback,n("h3","3　見つけた工夫を説明する"),label,notes,count,finish,status,printCopy,print,link("地域探究ノートへ",url("research",m.tools[0]),"m-link"));root.append(s);update();restoreReturnFocus(m);
 }
 function renderResearch(){
  root.append(n("h1","昔と今のくらし探究ノート"),n("p","アプリの説明だけで終わらせず、身近な資料や実物から確かめよう。今も使われる道具や、家庭・地域による違いも大切にしよう。"));
- const t=byTool.get(query.get("tool"));if(!t){root.append(selectTool("research"));return}
- const s=section(t.name+"と今のくらし");s.append(link("← 道具をえらび直す",url("research")));const head=n("div",undefined,"m-tool-layout"),copy=n("div");copy.append(n("h3","昔の道具"),n("p",t.desc),n("h3","今の例："+t.now),n("p",t.change),external(t),n("p",t.sourceNote,"m-note"));head.append(picture(t),copy);s.append(head,toolLinks(t));
+ const t=byTool.get(query.get("tool"));if(!t){if(origin)root.append(returnAction());root.append(selectTool("research"));return}
+ const s=section(t.name+"と今のくらし");s.append(link("← 道具をえらび直す",url("research")));if(origin)s.append(returnAction(t.id));const head=n("div",undefined,"m-tool-layout"),copy=n("div");copy.append(n("h3","昔の道具"),n("p",t.desc),n("h3","今の例："+t.now),n("p",t.change),external(t),n("p",t.sourceNote,"m-note"));head.append(picture(t),copy);s.append(head,toolLinks(t));
  s.append(n("h3","何を使って確かめる？"),n("p","聞き取りは相手の許可を得て、名前・住所・連絡先などを書かない。実物の火・刃・回転部・電気には触れず、大人と安全に調べよう。","m-note"));
  const get=()=>store.read().research[t.id]||{source:"",same:"",change:"",evidence:"",question:""};
  const group=n("div",undefined,"m-answer-grid");group.setAttribute("aria-label","調べ方");const controls=[];const printable=n("div",undefined,"m-print-only m-research-print"),sourcePrint=n("p");printable.append(n("h3","探究の記録"),sourcePrint);const mirrors=new Map();
  const update=()=>{const v=get();controls.forEach((b,i)=>b.setAttribute("aria-pressed",String(v.source===SOURCES[i])));sourcePrint.textContent="調べ方："+(v.source||"（未選択）");for(const [k,el] of mirrors)el.textContent=v[k]||"＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿"};
  SOURCES.forEach((source,i)=>{const b=button(source,()=>{save(d=>{d.research[t.id]={...get(),source}});update()});b.dataset.source=String(i);controls.push(b);group.append(b)});s.append(group);
  for(const [k,title] of FIELDS){const wrap=n("div",undefined,"m-field"),label=n("label",title),input=n("textarea");input.id="research-"+k;input.rows=4;input.maxLength=LIMIT;input.value=get()[k];label.htmlFor=input.id;input.addEventListener("input",()=>{save(d=>{d.research[t.id]={...get(),[k]:input.value}});update()});wrap.append(label,input);s.append(wrap);const mirror=n("p");mirrors.set(k,mirror);printable.append(n("h4",title),mirror)}
- s.append(n("p","資料の名前と分かったことを残そう。確かめていないことは、まだ分からないと書いて大丈夫。","m-note"),printable,button("探究ノートを印刷する",()=>window.print(),"m-primary"));root.append(s);update();
+ s.append(n("p","資料の名前と分かったことを残そう。確かめていないことは、まだ分からないと書いて大丈夫。","m-note"),printable,button("探究ノートを印刷する",()=>window.print(),"m-primary"),link(origin?"総合ミッションにもどる →":"総合ミッションへ",backToMission(t.id)));root.append(s);update();
 }
 function renderTeacher(){
  root.append(n("h1","先生・保護者向け授業パック"),n("p","小3社会の生活の道具・くらしの変化を中心とした補助教材です。学年は目安です。地域の具体的な歴史は地域資料などで補ってください。"));
@@ -709,6 +718,6 @@ function resetControls(){
  const d=n("details",undefined,"m-panel m-no-print"),summary=n("summary","共用端末の新しい記録を確認・消去する");d.append(summary,n("p","消去するのは今回のミッション・着目点・探究ノートだけ。妖怪の探索記録、観察・仕事体験・展示、操作・比較の記録には触れません。"));
  const confirm=n("div");confirm.hidden=true;const open=button("新しい記録の消去を確認する",()=>{confirm.hidden=false;cancel.focus()});const cancel=button("消さない",()=>{confirm.hidden=true;open.focus()});const clear=button("新しい記録だけ消す",()=>{store.reset();render();root.querySelector("h1")?.focus()});clear.id="mission-reset-confirm";confirm.append(n("p","このタブの新しい記録を消します。よろしいですか？"),cancel,clear);d.append(open,confirm);root.append(d);
 }
-function render(){root.replaceChildren();document.body.classList.remove("m-teacher-mode");if(mode==="parts")renderParts();else if(mode==="research")renderResearch();else if(mode==="teacher")renderTeacher();else renderMission();const h=root.querySelector("h1");if(h)h.tabIndex=-1;if(mode!=="teacher")resetControls();storageNote()}
+function render(){root.replaceChildren();document.body.classList.remove("m-teacher-mode","m-mission-detail");if(mode==="parts")renderParts();else if(mode==="research")renderResearch();else if(mode==="teacher")renderTeacher();else renderMission();const h=root.querySelector("h1");if(h)h.tabIndex=-1;if(mode!=="teacher")resetControls();storageNote()}
 render();window.addEventListener("pageshow",e=>{if(e.persisted){store.refresh();window.TsukuLearning?.refresh();render()}});
 })();

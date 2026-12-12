@@ -1,0 +1,37 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs/promises"),path=require("node:path"),http=require("node:http"),playwright=require("playwright");
+const {MISSIONS,KEY}=require("../missions.js");
+const root=path.resolve(__dirname,".."),prefix="/tsukumogami-tankentai/",engine=process.argv[2]||"chromium";
+const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".css":"text/css",".json":"application/json",".webmanifest":"application/manifest+json",".webp":"image/webp",".svg":"image/svg+xml",".png":"image/png"};
+const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"http://localhost");if(!u.pathname.startsWith(prefix)){res.writeHead(404).end();return}const file=path.resolve(root,decodeURIComponent(u.pathname.slice(prefix.length))||"index.html");if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}const body=await fs.readFile(file);res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream"}).end(body)}catch{if(!res.headersSent)res.writeHead(404);res.end()}});
+(async()=>{
+ assert.ok(["chromium","webkit","firefox"].includes(engine));await new Promise(r=>server.listen(0,"127.0.0.1",r));const base="http://127.0.0.1:"+server.address().port+prefix;
+ const browser=await playwright[engine].launch();try{
+ const context=await browser.newContext({viewport:{width:320,height:568},reducedMotion:"reduce",serviceWorkers:"block"}),page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
+ const route=async(file,mission,tool)=>{await page.waitForURL(u=>u.pathname.endsWith("/"+file)&&u.searchParams.get("mission")===mission&&(!tool||u.searchParams.get("tool")===tool));assert.equal(new URL(page.url()).searchParams.get("course"),"grade3-life-tools")};
+ const original='{"collected":["kama"],"clues":{"kama":[0,1]}}';
+ await page.goto(base+"missions.html?mission=school&course=grade3-life-tools");
+ await page.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),original);
+ await page.locator("#mission-note").fill("形と働きの違いを調べる。");
+ assert.equal(await page.locator("#mission-evidence-count").textContent(),"調べた道具 0 / 2");
+ await page.locator("#mission-tool-slate").getByRole("link",{name:"着目点を発見する"}).click();await route("missions.html","school","slate");assert.equal(new URL(page.url()).searchParams.get("mode"),"parts");
+ await page.locator("[data-part='0']").press("Enter");assert.equal(await page.locator("#part-count").textContent(),"発見 1 / 2");
+ await page.locator("#mission-return").click();await route("missions.html","school");await page.waitForFunction(()=>document.activeElement?.id==="mission-tool-slate");
+ assert.equal(await page.locator("#mission-evidence-count").textContent(),"調べた道具 1 / 2");assert.equal(await page.locator("#mission-note").inputValue(),"形と働きの違いを調べる。");
+ await page.locator("#mission-tool-slate").getByRole("link",{name:"動かして確かめる"}).click();await route("hands-on.html","school","slate");
+ await page.locator("#slate-write").click();await page.locator("#slate-erase").click();await page.locator("#mission-return-inline").waitFor({state:"visible"});await page.locator("#mission-return-inline").click();await route("missions.html","school");
+ assert.match(await page.locator("[data-evidence='slate']").textContent(),/操作/);
+ await page.locator("#mission-tool-abacus").getByRole("link",{name:"観察室・資料へ"}).click();await route("observe.html","school","abacus");
+ await page.locator("#choice-0").click();await page.locator("#mission-return-inline").click();await route("missions.html","school");await page.waitForFunction(()=>document.activeElement?.id==="mission-tool-abacus");
+ assert.equal(await page.locator("#mission-evidence-count").textContent(),"調べた道具 2 / 2");assert.match(await page.locator("[data-evidence='abacus']").textContent(),/観察/);
+ await page.locator("[data-claim='0']").click();await page.locator("#mission-finish").click();assert.match(await page.locator("#mission-finish-status").textContent(),/まとめたよ/);
+ await page.getByRole("link",{name:"地域探究ノートへ"}).click();await route("missions.html","school","slate");assert.equal(new URL(page.url()).searchParams.get("mode"),"research");await page.locator("#research-evidence").fill("資料を読んで確認した。");
+ await page.locator("#mission-return").click();await route("missions.html","school");assert.match(await page.locator("#mission-finish-status").textContent(),/まとめたよ/);
+ await page.getByRole("link",{name:"ミッションをえらび直す"}).click();await page.waitForURL(u=>u.pathname.endsWith("/missions.html")&&!u.searchParams.has("mission"));assert.match(await page.locator("[data-mission='school']").innerText(),/調べた道具 2 \/ 2/);
+ for(const m of MISSIONS){await page.goto(base+"missions.html?mission="+m.id);const href=await page.locator("#mission-tool-"+m.tools[0]).getByRole("link",{name:"動かして確かめる"}).getAttribute("href");assert.equal(new URL(href,base).searchParams.get("mission"),m.id);await page.goto(new URL(href,base).href);assert.ok(await page.locator("[data-tl-mission-return]").isVisible());assert.equal(new URL(await page.locator("[data-tl-mission-return]").getAttribute("href"),base).searchParams.get("mission"),m.id)}
+ await page.goto(base+"observe.html?tool=wash&mission=__proto__&course=grade3-life-tools");assert.equal(await page.locator("[data-tl-mission-return]").count(),0);assert.equal(await page.locator("#mission-return-inline").count(),0);assert.equal(await page.evaluate(()=>TsukuLearning.missionContext()),null);
+ await page.goto(base+"missions.html?mission=school#mission-tool-wash");assert.equal(await page.locator("#mission-tool-wash").count(),0);
+ assert.equal(await page.evaluate(()=>localStorage.getItem("tsukumogami:v1")),original);assert.ok(await page.evaluate(KEY=>JSON.parse(sessionStorage.getItem(KEY)).missions.school.finished,KEY));assert.deepEqual(errors,[]);
+ await context.close();console.log(engine+": mission→parts→operation→observation→research→same mission; route validation, focus and save preservation passed");
+ }finally{await browser.close();await new Promise(r=>server.close(r))}
+})().catch(e=>{console.error(e);process.exitCode=1;server.close()});

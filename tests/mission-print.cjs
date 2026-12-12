@@ -1,0 +1,16 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs/promises"),path=require("node:path"),http=require("node:http"),{chromium}=require("playwright");
+const {MISSIONS,KEY}=require("../missions.js");
+const root=path.resolve(__dirname,".."),out=path.join(root,"artifacts","mission-print");
+const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".css":"text/css",".webp":"image/webp"};
+const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"http://localhost"),file=path.resolve(root,decodeURIComponent(u.pathname).replace(/^\/+/,""));if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream"}).end(await fs.readFile(file))}catch{if(!res.headersSent)res.writeHead(404);res.end()}});
+(async()=>{await fs.mkdir(out,{recursive:true});await new Promise(r=>server.listen(0,"127.0.0.1",r));const base="http://127.0.0.1:"+server.address().port+"/";const browser=await chromium.launch();try{
+ const page=await browser.newPage({viewport:{width:794,height:1123},locale:"ja-JP",serviceWorkers:"block"});const errors=[];page.on("pageerror",e=>errors.push(e.message));await page.goto(base+"missions.html");
+ const record={version:1,parts:{},missions:{},research:{}};for(const m of MISSIONS){for(const id of m.tools)record.parts[id]=[0,1];record.missions[m.id]={claim:m.correct,note:"形や働きをくらべて、昔と今のくらしの工夫を見つけた。".repeat(8).slice(0,180),finished:true}}
+ await page.evaluate(({KEY,record})=>sessionStorage.setItem(KEY,JSON.stringify(record)),{KEY,record});
+ const rows=[];async function pdf(name,expected,background){await page.evaluate(()=>document.fonts.ready);const bytes=await page.pdf({path:path.join(out,name+".pdf"),preferCSSPageSize:true,printBackground:background});const pages=(bytes.toString("latin1").match(/\/Type\s*\/Page\b/g)||[]).length;rows.push({name,pages,expected});assert.equal(pages,expected,name+" A4 page count")}
+ for(const m of MISSIONS){await page.goto(base+"missions.html?mission="+m.id);await page.emulateMedia({media:"print"});const p=page.locator(".m-mission-print");assert.ok(await p.isVisible());assert.match(await p.innerText(),/説明をまとめた記録あり/);assert.match(await p.innerText(),/（正解）/);assert.ok((await p.innerText()).includes(record.missions[m.id].note));assert.equal(await page.locator(".m-evidence-card").first().isVisible(),false);await pdf("mission-"+m.id,1,true);await page.emulateMedia({media:"screen"})}
+ await page.goto(base+"missions.html?mode=teacher");await page.emulateMedia({media:"print"});assert.equal(await page.locator(".m-print-sheet:visible").count(),3);await pdf("teacher-color",3,true);await pdf("teacher-mono",3,false);
+ await fs.writeFile(path.join(out,"summary.json"),JSON.stringify(rows,null,2));assert.deepEqual(errors,[]);console.log("All six mission explanations fit A4; teacher pack 3 pages color and monochrome.")
+ }finally{await browser.close();await new Promise(r=>server.close(r))}
+})().catch(e=>{console.error(e);process.exitCode=1;server.close()});

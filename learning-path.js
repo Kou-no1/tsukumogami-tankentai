@@ -12,6 +12,22 @@
   });
   const IDS = Object.keys(TOOL_NAMES);
   const PRACTICE_IDS = new Set(["wash", "slate", "phone", "basket", "icebox", "otedama"]);
+  const MISSION_IDS = new Set(["clothes", "rice", "sound", "food", "school", "field"]);
+  function missionContext() {
+    const id = new URLSearchParams(location.search).get("mission");
+    return MISSION_IDS.has(id) ? id : null;
+  }
+  function missionReturn(id) {
+    const mission = missionContext(); if (!mission) return null;
+    const q = new URLSearchParams({mission}); const c = contextCourse(); if (c) q.set("course", c.id);
+    return "./missions.html?" + q.toString() + (validTool(id) ? "#mission-tool-" + id : "");
+  }
+  function missionToolLink(mode, id) {
+    if (!["parts", "research"].includes(mode) || !validTool(id)) return "./missions.html";
+    const q = new URLSearchParams({mode, tool: id}); const c = contextCourse(), mission = missionContext();
+    if (c) q.set("course", c.id); if (mission) q.set("mission", mission);
+    return "./missions.html?" + q.toString();
+  }
   const SOURCE = "https://www.mext.go.jp/content/20230308-mxt_kyoiku02-100002607_003.pdf#page=48";
   const courses = Object.freeze([
     Object.freeze({ id: "first-tools", title: "道具を見つけて、動かそう", band: "はじめて・小1〜2にも", subject: "おすすめの入門", goal: "形を見て、何に使う道具か話してみよう。", reason: "動かすと結果が見えやすい道具から始めます。", toolIds: Object.freeze(["wash", "slate", "otedama"]), alignmentStatus: "recommended", coverage: "recommended", image: "wash", nextUnitIds: Object.freeze(["grade3-life-tools"]) }),
@@ -140,6 +156,7 @@
     else if (page === "worksheet" && ["compare", "timeline", "lifeMap", "museum", "cards"].includes(options?.mode)) query.set("mode", options.mode);
     query.set("tool", id); if (page === "compare") query.set("step", "compare");
     const c = contextCourse(); if (c) query.set("course", c.id);
+    const mission = missionContext(); if (mission && page !== "learn") query.set("mission", mission);
     return "./" + file + "?" + query.toString();
   }
   function next(id) {
@@ -173,6 +190,8 @@
   function renderPathNow(host, options) {
     const id = validTool(options.toolId) ? options.toolId : activeTool(), c = contextCourse();
     host.classList.add("tl-path"); host.setAttribute("aria-label", "学びの道順"); host.replaceChildren();
+    const back = missionReturn(id);
+    if (back) { const a = anchor("← もとの総合ミッションにもどる", back, "tl-mission-return"); a.dataset.tlMissionReturn = "true"; host.append(a); }
     if (!c) {
       host.classList.add("tl-free"); host.append(node("p", "自由に学んでいます。1つの道具を、観察から展示までつなげて調べることもできます。"), anchor("学び方をえらぶ", "./learn.html", "tl-small-link")); return;
     }
@@ -240,7 +259,7 @@
   }
   refresh();
   window.TsukuLearning = Object.freeze({
-    courses, course: contextCourse, state: snapshot, progress, next, mark, pathLink, renderPath, homeCardsHTML,
+    courses, course: contextCourse, state: snapshot, progress, next, mark, pathLink, renderPath, homeCardsHTML, missionContext, missionReturn, missionToolLink,
     observedIds: () => snapshot().observed, practicedIds: () => snapshot().practiced,
     getDraft, saveDraft, completeExhibit, syncActivities, refresh, storageAvailable: () => { refresh(); return available; },
     renderLearn, toolName: id => validTool(id) ? TOOL_NAMES[id] : "道具"
