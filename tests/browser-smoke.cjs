@@ -253,6 +253,13 @@ async function main(){
     await click(page,'#menu button[data-tool="abacus"]');await fit(page,"hands-on abacus");
     assert.equal(await page.locator(".abacus-upper .bead").count(),2);assert.equal(await page.locator(".abacus-lower .bead").count(),8);
     assert.equal(await page.locator("#abacus-value").textContent(),"0");
+    // Real mouse pointer gestures on a 320px viewport; taps remain independent.
+    async function dragFrom(locator,dx,dy){await locator.scrollIntoViewIfNeeded();const r=await locator.boundingBox();assert(r);await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();await page.mouse.move(r.x+r.width/2+dx,r.y+r.height/2+dy,{steps:8});await page.mouse.up()}
+    await dragFrom(page.locator("#abacus-0-lower-2"),0,-34);assert.equal(await page.locator("#abacus-value").textContent(),"20");
+    await dragFrom(page.locator("#abacus-1-upper"),0,34);assert.equal(await page.locator("#abacus-value").textContent(),"25");
+    await dragFrom(page.locator("#abacus-1-upper"),0,-34);assert.equal(await page.locator("#abacus-value").textContent(),"20");
+    await dragFrom(page.locator("#abacus-0-lower-1"),0,34);assert.equal(await page.locator("#abacus-value").textContent(),"0");
+    await click(page,"#abacus-1-lower-2");assert.equal(await page.locator("#abacus-value").textContent(),"2");await click(page,"#abacus-reset");
     await click(page,"#abacus-check");assert.equal(await page.locator("#abacus-goal").textContent(),"27");assert(!(await page.locator("#fact").isVisible()));
     await click(page,"#abacus-0-lower-2");await click(page,"#abacus-1-upper");await click(page,"#abacus-1-lower-2");assert.equal(await page.locator("#abacus-value").textContent(),"27");
     await click(page,"#abacus-1-lower-2");assert.equal(await page.locator("#abacus-value").textContent(),"26");await click(page,"#abacus-1-lower-2");
@@ -275,7 +282,18 @@ async function main(){
     const phoneViewport=page.viewportSize();await page.setViewportSize({width:320,height:720});await fit(page,"hands-on phone 320px");
     assert(await page.locator(".phone-dial-model").evaluate(d=>{const a=Array.from(d.querySelectorAll("button"),b=>b.getBoundingClientRect());return a.every((r,i)=>r.width>=44&&r.height>=44&&a.every((q,j)=>i===j||Math.hypot((r.left+r.width/2)-(q.left+q.width/2),(r.top+r.height/2)-(q.top+q.height/2))>=(r.width+q.width)/2-1))}),"narrow dial buttons remain separated");await page.setViewportSize(phoneViewport);
     await click(page,"#phone-lift");await click(page,"#phone-digit-0");await click(page,"#phone-digit-0");await click(page,"#phone-digit-0");assert.equal(await page.locator("#phone-number").textContent(),"000");assert(!(await page.locator("#fact").isVisible()));
-    await click(page,"#phone-clear");assert.equal(await page.locator("#phone-number").textContent(),"―");await click(page,"#phone-digit-1");await click(page,"#phone-digit-2");await click(page,"#phone-digit-3");assert.equal(await page.locator("#phone-number").textContent(),"123");assert(!(await page.locator("#fact").isVisible()));
+    await click(page,"#phone-clear");assert.equal(await page.locator("#phone-number").textContent(),"―");
+    // Rotary pointer arc: a partial rotation must not enter a digit; a full rotation enters exactly one.
+    async function rotateDigit(n,degrees){
+      const dial=page.locator(".phone-dial-model");await dial.scrollIntoViewIfNeeded();const frame=await dial.boundingBox(),b=await page.locator("#phone-digit-"+n).boundingBox();assert(frame&&b);
+      const cx=frame.x+frame.width/2,cy=frame.y+frame.height/2,x=b.x+b.width/2,y=b.y+b.height/2,r=Math.hypot(x-cx,y-cy),angle=Math.atan2(y-cy,x-cx);
+      await page.mouse.move(x,y);await page.mouse.down();
+      for(let i=1;i<=12;i++){const a=angle+degrees*Math.PI/180*i/12;await page.mouse.move(cx+r*Math.cos(a),cy+r*Math.sin(a))}
+      await page.mouse.up();
+    }
+    await rotateDigit(1,26);assert.equal(await page.locator("#phone-number").textContent(),"―");
+    await rotateDigit(1,87);assert.equal(await page.locator("#phone-number").textContent(),"1");
+    await click(page,"#phone-digit-2");await click(page,"#phone-digit-3");assert.equal(await page.locator("#phone-number").textContent(),"123");assert(!(await page.locator("#fact").isVisible()));
     await click(page,"#phone-hang");assert.equal(await page.locator("#phone-model").getAttribute("data-lifted"),"false");assert(await page.locator("#fact").isVisible());assert(await page.locator("#phone-lift").isDisabled());
     await click(page,'#menu button[data-tool="senba"]');await fit(page,"hands-on senba");for(let i=0;i<3;i++)await click(page,"#senba-pull");
     assert.equal(await page.locator('#senba-model .farm-stalk[data-separated="true"]').count(),3);assert.equal(await page.locator("#senba-model .kernel").count(),9);assert(await page.locator("#senba-pull").isDisabled());assert(await page.locator("#fact").isVisible());
@@ -328,10 +346,16 @@ async function main(){
      await click(page,"#"+id+"-launch");for(let i=0;i<4;i++)await click(page,"#"+id+"-step");
      if(id==="kendama"){await click(page,"#kendama-pos-0");await click(page,"#kendama-catch")}else await click(page,"#otedama-pos-0");
      assert.match(await page.locator("#"+id+"-progress").innerText(),/0 \/ 3/);assert(!(await page.locator("#fact").isVisible()));
-     for(const target of targets){
-      await click(page,"#"+id+"-launch");for(let i=0;i<4;i++)await click(page,"#"+id+"-step");
-      assert.equal(await page.locator("#"+id+"-field").getAttribute("data-phase"),"catch");
-      await click(page,"#"+id+"-pos-"+target);if(id==="kendama")await click(page,"#kendama-catch");
+     for(const [round,target] of targets.entries()){
+      if(round===0)await click(page,"#"+id+"-field .toss-ball");else await click(page,"#"+id+"-launch");
+      for(let i=0;i<4;i++)await click(page,"#"+id+"-step");
+      const field=page.locator("#"+id+"-field");assert.equal(await field.getAttribute("data-phase"),"catch");
+      if(round===0&&id==="kendama"){
+       const cup=field.locator(".toss-cup");await field.scrollIntoViewIfNeeded();const f=await field.boundingBox(),c=await cup.boundingBox();assert(f&&c);
+       const x=c.x+c.width/2,y=c.y+c.height/2;await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(f.x+f.width*.81,y,{steps:10});await page.mouse.up();
+      }else if(round===0&&id==="otedama"){await field.locator(".toss-hand").nth(target).click()}
+      else{await click(page,"#"+id+"-pos-"+target);if(id==="kendama")await click(page,"#kendama-catch")}
+      assert.match(await page.locator("#"+id+"-progress").innerText(),new RegExp("成功："+(round+1)+" / 3"));
      }
      assert.match(await page.locator("#"+id+"-progress").innerText(),/3 \/ 3/);assert(await page.locator("#fact").isVisible());assert(await page.locator("#"+id+"-launch").isDisabled());
     }
