@@ -58,7 +58,7 @@
 .gram-model{position:relative;overflow:hidden}
 .gram-deck{position:relative;max-width:300px;aspect-ratio:1.35;margin:auto;background:#886140;border:6px solid #5e402b;border-radius:12px}
 .gram-record{position:absolute;left:7%;top:8%;width:64%;aspect-ratio:1;border:3px solid #302d2b;border-radius:50%;background:repeating-radial-gradient(circle at center,#242329 0 5px,#4a4546 5px 6px,#242329 6px 9px);box-shadow:0 4px 8px #21170d88}
-.gram-record::before{content:"";position:absolute;inset:36%;border:2px solid #b39056;background:#caa05d;border-radius:50%}
+.gram-record[data-ready=true],.gram-arm[data-ready=true],.sew-pedal[data-ready=true]{cursor:pointer;outline:3px solid #f1cf88;outline-offset:3px;touch-action:manipulation}.gram-record::before{content:"";position:absolute;inset:36%;border:2px solid #b39056;background:#caa05d;border-radius:50%}
 .gram-record::after{content:"";position:absolute;width:8px;height:8px;background:#f3d396;border-radius:50%;left:48%;top:8%}
 .gram-deck[data-playing=true] .gram-record{animation:record-spin 1.6s linear infinite}
 .gram-arm{position:absolute;z-index:1;left:75%;top:12%;height:10px;width:41%;transform-origin:8% 50%;transform:rotate(100deg);border-radius:6px;background:#dac7a6;border:2px solid #574e40;transition:transform .3s}
@@ -865,8 +865,8 @@ function tomi(stage,t){
  bindCircularTurn(wheel,()=>loaded&&turns<3,()=>turn.click());draw();
 }
 function gramophone(stage,t){
- stage.append(node("h3","レコードを回してみよう"));
- const model=node("div",undefined,"mechanism gram-model");model.setAttribute("aria-hidden","true");const horn=node("div",undefined,"gram-horn"),deck=node("div",undefined,"gram-deck"),record=node("div",undefined,"gram-record"),arm=node("div",undefined,"gram-arm");deck.id="gram-deck";deck.append(record,arm);
+ stage.append(node("h3","レコードを回してみよう"),node("p","ぜんまいを巻いたらレコードの絵を押し、針を押しても操作できるよ。下のボタンでも同じ体験ができるよ。","direct-hint"));
+ const model=node("div",undefined,"mechanism gram-model");model.setAttribute("aria-hidden","true");const horn=node("div",undefined,"gram-horn"),deck=node("div",undefined,"gram-deck"),record=node("div",undefined,"gram-record"),arm=node("div",undefined,"gram-arm");deck.id="gram-deck";record.id="gram-record-touch";arm.id="gram-arm-touch";deck.append(record,arm);
  const spring=node("div",undefined,"gram-spring");for(let i=0;i<3;i++)spring.append(node("span","○"));
  const sound=node("div","レコードは止まっているよ","gram-sound");model.append(horn,deck,node("p","ぜんまいにためた力（イメージ）"),spring,sound);stage.append(model);
  let wound=0,playing=false,needle=false,heard=false,done=false;
@@ -875,24 +875,24 @@ function gramophone(stage,t){
  const crank=button("ぜんまいを巻く","gram-crank",()=>{if(wound>=3||done)return;wound++;draw();status(wound===3?"次はレコードを回そう。":"ぜんまいに力をためているよ。");if(wound===3)spin.focus()});
  const spin=button("レコードを回す","gram-spin",()=>{if(wound<3||playing||done)return;playing=true;draw();status("回るレコードに針をのせよう。");lower.focus()});
  const lower=button("針をのせる","gram-needle",()=>{if(!playing||needle||done)return;needle=true;heard=true;draw();status("みぞで針が振動し、音が伝わるしくみだよ。");stop.focus()});
- const stop=button("針を上げて止める","gram-stop",()=>{if(!playing||!needle||done)return;playing=false;needle=false;done=true;draw();status("蓄音機で音を聞くしくみが分かったね！");if(heard)finish(t);focusAfterOperation()});spin.className="primary";controls.append(crank,spin,lower,stop);
+ const stop=button("針を上げて止める","gram-stop",()=>{if(!playing||!needle||done)return;playing=false;needle=false;done=true;draw();status("蓄音機で音を聞くしくみが分かったね！");if(heard)finish(t);focusAfterOperation()});spin.className="primary";controls.append(crank,spin,lower,stop);record.addEventListener("click",()=>{if(!spin.disabled)spin.click()});arm.addEventListener("click",()=>{if(!lower.disabled)lower.click()});
  stage.append(progress,controls,node("p","ぜんまい式・円盤型の簡略モデル。音は再生しないよ。回転速度・針の動き・巻く回数は実測ではないよ。","model-label"));
- function draw(){deck.dataset.playing=String(playing);deck.dataset.needle=String(needle);Array.from(spring.children).forEach((s,i)=>{s.dataset.full=String(i<wound&&!done);s.textContent=i<wound&&!done?"●":"○"});crank.disabled=wound>=3||done;spin.disabled=wound<3||playing||done;lower.disabled=!playing||needle||done;stop.disabled=!playing||!needle||done;sound.textContent=needle?"みぞ → 針の振動 → 音":playing?"レコードが回っているよ":done?"針を上げて停止":"レコードは止まっているよ";progress.textContent=done?"体験完了":needle?"針がみぞをたどる":playing?"レコードが回転中":"ぜんまい： "+wound+" / 3"}
+ function draw(){deck.dataset.playing=String(playing);deck.dataset.needle=String(needle);record.dataset.ready=String(wound===3&&!playing&&!done);arm.dataset.ready=String(playing&&!needle&&!done);Array.from(spring.children).forEach((s,i)=>{s.dataset.full=String(i<wound&&!done);s.textContent=i<wound&&!done?"●":"○"});crank.disabled=wound>=3||done;spin.disabled=wound<3||playing||done;lower.disabled=!playing||needle||done;stop.disabled=!playing||!needle||done;sound.textContent=needle?"みぞ → 針の振動 → 音":playing?"レコードが回っているよ":done?"針を上げて停止":"レコードは止まっているよ";progress.textContent=done?"体験完了":needle?"針がみぞをたどる":playing?"レコードが回転中":"ぜんまい： "+wound+" / 3"}
  draw();
 }
 
 
 function sewing(stage,t){
- stage.append(node("h3","足の力はどこに伝わる？"));
+ stage.append(node("h3","足の力はどこに伝わる？"),node("p","ペダルの絵を押すたびに前と後ろが交互に動くよ。下のボタンでも体験できるよ。","direct-hint"));
  const model=node("div",undefined,"mechanism sew-model");model.id="sew-model";model.setAttribute("aria-hidden","true");
  const head=node("div",undefined,"sew-head"),wheel=node("div",undefined,"sew-headwheel"),needle=node("div",undefined,"sew-needle");head.append(node("strong","針を動かす"),wheel,needle);
  const cloth=node("div",undefined,"sew-cloth"),stitches=node("div",undefined,"sew-stitches");for(let i=0;i<4;i++)stitches.append(node("span"));cloth.append(stitches);
- const table=node("div",undefined,"sew-table"),drive=node("div",undefined,"sew-drive");drive.append(node("span","ベルトと車輪","sew-drive-label"),node("div",undefined,"sew-belt"),node("div",undefined,"sew-wheel"),node("div",undefined,"sew-pedal"));model.append(head,cloth,table,drive);stage.append(model);
+ const table=node("div",undefined,"sew-table"),drive=node("div",undefined,"sew-drive");const pedal=node("div",undefined,"sew-pedal");pedal.id="sew-pedal-touch";drive.append(node("span","ベルトと車輪","sew-drive-label"),node("div",undefined,"sew-belt"),node("div",undefined,"sew-wheel"),pedal);model.append(head,cloth,table,drive);stage.append(model);
  let count=0,last="back";
  const progress=node("p","足の動き：0 / 4","progress-text");progress.id="sew-progress";
  const controls=node("div",undefined,"controls");
- const front=button("ペダルの前をふむ","sew-front",()=>press("front")),back=button("ペダルの後ろをふむ","sew-back",()=>press("back"));controls.append(front,back);stage.append(progress,controls,node("p","ペダル → 車輪・ベルト → 針の動きを表す簡略模型。回数やぬい目は体験用。実物の針・回転部分にはさわらないよ。","model-label"));
- function draw(){model.dataset.direction=last;model.style.setProperty("--sew-angle",count*160+"deg");Array.from(stitches.children).forEach((s,i)=>s.dataset.made=String(i<count));front.disabled=count>=4||last==="front";back.disabled=count>=4||last==="back";progress.textContent="足の動き："+count+" / 4"+(count===4?" ・ 体験完了":"")}
+ const front=button("ペダルの前をふむ","sew-front",()=>press("front")),back=button("ペダルの後ろをふむ","sew-back",()=>press("back"));controls.append(front,back);pedal.addEventListener("click",()=>press(last==="front"?"back":"front"));stage.append(progress,controls,node("p","ペダル → 車輪・ベルト → 針の動きを表す簡略模型。回数やぬい目は体験用。実物の針・回転部分にはさわらないよ。","model-label"));
+ function draw(){model.dataset.direction=last;pedal.dataset.ready=String(count<4);model.style.setProperty("--sew-angle",count*160+"deg");Array.from(stitches.children).forEach((s,i)=>s.dataset.made=String(i<count));front.disabled=count>=4||last==="front";back.disabled=count>=4||last==="back";progress.textContent="足の動き："+count+" / 4"+(count===4?" ・ 体験完了":"")}
  function press(direction){if(count>=4||last===direction)return;last=direction;count++;delete model.dataset.step;void needle.offsetWidth;model.dataset.step=String(count);draw();if(count===4){status("足の力が車輪やベルトを通って針に伝わったね！");finish(t);focusAfterOperation()}else{status("足の動きで車輪が回り、針が動くしくみだよ。");(direction==="front"?back:front).focus()}}
  draw();
 }
