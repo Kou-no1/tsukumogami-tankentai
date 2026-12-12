@@ -434,6 +434,9 @@ main{max-width:1000px}
 
 /* rc.94: direct illustration targets retain the original guarded controls. */
 #ice-upper-touch[data-touch-ready=true],#ice-door-touch[data-touch-ready=true],#table-room-touch[data-touch-ready=true]{cursor:pointer;outline:2px dashed #e2c083;outline-offset:-4px}#ice-upper-touch[data-touch-ready=false],#ice-door-touch[data-touch-ready=false],#table-room-touch[data-touch-ready=false]{cursor:default}#brush-stick-touch{touch-action:none;cursor:grab;user-select:none;transform:translateY(var(--ink-drag,0px));outline:2px solid #d4b97c;outline-offset:3px}#brush-stick-touch:active{cursor:grabbing}
+
+/* rc.107: optional direct interactions for educational models; existing controls remain equivalent. */
+#senba-stalks-touch{touch-action:none;user-select:none}#senba-stalks-touch .farm-stalk{transform:translateY(var(--stalk-preview,0px)) rotate(-10deg)}#senba-stalks-touch[data-touch-ready=true]{cursor:grab}#senba-stalks-touch[data-touch-ready=true]:active{cursor:grabbing}#thresh-pedal-touch,#pack-flap-touch{min-height:48px;padding:8px}#thresh-stalks-touch[data-touch-ready=true],#thresh-pedal-touch[data-touch-ready=true],#pack-flap-touch[data-touch-ready=true]{cursor:pointer;touch-action:manipulation}#senba-stalks-touch[data-touch-ready=true],#thresh-stalks-touch[data-touch-ready=true],#thresh-pedal-touch[data-touch-ready=true],#pack-flap-touch[data-touch-ready=true]{outline:2px dashed #a88a54;outline-offset:-3px;border-radius:8px}
 </style><link rel="stylesheet" href="./learning-path.css"></head><body><main>
 <nav class="nav"><a href="./index.html">← 探検隊にもどる</a><a href="./observe.html">道具の観察室</a></nav>
 <h1>昔の道具を動かそう</h1><p>好きな場所から、道具のひみつを見つけよう。</p><div id="learning-path"></div><div class="gallery-intro"><h2>どこを体験する？</h2><div><p id="gallery-count" role="status">今回の体験：0 / 24</p><p id="comparison-progress">くらべた道具：0 / 24</p></div></div><progress id="gallery-progress" value="0" max="24" aria-label="今回体験した道具の数"></progress><section class="passport-tools" aria-label="今回の体験パスポート"><p id="passport-note" class="passport-note">同じタブで体験と比較を記録するよ。妖怪の記憶とは別の記録です。</p><div class="passport-actions"><button type="button" id="passport-resume" class="primary">次の未体験の道具へ</button><button type="button" id="passport-compare" disabled>比較の続きへ</button><button type="button" id="passport-reset" aria-expanded="false" aria-controls="passport-confirm" disabled>今回の体験・比較をリセット</button></div><div id="passport-confirm" class="passport-confirm" hidden><p>今回の体験と比較の記録だけを消します。妖怪の記憶や設定は消えません。</p><div class="passport-actions"><button type="button" id="passport-confirm-reset">体験・比較だけ消す</button><button type="button" id="passport-cancel-reset">消さない</button></div></div><p id="passport-feedback" class="passport-feedback" role="status" hidden></p></section><div id="chapter-picker" class="chapter-picker" role="group" aria-label="体験する場所"></div><div class="chapter-filter-row"><p id="gallery-filter-label">すべての道具</p><button type="button" id="chapter-all" aria-controls="menu" aria-pressed="true">すべて表示</button></div><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
@@ -936,7 +939,7 @@ function phone(stage,t){
 
 function farmDisplay(stage,kind){
  const model=node("div",undefined,"mechanism farm-model");model.setAttribute("aria-hidden","true");model.id=kind+"-model";
- const stalks=node("div",undefined,"farm-stalks");for(let i=0;i<3;i++)stalks.append(node("span",undefined,"farm-stalk"));model.append(node("p","稲の穂"),stalks);
+ const stalks=node("div",undefined,"farm-stalks");stalks.id=kind+"-stalks-touch";for(let i=0;i<3;i++)stalks.append(node("span",undefined,"farm-stalk"));model.append(node("p","稲の穂"),stalks);
  const mechanism=node("div",undefined,kind==="senba"?"senba-comb":"farm-drum");if(kind==="senba")for(let i=0;i<9;i++)mechanism.append(node("span"));model.append(mechanism);
  if(kind==="thresh"){const drive=node("div",undefined,"farm-drive");drive.append(node("span","足で動かす"),node("div",undefined,"farm-pedal"));model.append(drive)}
  const bin=node("div",undefined,"farm-bin"),grain=node("div",undefined,"farm-grain");bin.append(node("strong","落ちたもみ"),grain);model.append(bin);stage.append(model);
@@ -944,20 +947,20 @@ function farmDisplay(stage,kind){
 }
 function drawFarm(view,count){Array.from(view.stalks.children).forEach((s,i)=>s.dataset.separated=String(i<count));view.grain.replaceChildren();for(let i=0;i<count*3;i++)view.grain.append(node("span",undefined,"kernel"))}
 function senba(stage,t){
- stage.append(node("h3","歯の工夫を見つけよう"));
+ stage.append(node("h3","歯の工夫を見つけよう"),node("p","画面の稲の穂を下へすべらせると、もみが落ちる模型だよ。下のボタンでも体験できるよ。","direct-hint"));
  const v=farmDisplay(stage,"senba");let count=0;
  const progress=node("p","もみを取った穂：0 / 3","progress-text");progress.id="senba-progress";
- const controls=node("div",undefined,"controls"),pull=button("穂を通す（模型）","senba-pull",()=>{if(count>=3)return;count++;drawFarm(v,count);progress.textContent="もみを取った穂："+count+" / 3";pull.disabled=count>=3;if(count===3){status("歯があるから、穂からもみを分けられるね！");finish(t);focusAfterOperation()}else status("もみが下に落ちたよ。")});pull.className="primary";controls.append(pull);stage.append(progress,controls,node("p","画面の簡略模型だよ。穂やもみの数は体験用。実物の歯は危険なので、さわったりまねしたりしないよ。","model-label"));drawFarm(v,count);
+ const controls=node("div",undefined,"controls"),pull=button("穂を通す（模型）","senba-pull",()=>{if(count>=3)return;count++;drawFarm(v,count);progress.textContent="もみを取った穂："+count+" / 3";pull.disabled=count>=3;v.stalks.dataset.touchReady=String(count<3);if(count===3){status("歯があるから、穂からもみを分けられるね！");finish(t);focusAfterOperation()}else status("もみが下に落ちたよ。")});pull.className="primary";controls.append(pull);stage.append(progress,controls,node("p","画面の簡略模型だよ。穂やもみの数は体験用。実物の歯は危険なので、さわったりまねしたりしないよ。","model-label"));v.stalks.dataset.touchReady="true";bindModelGesture(v.stalks,{enabled:()=>count<3,move:g=>v.stalks.style.setProperty("--stalk-preview",Math.max(0,Math.min(32,g.dy))+"px"),end:g=>{v.stalks.style.removeProperty("--stalk-preview");if(g.moved&&g.dy>=30&&Math.abs(g.dx)<=Math.abs(g.dy)&&!pull.disabled)pull.click()},cancel:()=>v.stalks.style.removeProperty("--stalk-preview")});drawFarm(v,count);
 }
 function thresh(stage,t){
- stage.append(node("h3","足の力で胴を回す工夫"));
- const v=farmDisplay(stage,"thresh");let powered=false,count=0,turns=0;
+ stage.append(node("h3","足の力で胴を回す工夫"),node("p","画面の足踏み板をタップして胴を動かし、穂の絵をタップしてもみが分かれる様子を見よう。ボタンでも体験できるよ。","direct-hint"));
+ const v=farmDisplay(stage,"thresh"),pedalArt=v.model.querySelector(".farm-drive");pedalArt.id="thresh-pedal-touch";let powered=false,count=0,turns=0;
  const progress=node("p","足で動かしてみよう","progress-text");progress.id="thresh-progress";
  const controls=node("div",undefined,"controls");
  const pedal=button("ペダルをふむ（模型）","thresh-pedal",()=>{if(powered||count>=3)return;powered=true;turns++;draw();status("足の力で歯のついた胴が回るよ。");separate.focus()});
  const separate=button("もみを落とす（模型）","thresh-separate",()=>{if(!powered||count>=3)return;count++;powered=false;draw();if(count===3){status("回転する胴を使って脱穀する工夫を見つけたね！");finish(t);focusAfterOperation()}else{status("もみが落ちたね。もう一度足の力で動かそう。");pedal.focus()}});pedal.className="primary";controls.append(pedal,separate);stage.append(progress,controls,node("p","回転と脱穀の関係を表す簡略模型。実際の操作手順・回転速度・作業量ではないよ。実物の歯や回転部分にはさわらないよ。","model-label"));
- function draw(){drawFarm(v,count);v.model.dataset.powered=String(powered);v.model.style.setProperty("--drum-offset",turns*35+"px");pedal.disabled=powered||count>=3;separate.disabled=!powered||count>=3;progress.textContent="もみを取った穂："+count+" / 3"+(powered?" ・ 胴を回す":count===3?" ・ 完了":" ・ 足の力を使う")}
- draw();
+ function draw(){drawFarm(v,count);v.model.dataset.powered=String(powered);v.model.style.setProperty("--drum-offset",turns*35+"px");pedal.disabled=powered||count>=3;separate.disabled=!powered||count>=3;pedalArt.dataset.touchReady=String(!pedal.disabled);v.stalks.dataset.touchReady=String(!separate.disabled);progress.textContent="もみを取った穂："+count+" / 3"+(powered?" ・ 胴を回す":count===3?" ・ 完了":" ・ 足の力を使う")}
+ pedalArt.addEventListener("click",()=>{if(!pedal.disabled)pedal.click()});v.stalks.addEventListener("click",()=>{if(!separate.disabled)separate.click()});draw();
 }
 function icebox(stage,t){
  stage.append(node("h3","氷はいつまでも残るかな？"),node("p","上の段をタップして氷を入れ、下の表示をタップしてとびらを開け閉めしよう。ボタンでも操作できるよ。","direct-hint"));
@@ -1109,15 +1112,15 @@ function radio(stage,t){
 
 
 function randoseru(stage,t){
- stage.append(node("h3","学校の持ち物を入れよう"));
- const model=node("div",undefined,"mechanism pack-model");model.setAttribute("aria-hidden","true");const bag=node("div",undefined,"pack-bag"),flap=node("div","ランドセル","pack-flap"),inside=node("div",undefined,"pack-items");bag.id="pack-bag";bag.append(flap,inside);model.append(bag);stage.append(model);
+ stage.append(node("h3","学校の持ち物を入れよう"),node("p","学用品がそろったら、かばんの絵をタップして閉じよう。もう一度タップすると登校の場面になるよ。ボタンでもできるよ。","direct-hint"));
+ const model=node("div",undefined,"mechanism pack-model");model.setAttribute("aria-hidden","true");const bag=node("div",undefined,"pack-bag"),flap=node("div","ランドセル","pack-flap"),inside=node("div",undefined,"pack-items");bag.id="pack-bag";flap.id="pack-flap-touch";bag.append(flap,inside);model.append(bag);stage.append(model);
  const picked=new Set(),needs=["教科書","ノート","筆入れ"];let closed=false,done=false;
  const progress=node("p","学用品：0 / 3","progress-text");progress.id="pack-progress";
  const choices=node("div",undefined,"pack-choices"),buttons=[];
  ["教科書","ノート","筆入れ","なべ"].forEach((name,i)=>{const b=button(name,"pack-item-"+i,()=>{if(closed||done||picked.has(name))return;if(!needs.includes(name)){status("学校で使う学用品を選ぼう。");return}picked.add(name);draw();status(picked.size===3?"持ち物がそろったね。かばんを閉じよう。":"学用品を入れたね。");if(picked.size===3)close.focus()});buttons.push(b);choices.append(b)});
  const controls=node("div",undefined,"controls"),close=button("かばんを閉じる","pack-close",()=>{if(picked.size!==3||closed)return;closed=true;draw();status("背負って学校へ行こう。");go.focus()}),go=button("背負って登校する","pack-go",()=>{if(!closed||done)return;done=true;draw();status("学用品をまとめて背負う工夫を見つけたね！");finish(t);focusAfterOperation()});controls.append(close,go);stage.append(progress,choices,controls,node("p","持ち物は学習用の一例。昔の子どもがみなランドセルを使っていたわけではないよ。","model-label"));
- function draw(){inside.replaceChildren();for(const n of needs)if(picked.has(n))inside.append(node("span",n));bag.dataset.closed=String(closed);flap.textContent=done?"学校に着いたよ":closed?"かばんを閉じたよ":"ランドセル";buttons.forEach((b,i)=>b.disabled=closed||done||picked.has(needs[i]));close.disabled=picked.size!==3||closed;go.disabled=!closed||done;progress.textContent=done?"体験完了":"学用品："+picked.size+" / 3"}
- draw();
+ function draw(){inside.replaceChildren();for(const n of needs)if(picked.has(n))inside.append(node("span",n));bag.dataset.closed=String(closed);flap.textContent=done?"学校に着いたよ":closed?"かばんを閉じたよ":"ランドセル";buttons.forEach((b,i)=>b.disabled=closed||done||picked.has(needs[i]));close.disabled=picked.size!==3||closed;go.disabled=!closed||done;flap.dataset.touchReady=String(!close.disabled||!go.disabled);progress.textContent=done?"体験完了":"学用品："+picked.size+" / 3"}
+ flap.addEventListener("click",()=>{if(!close.disabled)close.click();else if(!go.disabled)go.click()});draw();
 }
 function tossGame(stage,t,kind){
  const ken=kind==="kendama",labels=ken?["左","まん中","右"]:["左の手","右の手"],xs=ken?[19,50,81]:[24,76],goals=ken?[2,0,1]:[1,0,1],ys=[74,34,15,34,74];

@@ -929,7 +929,7 @@ if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,J
 let storage;try{storage=window.sessionStorage}catch{}
 const store=createStore(storage), root=document.getElementById("missions-app"), storageStatus=document.getElementById("mission-storage");
 const query=new URLSearchParams(location.search);
-const WORKSHOP_RELEASE="1.0.0-rc.106";
+const WORKSHOP_RELEASE="1.0.0-rc.110";
 const mode=["parts","research","teacher","mystery","stories","showcase","chambers","afterstory","sample","lessonpack","atlas","journeys","classroom","offline"].includes(query.get("mode"))?query.get("mode"):"mission";
 const course=["first-tools","grade3-life-tools","tool-research"].includes(query.get("course"))?query.get("course"):"";
 const n=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
@@ -1375,13 +1375,24 @@ function renderOffline(){
  panel.append(state,bar,info,n("p","動画・外部の資料サイトはオフライン準備の対象外です。端末の空き容量やブラウザの設定によって保存できないことがあります。","m-note"),check,prepare,homeSettings);
  root.append(panel);const routes=section("準備した教材を使う");routes.append(link("授業スタート画面へ",classroomUrl(),"m-primary"),link("授業実践パックへ",url("lessonpack")),link("比較図鑑へ",url("atlas")),link("旧授業見本へ","./docs/lesson-pack-sample.html"),link("総合ミッションへ",url("mission")));root.append(routes);
 }
+// Teacher-only in purpose, not authenticated; no purchases or data entry.
+function resourceGuide(){
+ const s=section("授業・家庭で使う教材見本","m-panel m-no-print m-resource-guide"),grid=n("div",undefined,"m-mission-grid");
+ const offers=[
+  {name:"授業実践パック",tag:"先生・学級向け",desc:"45分の展開・発問・見取り・児童用ワーク。テーマ別に2ページ、全6テーマで12ページ。",ids:["wash","senba","phone"],href:previewLink("lessonpack"),cta:"6テーマの見本を開く"},
+  {name:"昔と今の道具比較図鑑",tag:"調べ学習・発表向け",desc:"24道具の仕事、形と働き、現代の道具の一例と参考資料。A4 12ページ、章別にも選べます。",ids:["slate","icebox","radio"],href:previewLink("atlas"),cta:"比較プレートを開く"},
+  {name:"親子の探究見本",tag:"家庭・短い活動向け",desc:"衣服・米づくり・音の3テーマ。各3枚に先生用、児童用、家庭の聞き取りを収録。",ids:["wash","tomi","gramophone"],href:sampleUrl("clothes"),cta:"3テーマの見本を開く"}
+ ];
+ for(const o of offers){const card=n("article",undefined,"m-card m-resource-card"),art=n("div",undefined,"m-journey-art");card.dataset.resource=o.name;for(const id of o.ids)art.append(picture(byTool.get(id)));card.append(n("small",o.tag),art,n("h3",o.name),n("p",o.desc),link(o.cta,o.href,"m-primary"));grid.append(card)}
+ s.append(n("p","無料のゲームと印刷教材は今までどおり使えます。以下は販売前の編集・印刷見本であり、購入や会員登録は必要ありません。"),grid,n("p","アプリで使う既存の学習用イラストです。高精細原本の新規制作、印刷適性・利用権・資料内容の最終確認は別途必要です。","m-note"));return s
+}
 function renderTeacher(){
  root.append(n("h1","先生・保護者向け授業パック"),n("p","小3社会の生活の道具・くらしの変化を中心とした補助教材です。学年は目安です。地域の具体的な歴史は地域資料などで補ってください。"));
  const tools=n("div",undefined,"m-actions m-no-print");tools.append(link("授業スタート画面へ",classroomUrl(),"m-primary"),link("授業前のオフライン準備",url("offline")),button("A4で3枚を印刷する",()=>window.print(),"m-primary"),link("既存の授業見本", "./docs/lesson-pack-sample.html"),link("新しい印刷教材の試作",url("sample")),link("6テーマの授業実践パック",url("lessonpack"),"m-primary"),link("昔と今の比較図鑑",url("atlas")),link("総合ミッションへ",url("mission")));root.append(tools);
  const routes=section("授業・家庭の活動をえらぶ","m-panel m-no-print");
  const plans=n("div",undefined,"m-mission-grid");
  for(const [title,description,href] of [["5分の導入","絵となぞから一つの道具を予想する。",mysteryUrl("all")],["15分の探究","道具を観察し、動かして比較する。",url("mission")],["仕事をつなぐ探究","複数の章の道具を、仕事の場面と理由で結びつける。",url("journeys")],["まとめ・交流","実際の説明や展示作品を見ながら話す。",url("showcase")]]){const a=link("",href,"m-card");a.append(n("strong",title),n("small",description));plans.append(a)}
- routes.append(plans,n("h3","授業テーマから直接始める"));const themes=n("div",undefined,"m-mission-grid");for(const m of MISSIONS){const a=link("",url("mission",m.id,"mission"),"m-card");a.dataset.lessonTheme=m.id;a.append(picture(byTool.get(m.tools[0])),n("strong",m.title),n("small","観察・操作・比較・説明 →"));themes.append(a)}routes.append(themes,n("p","時間は活動の目安です。全員のクリアを求めず、口頭説明やペアでの観察でも取り組めます。下の印刷3枚は従来のままです。","m-note"));root.append(routes);
+ routes.append(plans,n("h3","授業テーマから直接始める"));const themes=n("div",undefined,"m-mission-grid");for(const m of MISSIONS){const a=link("",url("mission",m.id,"mission"),"m-card");a.dataset.lessonTheme=m.id;a.append(picture(byTool.get(m.tools[0])),n("strong",m.title),n("small","観察・操作・比較・説明 →"));themes.append(a)}routes.append(themes,n("p","時間は活動の目安です。全員のクリアを求めず、口頭説明やペアでの観察でも取り組めます。下の印刷3枚は従来のままです。","m-note"));root.append(routes,resourceGuide());
  const pack=n("div",undefined,"m-teacher-pack");
  const p1=section("1　先生用｜45分の授業案","m-print-sheet");
  p1.append(n("p","めあて：昔の道具の形や働きを観察し、今との共通点や変化を、見つけた根拠を使って説明する。"),n("h3","授業の流れ（目安）"));

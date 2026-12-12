@@ -120,6 +120,20 @@ const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"htt
  await extra.locator("[data-album-chapter='4']").click();assert.equal(await extra.locator("[data-album-card]").count(),0);await extra.locator("[data-album-filter='missing']").click();assert.equal(await extra.locator("[data-album-card]").count(),7);assert.equal(await extra.locator(".album-unknown img").count(),0);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(await snapshot(),albumBefore);
  await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),rawAll);await extra.goto(base+"index.html");await extra.waitForFunction(()=>APPROVED_ASSETS.size>0);await extra.locator('header [data-view="museum"]').click();await extra.locator("[data-album-link]").click();assert.equal(await extra.locator("[data-album-card][data-found=true]").count(),24);assert.equal(await extra.locator("[data-album-card][data-found=false]").count(),0);
  assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),rawAll);
+ // rc.108–110: resource chooser and responsive views at six viewport sizes.
+ const responsiveBefore=await snapshot();
+ await extra.goto(base+"missions.html?mode=teacher&course=grade3-life-tools");
+ const catalog=extra.locator(".m-resource-card");assert.equal(await catalog.count(),3);
+ for(const [idx,mode] of ["lessonpack","atlas","sample"].entries()){const u=new URL(await catalog.nth(idx).locator("a").getAttribute("href"),base);assert.equal(u.searchParams.get("mode"),mode);assert.equal(u.searchParams.get("course"),"grade3-life-tools")}
+ const widths=[[320,568],[375,667],[390,844],[768,1024],[1024,768],[1440,900]];
+ for(const [width,height] of widths){
+  await extra.setViewportSize({width,height});
+  for(const [suffix,selector] of [["missions.html?mode=teacher",".m-resource-guide"],["missions.html?mode=classroom&theme=rice&stage=observe","#classroom-focus"],["missions.html?mode=parts&tool=wash","#part-search-toggle"],["hands-on.html?tool=thresh","#thresh-pedal-touch"]]){
+   await extra.goto(base+suffix);await extra.locator(selector).waitFor({state:"visible"});assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),engine+" "+width+"px "+suffix);
+   const box=await extra.locator(selector).boundingBox();assert.ok(box&&box.width>0&&box.height>0);
+  }
+ }
+ assert.deepEqual(await snapshot(),responsiveBefore);await extra.setViewportSize({width:320,height:568});
  await isolated.close();
  assert.deepEqual(errors,[]);
  await context.close();console.log(engine+": mission→parts→operation→observation→research→same mission; route validation, focus and save preservation passed");

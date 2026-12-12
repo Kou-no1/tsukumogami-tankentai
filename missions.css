@@ -37,3 +37,6 @@
 
 /* rc.104: teacher-only offline setup, readable status and full-width touch controls. */
 #workshop-offline-progress{width:100%;height:20px;margin:10px 0;accent-color:#dcb976}#workshop-offline-status{font-size:clamp(17px,2.6vw,23px);overflow-wrap:anywhere}#workshop-offline-detail{margin:8px 0 14px}#workshop-offline-check,#workshop-offline-prepare{margin:5px 8px 5px 0;min-height:52px}@media(max-width:540px){#workshop-offline-check,#workshop-offline-prepare{width:100%;margin-right:0}}
+
+/* rc.108–109: a readable resource catalog and resilient mobile layouts. */
+.m-resource-card{cursor:default}.m-resource-card h3{margin:6px 0 0}.m-resource-card p{font-size:15px;margin:0 0 8px}.m-resource-card .m-primary{margin-top:auto;width:100%;min-height:52px}.m-resource-card .m-picture img{max-width:100%;min-width:0}.m-resource-card .m-journey-art{width:100%}.m-classroom-stages .m-card{min-width:0;overflow-wrap:anywhere}.m-header .m-main-nav a,.m-header .m-more-nav a{white-space:normal;overflow-wrap:anywhere;min-width:0}.m-part-visual{min-width:0}.m-part-hotspot{touch-action:manipulation}@media(max-width:420px){.m-resource-card{padding:10px}.m-resource-card h3{font-size:19px}.m-classroom-focus .m-evidence-card{padding:10px}.m-classroom-stages .m-card{padding:6px}.m-header .m-nav-toggle{line-height:1.4}}
