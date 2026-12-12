@@ -1,0 +1,30 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs/promises"),path=require("node:path"),http=require("node:http"),{chromium}=require("playwright");
+const {MISSIONS,QUESTS,KEY}=require("../missions.js");
+const root=path.resolve(__dirname,".."),prefix="/tsukumogami-tankentai/";
+const mime={".html":"text/html; charset=utf-8",".css":"text/css",".js":"application/javascript",".json":"application/json",".webp":"image/webp",".svg":"image/svg+xml",".png":"image/png"};
+const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"http://localhost");if(!u.pathname.startsWith(prefix)){res.writeHead(404).end();return}const file=path.resolve(root,decodeURIComponent(u.pathname.slice(prefix.length))||"index.html");if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}const data=await fs.readFile(file);res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream"}).end(data)}catch{if(!res.headersSent)res.writeHead(404);res.end()}});
+(async()=>{
+ await new Promise(r=>server.listen(0,"127.0.0.1",r));const base="http://127.0.0.1:"+server.address().port+prefix,browser=await chromium.launch();try{
+ const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:"reduce",serviceWorkers:"block"}),page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
+ const mainKey="tsukumogami:v1",original='{"collected":["wash"],"clues":{"wash":[0,1]}}';
+ await page.goto(base+"missions.html");await page.evaluate(({mainKey,original})=>localStorage.setItem(mainKey,original),{mainKey,original});await page.reload();
+ for(const m of MISSIONS){const card=page.locator("[data-mission='"+m.id+"']");const known=m.id==="clothes";assert.equal(await card.locator(".m-quest-portrait img").count(),known?1:0);assert.ok((await card.innerText()).includes(known?QUESTS[m.id].name:"なぞの依頼"))}
+ await page.goto(base+"missions.html?mission=rice");assert.equal(await page.locator("#quest-panel").getAttribute("data-known"),"false");assert.equal(await page.locator("#quest-speaker").textContent(),"なぞの依頼主");assert.equal(await page.locator("#quest-panel img").count(),0);assert.ok(!(await page.locator("#quest-panel").innerText()).includes(QUESTS.rice.name));
+ await page.goto(base+"missions.html?mission=clothes");assert.equal(await page.locator("#quest-speaker").textContent(),QUESTS.clothes.name);await page.waitForFunction(()=>document.querySelector("#quest-panel img")?.naturalWidth>0);assert.equal(await page.locator(".m-step-list [aria-current=step]").count(),1);
+ const draft={version:1,parts:{wash:[0],iron:[0]},missions:{clothes:{claim:1,note:"洗うこととしわを伸ばすことを調べた。",finished:false}},research:{}};
+ await page.evaluate(({KEY,draft})=>sessionStorage.setItem(KEY,JSON.stringify(draft)),{KEY,draft});await page.reload();assert.equal(await page.locator(".m-step-list li[data-state=done]").count(),2);await page.locator("#mission-finish").click();assert.equal(await page.locator("#quest-panel").getAttribute("data-finished"),"true");assert.equal(await page.locator(".m-step-list li[data-state=done]").count(),3);assert.equal(await page.locator("#quest-speech").textContent(),QUESTS.clothes.done);
+ await page.locator("#mission-note").fill("説明を見直した。");assert.equal(await page.locator("#quest-panel").getAttribute("data-finished"),"false");assert.equal(await page.locator(".m-step-list li[data-state=done]").count(),2);
+ assert.equal(await page.evaluate(key=>localStorage.getItem(key),mainKey),original);
+ await page.evaluate(key=>localStorage.setItem(key,"broken"),mainKey);await page.reload();assert.equal(await page.locator("#quest-speaker").textContent(),"なぞの依頼主");assert.equal(await page.evaluate(key=>localStorage.getItem(key),mainKey),"broken");
+ await page.evaluate(({mainKey,original})=>localStorage.setItem(mainKey,original),{mainKey,original});
+ async function circle(sel,degrees,cancel=false){const loc=page.locator(sel);await loc.scrollIntoViewIfNeeded();const b=await loc.boundingBox();assert.ok(b);const cx=b.x+b.width/2,cy=b.y+b.height/2,r=Math.min(b.width,b.height)*.30;const at=angle=>[cx+r*Math.cos(angle*Math.PI/180),cy+r*Math.sin(angle*Math.PI/180)];await page.mouse.move(...at(0));await page.mouse.down();for(let i=1;i<=12;i++)await page.mouse.move(...at(degrees*i/12));if(cancel)await loc.dispatchEvent("pointercancel",{pointerId:1,isPrimary:true,pointerType:"mouse"});await page.mouse.up()}
+ for(const d of [{id:"mill",target:"#mill-disc",load:"#mill-feed",turn:"#mill-turn",progress:"#mill-progress"},{id:"tomi",target:"#tomi-wheel",load:"#tomi-load",turn:"#tomi-turn",progress:"#tomi-progress"}]){
+  await page.goto(base+"hands-on.html?tool="+d.id);assert.ok(await page.locator(d.turn).isDisabled());await circle(d.target,110);assert.ok(await page.locator(d.turn).isDisabled());await page.locator(d.load).click();await circle(d.target,30);assert.match(await page.locator(d.progress).textContent(),/0\s*\/\s*3/);
+  await circle(d.target,110,true);assert.match(await page.locator(d.progress).textContent(),/0\s*\/\s*3/);
+  await circle(d.target,110);assert.match(await page.locator(d.progress).textContent(),/1\s*\/\s*3/);await page.locator(d.turn).press("Enter");assert.match(await page.locator(d.progress).textContent(),/2\s*\/\s*3/);await circle(d.target,-110);assert.match(await page.locator(d.progress).textContent(),/3\s*\/\s*3/);assert.ok(await page.locator("#fact").isVisible());assert.ok(await page.locator(d.turn).isDisabled());
+  await circle(d.target,120);assert.match(await page.locator(d.progress).textContent(),/3\s*\/\s*3/);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ }
+ assert.equal(await page.evaluate(key=>localStorage.getItem(key),mainKey),original);assert.deepEqual(errors,[]);await context.close();console.log("Six quest identities, spoiler protection, existing progress, two circular gestures, cancel, keyboard and save preservation passed");
+ }finally{await browser.close();await new Promise(r=>server.close(r))}
+})().catch(e=>{console.error(e);process.exitCode=1;server.close()});
