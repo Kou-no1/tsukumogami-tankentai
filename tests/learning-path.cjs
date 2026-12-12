@@ -188,13 +188,13 @@ async function invalidSessions(browser, base) {
       assert.deepEqual(await page.evaluate(() => TsukuLearning.getDraft()), { selected: null, notes: {}, explained: [] });
       assert.equal(await learningRaw(page), value, "invalid input is ignored without rewriting it on read");
     }
-    for (const value of [JSON.stringify({ version: 2, futureDraft: "keep this newer record" }), "x".repeat(32769)]) {
+    for (const value of ["{broken", "null", JSON.stringify({ version: 2, futureDraft: "keep this newer record" }), "x".repeat(32769)]) {
       await page.evaluate(({ key, value }) => sessionStorage.setItem(key, value), { key: LEARNING_KEY, value });
       await page.goto(base + "worksheet.html?mode=museum&tool=wash&course=first-tools");
       await page.locator('[data-museum-note="wash"]').fill("今の画面でも説明を書ける。");
       await click(page, "#museumFinish");
       assert.equal((await progress(page, "wash")).explained, true, "protected-record fallback still permits an in-page exhibit");
-      assert.equal(await learningRaw(page), value, "user actions cannot overwrite a future-version or oversized stored record");
+      assert.equal(await learningRaw(page), value, "user actions cannot overwrite an unreadable, future-version or oversized stored record");
     }
     assert.equal(await mainRaw(page), mainRecord); assert.equal(await activityRaw(page), activityRecord); assert.deepEqual(errors, []);
     console.log("PASS malformed sessions: unknown IDs, duplicates, size, version and plain-text limits, with original saves intact");

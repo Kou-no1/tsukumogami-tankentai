@@ -468,9 +468,45 @@ async function main(){
     // Reject unknown IDs, de-duplicate known IDs and tolerate malformed tab records.
     await page.evaluate(()=>sessionStorage.setItem("tsukumogami:activities:session:v1",JSON.stringify({version:1,completed:["kama","kama","not-a-tool",123],compared:[["kama",[0,0,1,8]],["wash",[0,1]],["not-a-tool",[0,1]]]})));await page.reload();assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"1");assert.match(await page.locator("#comparison-progress").innerText(),/1 \/ 24/);assert.equal(await rawRecord(),"{broken");
     await page.evaluate(()=>sessionStorage.setItem("tsukumogami:activities:session:v1","{bad"));await page.reload();assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"0");assert.equal(await rawRecord(),"{broken");
+    // A malformed, oversized or future-version passport is never replaced by practice or reset.
+    for(const raw of ["{bad",JSON.stringify({version:2,completed:["radio"],future:"keep"}),"x".repeat(8193)]){
+     await page.evaluate(value=>sessionStorage.setItem("tsukumogami:activities:session:v1",value),raw);await page.reload();
+     for(const i of [0,1,2])await click(page,"#kama-spot-"+i);
+     assert(await page.locator("#fact").isVisible());assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"1");
+     assert.match(await page.locator("#passport-note").textContent(),/元の記録は上書きせず/);
+     assert.equal(await page.evaluate(()=>sessionStorage.getItem("tsukumogami:activities:session:v1")),raw);
+     await click(page,"#passport-reset");await click(page,"#passport-confirm-reset");
+     assert.match(await page.locator("#passport-feedback").textContent(),/表示だけ/);
+     assert.equal(await page.evaluate(()=>sessionStorage.getItem("tsukumogami:activities:session:v1")),raw);
+    }
     const other=await context.newPage();try{await other.goto(url+"hands-on.html?tool=kama");assert.equal(await other.locator("#gallery-progress").getAttribute("value"),"0")}finally{await other.close()}
     assert.deepEqual(errors,[],"worksheet, practice, observation and hands-on page errors");
     console.log("PASS worksheets: 24 comparisons, 6 timelines, 4 life maps, 24 tool cards, museum draft, twelve A4 samples, offline");
+   }finally{await context.close()}
+  }
+
+  // rc.115: stale-tab writes, reset and recovery protection in an isolated browser context.
+  {
+   const context=await browser.newContext({serviceWorkers:"block",acceptDownloads:true});
+   const a=await context.newPage(),b=await context.newPage(),errors=[];
+   a.on("pageerror",e=>errors.push(e.message));b.on("pageerror",e=>errors.push(e.message));
+   a.on("dialog",d=>d.accept());b.on("dialog",d=>d.accept());
+   try{
+    await a.goto(url+"index.html");await b.goto(url+"index.html");
+    const key="tsukumogami:v1",raw=()=>a.evaluate(k=>localStorage.getItem(k),key);
+    await click(a,'header [data-view="settings"]');await click(b,'header [data-view="settings"]');
+    await a.locator('[data-setting="bright"]').check();const latest=await raw();assert.equal(JSON.parse(latest).bright,true);
+    await b.locator('[data-setting="calm"]').check();assert.equal(await raw(),latest,"stale tab cannot overwrite another tab");
+    assert.match(await b.locator("#app").innerText(),/別の画面で記録が変更されました/);
+    await click(b,'[data-act="reset"]');assert.equal(await raw(),latest,"stale reset cannot overwrite another tab");
+    const exported=b.waitForEvent("download");await click(b,'[data-act="backup-raw"]');const download=await exported;assert.equal(download.suggestedFilename(),"tsukumogami-protected-record.json");assert.equal(await raw(),latest);
+    await b.reload();await click(b,'header [data-view="settings"]');await b.locator('[data-setting="calm"]').check();const current=await raw();assert.equal(JSON.parse(current).bright,true);assert.equal(JSON.parse(current).calm,true);
+    // A second damaged record must not overwrite the first recovery copy.
+    await a.evaluate(k=>{localStorage.setItem(k,"{bad-second");localStorage.setItem(k+":recovery","{bad-first")},key);await a.reload();await click(a,'header [data-view="settings"]');await a.locator('[data-setting="bright"]').check();assert.equal(await raw(),"{bad-second");assert.equal(await a.evaluate(k=>localStorage.getItem(k+":recovery"),key),"{bad-first");assert.match(await a.locator("#app").innerText(),/復旧用記録が残っている/);
+    for(const value of [JSON.stringify({version:2,collected:["kama"],future:"keep"}),"x".repeat(262145)]){
+     await a.evaluate(({key,value})=>localStorage.setItem(key,value),{key,value});await a.reload();await click(a,'header [data-view="settings"]');await a.locator('[data-setting="sound"]').check();assert.equal(await raw(),value);assert.ok(await a.locator('[data-act="backup-raw"]').isVisible());
+    }
+    assert.deepEqual(errors,[]);console.log("PASS record protection: stale tabs, reset, raw export, recovery collision, future and oversized saves");
    }finally{await context.close()}
   }
 
