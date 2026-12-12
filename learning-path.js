@@ -236,7 +236,7 @@
   function freeLinks() {
     const section = node("section", undefined, "tl-free-links"); section.append(node("h2", "自由にえらぶ"), node("p", "学年やコースを選ばずに、いつもの入口からも学べます。"));
     const links = node("div", undefined, "tl-link-row");
-    for (const [label, href] of [["妖怪の記憶を探検する", "./index.html"], ["24種類の道具を観察する", "./observe.html"], ["好きな道具を動かす", "./hands-on.html"], ["仕事の手順を考える", "./practice.html"], ["学習ノートを選ぶ", "./worksheet.html"], ["総合ミッション", "./missions.html"], ["着目点の発見", "./missions.html?mode=parts"], ["地域探究ノート", "./missions.html?mode=research"], ["先生・保護者の授業パック", "./missions.html?mode=teacher"]]) links.append(anchor(label, href, "tl-secondary"));
+    for (const [label, href] of [["妖怪の記憶を探検する", "./index.html"], ["24種類の道具を観察する", "./observe.html"], ["好きな道具を動かす", "./hands-on.html"], ["仕事の手順を考える", "./practice.html"], ["学習ノートを選ぶ", "./worksheet.html"], ["総合ミッション", "./missions.html"], ["章をこえる特別ミッション", "./missions.html?mode=journeys"], ["着目点の発見", "./missions.html?mode=parts"], ["地域探究ノート", "./missions.html?mode=research"], ["先生・保護者の授業パック", "./missions.html?mode=teacher"]]) links.append(anchor(label, href, "tl-secondary"));
     section.append(links); return section;
   }
   function teacherDetails(c) {
