@@ -431,6 +431,9 @@ main{max-width:1000px}
 /* rc.75: direct rotation previews; model buttons are the accessible alternative. */
 #mill-disc,#tomi-wheel{touch-action:none;cursor:grab;user-select:none;outline:2px solid #d4b97c;outline-offset:3px}#mill-disc{transform:rotate(calc(var(--angle,0deg) + var(--gesture-angle,0deg)))}#tomi-wheel{transform:rotate(calc(var(--rotation,0deg) + var(--gesture-angle,0deg)))}#mill-disc[data-turning=true],#tomi-wheel[data-turning=true]{transition:none;cursor:grabbing;outline-color:#ffe1a5}@media(prefers-reduced-motion:reduce){#mill-disc,#tomi-wheel{transition:none}}
 .radio-scale[data-ready=true],.radio-speaker[data-ready=true],.tv-screen[data-ready=true],#basket-home-touch[data-ready=true],#basket-picture-touch[data-ready=true]{cursor:pointer;outline:3px solid #f1cf88;outline-offset:3px;touch-action:manipulation}
+
+/* rc.94: direct illustration targets retain the original guarded controls. */
+#ice-upper-touch[data-touch-ready=true],#ice-door-touch[data-touch-ready=true],#table-room-touch[data-touch-ready=true]{cursor:pointer;outline:2px dashed #e2c083;outline-offset:-4px}#ice-upper-touch[data-touch-ready=false],#ice-door-touch[data-touch-ready=false],#table-room-touch[data-touch-ready=false]{cursor:default}#brush-stick-touch{touch-action:none;cursor:grab;user-select:none;transform:translateY(var(--ink-drag,0px));outline:2px solid #d4b97c;outline-offset:3px}#brush-stick-touch:active{cursor:grabbing}
 </style><link rel="stylesheet" href="./learning-path.css"></head><body><main>
 <nav class="nav"><a href="./index.html">← 探検隊にもどる</a><a href="./observe.html">道具の観察室</a></nav>
 <h1>昔の道具を動かそう</h1><p>好きな場所から、道具のひみつを見つけよう。</p><div id="learning-path"></div><div class="gallery-intro"><h2>どこを体験する？</h2><div><p id="gallery-count" role="status">今回の体験：0 / 24</p><p id="comparison-progress">くらべた道具：0 / 24</p></div></div><progress id="gallery-progress" value="0" max="24" aria-label="今回体験した道具の数"></progress><section class="passport-tools" aria-label="今回の体験パスポート"><p id="passport-note" class="passport-note">同じタブで体験と比較を記録するよ。妖怪の記憶とは別の記録です。</p><div class="passport-actions"><button type="button" id="passport-resume" class="primary">次の未体験の道具へ</button><button type="button" id="passport-compare" disabled>比較の続きへ</button><button type="button" id="passport-reset" aria-expanded="false" aria-controls="passport-confirm" disabled>今回の体験・比較をリセット</button></div><div id="passport-confirm" class="passport-confirm" hidden><p>今回の体験と比較の記録だけを消します。妖怪の記憶や設定は消えません。</p><div class="passport-actions"><button type="button" id="passport-confirm-reset">体験・比較だけ消す</button><button type="button" id="passport-cancel-reset">消さない</button></div></div><p id="passport-feedback" class="passport-feedback" role="status" hidden></p></section><div id="chapter-picker" class="chapter-picker" role="group" aria-label="体験する場所"></div><div class="chapter-filter-row"><p id="gallery-filter-label">すべての道具</p><button type="button" id="chapter-all" aria-controls="menu" aria-pressed="true">すべて表示</button></div><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
@@ -957,20 +960,20 @@ function thresh(stage,t){
  draw();
 }
 function icebox(stage,t){
- stage.append(node("h3","氷はいつまでも残るかな？"));
+ stage.append(node("h3","氷はいつまでも残るかな？"),node("p","上の段をタップして氷を入れ、下の表示をタップしてとびらを開け閉めしよう。ボタンでも操作できるよ。","direct-hint"));
  const model=node("div",undefined,"mechanism ice-model");model.setAttribute("aria-hidden","true");model.id="ice-model";
  const cabinet=node("div",undefined,"ice-cabinet");cabinet.id="ice-cabinet";
- const upper=node("div",undefined,"ice-shelf"),pieces=node("div",undefined,"ice-pieces");upper.append(node("strong","上の段：氷"),pieces);
+ const upper=node("div",undefined,"ice-shelf"),pieces=node("div",undefined,"ice-pieces");upper.id="ice-upper-touch";upper.append(node("strong","上の段：氷"),pieces);
  const lower=node("div",undefined,"ice-shelf"),food=node("div",undefined,"ice-food");food.append(node("span","食べ物"),node("span","食べ物"));lower.append(node("strong","下の段：食べ物"),food);cabinet.append(upper,lower);
- const visual=node("div","まだ氷がないよ","ice-state");model.append(cabinet,visual);stage.append(model);
+ const visual=node("div","まだ氷がないよ","ice-state");visual.id="ice-door-touch";model.append(cabinet,visual);stage.append(model);
  let ice=0,closed=false,melted=false,done=false;
  const progress=node("p","上の段に氷を入れよう","progress-text");progress.id="ice-progress";
  const controls=node("div",undefined,"controls");
  const add=button("氷を入れる","ice-add",()=>{if(closed||ice!==0||done)return;ice=3;draw();status(melted?"氷を補充したね。とびらを閉めよう。":"氷を入れたね。とびらを閉めよう。");door.focus()});
  const door=button("とびらを閉める","ice-door",()=>{if(done)return;if(closed){closed=false;draw();status("氷を補充できるよ。");(ice===0?add:door).focus()}else{if(!ice)return;closed=true;if(melted){done=true;draw();status("氷を補充して冷やす工夫を見つけたね！");finish(t);focusAfterOperation()}else{draw();status("氷は少しずつとけるよ。時間を進めよう。");time.focus()}}});
  const time=button("時間を進める","ice-time",()=>{if(!closed||ice===0||done)return;ice--;if(!ice)melted=true;draw();status(ice?"氷が少しとけたよ。":"氷がなくなったよ。とびらを開けて補充しよう。");if(!ice)door.focus()});add.className="primary";controls.append(add,door,time);stage.append(progress,controls,node("p","氷がとけて補充が必要になることを示す簡略モデル。温度・時間・保存可能期間の測定ではないよ。食べ物を安全に保存できる条件を示すものではないよ。","model-label"));
- function draw(){cabinet.dataset.closed=String(closed);pieces.replaceChildren();for(let i=0;i<ice;i++)pieces.append(node("span"));visual.textContent=closed?(ice?"氷で冷やすしくみ":"氷がなくなった"):"とびらが開いている";progress.textContent=done?"氷の補充を体験したよ":ice===0?(melted?"氷を補充しよう":"上の段に氷を入れよう"):"氷の残り（イメージ）："+ice+" / 3";add.disabled=closed||ice!==0||done;door.disabled=done||(!closed&&ice===0);door.textContent=closed?"とびらを開ける":"とびらを閉める";time.disabled=!closed||ice===0||done}
- draw();
+ function draw(){cabinet.dataset.closed=String(closed);pieces.replaceChildren();for(let i=0;i<ice;i++)pieces.append(node("span"));visual.textContent=closed?(ice?"氷で冷やすしくみ":"氷がなくなった"):"とびらが開いている";progress.textContent=done?"氷の補充を体験したよ":ice===0?(melted?"氷を補充しよう":"上の段に氷を入れよう"):"氷の残り（イメージ）："+ice+" / 3";add.disabled=closed||ice!==0||done;door.disabled=done||(!closed&&ice===0);door.textContent=closed?"とびらを開ける":"とびらを閉める";time.disabled=!closed||ice===0||done;upper.dataset.touchReady=String(!add.disabled);visual.dataset.touchReady=String(!door.disabled)}
+ upper.addEventListener("click",()=>{if(!add.disabled)add.click()});visual.addEventListener("click",()=>{if(!door.disabled)door.click()});draw();
 }
 
 
@@ -1049,10 +1052,10 @@ function basket(stage,t){
 }
 
 function brush(stage,t){
- stage.append(node("h3","墨を作って書こう"));
+ stage.append(node("h3","墨を作って書こう"),node("p","水を入れたら、墨の絵を指で上下に動かしてすってみよう。下のボタンでもできるよ。","direct-hint"));
  const model=node("div",undefined,"mechanism brush-model");
  const tray=node("div",undefined,"ink-tray");tray.setAttribute("aria-hidden","true");
- const stone=node("div",undefined,"ink-stone"),pool=node("span",undefined,"ink-pool"),stick=node("div","墨","ink-stick");stone.append(node("strong","すずり"),pool);tray.append(stone,stick);
+ const stone=node("div",undefined,"ink-stone"),pool=node("span",undefined,"ink-pool"),stick=node("div","墨","ink-stick");stick.id="brush-stick-touch";stone.append(node("strong","すずり"),pool);tray.append(stone,stick);
  const paper=node("canvas",undefined,"brush-paper");paper.id="brush-paper";paper.width=600;paper.height=300;paper.tabIndex=0;paper.setAttribute("aria-label","筆で書く簡略模型。指やマウスで線を書くか、下のボタンで文字を書けます。");
  model.append(tray,paper);stage.append(model);
  const ctx=paper.getContext("2d");ctx.strokeStyle="#24292d";ctx.fillStyle="#24292d";ctx.lineWidth=9;ctx.lineCap="round";ctx.lineJoin="round";
@@ -1069,12 +1072,12 @@ function brush(stage,t){
  function point(e){const r=paper.getBoundingClientRect();return [(e.clientX-r.left-paper.clientLeft)*paper.width/paper.clientWidth,(e.clientY-r.top-paper.clientTop)*paper.height/paper.clientHeight]}
  paper.addEventListener("pointerdown",e=>{if(!inked||done||pointer!==null||e.button!==0)return;pointer=e.pointerId;paper.setPointerCapture(pointer);const [x,y]=point(e);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.1,y+.1);ctx.stroke()});
  paper.addEventListener("pointermove",e=>{if(pointer!==e.pointerId)return;const [x,y]=point(e);ctx.lineTo(x,y);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y)});
- paper.addEventListener("pointerup",e=>{if(pointer===e.pointerId){pointer=null;ctx.beginPath();complete()}});for(const ev of ["pointercancel","lostpointercapture"])paper.addEventListener(ev,e=>{if(pointer===e.pointerId){pointer=null;ctx.beginPath()}});draw();
+ paper.addEventListener("pointerup",e=>{if(pointer===e.pointerId){pointer=null;ctx.beginPath();complete()}});for(const ev of ["pointercancel","lostpointercapture"])paper.addEventListener(ev,e=>{if(pointer===e.pointerId){pointer=null;ctx.beginPath()}});bindModelGesture(stick,{enabled:()=>wet&&rubs<3&&!done,move:g=>stick.style.setProperty("--ink-drag",Math.max(-25,Math.min(25,g.dy))+"px"),end:g=>{stick.style.removeProperty("--ink-drag");if(g.moved&&Math.abs(g.dy)>=24&&!rub.disabled)rub.click()},cancel:()=>stick.style.removeProperty("--ink-drag")});draw();
 }
 function chabudai(stage,t){
- stage.append(node("h3","食事の場所と広い部屋"));
+ stage.append(node("h3","食事の場所と広い部屋"),node("p","ちゃぶ台の絵をタップすると、出す・食器を置く・片づける・しまうを順に体験できるよ。","direct-hint"));
  const model=node("div",undefined,"mechanism table-model");model.id="table-model";model.setAttribute("aria-hidden","true");
- const room=node("div",undefined,"table-room"),top=node("div",undefined,"table-top"),legs=node("div",undefined,"table-legs");legs.append(node("span"),node("span"));room.append(top,legs);
+ const room=node("div",undefined,"table-room"),top=node("div",undefined,"table-top"),legs=node("div",undefined,"table-legs");room.id="table-room-touch";legs.append(node("span"),node("span"));room.append(top,legs);
  const view=node("p","部屋を広く使えるよ");model.append(room,view);stage.append(model);
  let step=0;
  const progress=node("p","食事の準備をしよう","progress-text");progress.id="table-progress";
@@ -1085,8 +1088,8 @@ function chabudai(stage,t){
  const fold=button("ちゃぶ台をしまう","table-fold",()=>advance(3,"同じ部屋を広く使う工夫を見つけたね！",null));
  controls.append(open,set,clear,fold);stage.append(progress,controls,node("p","折りたたみ式の一例を表す模型。実物の脚や金具を動かすときは大人に任せよう。","model-label"));
  function advance(from,message,next){if(step!==from)return;step++;draw();status(message);if(step===4){finish(t);focusAfterOperation()}else next.focus()}
- function draw(){room.dataset.folded=String(step===0||step===4);top.replaceChildren();if(step===2)for(let i=0;i<3;i++)top.append(node("span","器","table-dish"));view.textContent=step===0||step===4?"床を広く使える":"食事に使える低い食卓";progress.textContent=["食事の準備","食器を置こう","食事のあと","部屋を広く使おう","体験完了"][step];[open,set,clear,fold].forEach((b,i)=>b.disabled=step!==i)}
- draw();
+ function draw(){room.dataset.folded=String(step===0||step===4);top.replaceChildren();if(step===2)for(let i=0;i<3;i++)top.append(node("span","器","table-dish"));view.textContent=step===0||step===4?"床を広く使える":"食事に使える低い食卓";progress.textContent=["食事の準備","食器を置こう","食事のあと","部屋を広く使おう","体験完了"][step];[open,set,clear,fold].forEach((b,i)=>b.disabled=step!==i);room.dataset.touchReady=String(step<4)}
+ room.addEventListener("click",()=>{const b=[open,set,clear,fold][step];if(b&&!b.disabled)b.click()});draw();
 }
 function radio(stage,t){
  stage.append(node("h3","つまみで放送を選ぼう"),node("p","電源を入れたら目盛りの絵を押して選局し、スピーカーの絵を押して放送を選ぼう。下のつまみ・ボタンでも操作できるよ。","direct-hint"));
