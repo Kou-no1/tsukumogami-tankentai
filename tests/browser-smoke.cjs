@@ -987,6 +987,17 @@ async function main(){
     }finally{blockedPaths.delete(coreMissing)}
     const fixedShell=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));
     assert.equal(fixedShell.ok,true);assert.equal(fixedShell.shellReady,true);assert.equal(fixedShell.downloaded,0,"repair core without downloading art");
+    // rc.118: a same-MIME script from another release is not a valid core file.
+    const wrongCore="missions.js",correctCore="learning-path.js";
+    await page.evaluate(async({release,wrongCore,correctCore})=>{const key=(await caches.keys()).find(k=>k.endsWith(":shell:"+release)),cache=await caches.open(key);await cache.put(new URL(wrongCore,location.href),await cache.match(new URL(correctCore,location.href)))},{release,wrongCore,correctCore});
+    blockedPaths.add(wrongCore);
+    try{
+     const status=await page.evaluate(()=>swRequest("STATUS"));assert.equal(status.cached,production.assets.length);assert.equal(status.shellReady,false);assert.equal(status.ok,false);
+     assert.equal(await page.evaluate(async p=>(await fetch(p)).status,wrongCore),503,"wrong-release script must not be served");
+     const partial=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));assert.equal(partial.ok,false);assert.equal(partial.shellReady,false);assert.equal(partial.downloaded,0);
+    }finally{blockedPaths.delete(wrongCore)}
+    const fixedWrongCore=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));assert.equal(fixedWrongCore.ok,true);assert.equal(fixedWrongCore.downloaded,0);
+    const correctScript=await fs.readFile(path.join(root,wrongCore),"utf8");assert.equal(await page.evaluate(async p=>(await fetch(p)).text(),wrongCore),correctScript);
     assert.equal((await readState(page)).collected.length,24,"cache repairs preserve collection");
    }
    await context.setOffline(true);

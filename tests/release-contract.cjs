@@ -18,13 +18,16 @@ function readCoreContract(root=rootDefault){
  for(const p of required)assert(core.includes(p),"missing offline core file: "+p);
  assert(!core.includes("sw.js"),"service worker itself is not a shell cache entry");
  const publicFiles=Object.fromEntries([...core,"sw.js"].map(p=>{const type=mime[path.extname(p)];assert(type,"unsupported core MIME: "+p);return [p,type]}));
- return {release,core,publicFiles};
+ const revisions=JSON.parse(sw.match(/^const CORE_REVISIONS=Object\.freeze\((\{[^\n]*\})\);$/m)?.[1]||"null");
+ assert(revisions&&Object.keys(revisions).length===core.length&&core.every(p=>/^[0-9a-f]{40}$/.test(revisions[p]||"")),"missing core revision table");
+ return {release,core,publicFiles,revisions};
 }
 function validateLocalRelease(root=rootDefault){
- const contract=readCoreContract(root),{release,core,publicFiles}=contract;
+ const contract=readCoreContract(root),{release,core,publicFiles,revisions}=contract;
  const read=p=>{assert(safePath(p),"unsafe path "+p);const file=path.join(root,p);assert(fs.statSync(file).isFile(),"not a file "+p);const data=fs.readFileSync(file);assert(data.length>0,"empty file "+p);return data};
  const html=read("index.html").toString("utf8");assert(html.includes("v"+release),"footer and worker release differ");
  const workshop=read("missions.js").toString("utf8");assert(workshop.includes('const WORKSHOP_RELEASE="'+release+'";'),"teacher offline screen and worker release differ");
+ for(const p of core){const data=read(p);const hash=createHash("sha1").update("blob "+data.length+"\0").update(data).digest("hex");assert.equal(hash,revisions[p],"core revision "+p+" (refresh after editing)")}
  for(const p of Object.keys(publicFiles)){read(p);if(p.endsWith(".js")){const check=spawnSync(process.execPath,["--check",path.join(root,p)],{encoding:"utf8"});assert.equal(check.status,0,p+" syntax: "+check.stderr)}}
  const asset=JSON.parse(read("assets/manifest.json"));assert.equal(asset.version,1);assert.equal(asset.assets.length,136);
  const worker=read("sw.js").toString("utf8");assert(worker.includes("const EXPECTED_ART_COUNT="+asset.assets.length+";"),"worker artwork count differs from catalogue");assert.equal(new Set(asset.assets).size,asset.assets.length);assert.equal(Object.keys(asset.revisions).length,asset.assets.length);
@@ -43,5 +46,12 @@ function validateLocalRelease(root=rootDefault){
  const manifest=JSON.parse(read("manifest.webmanifest"));assert.equal(manifest.scope,"./");assert.equal(manifest.start_url,"./");for(const icon of manifest.icons)assert(core.includes(icon.src),"manifest icon not cached");
  return {release,offlineCore:core.length,publicFiles:Object.keys(publicFiles).length,artwork:asset.assets.length,artworkBytes:bytes,tools:ids.size,modernArt:Object.keys(ATLAS_MODERN).length,hotspots:39,missions:MISSIONS.length,journeys:JOURNEYS.length,chambers:CHAMBERS.length,localHashes:"pass",sourceUrls:"format only; content and rights not reviewed"};
 }
-module.exports={readCoreContract,validateLocalRelease};
-if(require.main===module){const result=validateLocalRelease();console.log("PASS release contract "+JSON.stringify(result));}
+// Explicit development operation, never run by the read-only CI validator.
+function refreshCoreRevisions(root=rootDefault){
+ const file=path.join(root,"sw.js"),source=fs.readFileSync(file,"utf8"),core=JSON.parse(source.match(/^const CORE=(\[[^\n]*\]);$/m)[1]);
+ const revisions=Object.fromEntries(core.map(p=>{assert(safePath(p));const data=fs.readFileSync(path.join(root,p));return [p,createHash("sha1").update("blob "+data.length+"\0").update(data).digest("hex")]}));
+ const next=source.replace(/^const CORE_REVISIONS=Object\.freeze\(\{[^\n]*\}\);$/m,"const CORE_REVISIONS=Object.freeze("+JSON.stringify(revisions)+");");
+ assert(next.includes("const CORE_REVISIONS=Object.freeze("+JSON.stringify(revisions)+");"),"revision table missing");fs.writeFileSync(file,next);return revisions;
+}
+module.exports={readCoreContract,validateLocalRelease,refreshCoreRevisions};
+if(require.main===module){if(process.argv.includes("--refresh-core")){refreshCoreRevisions();console.log("Refreshed core revisions")}else{const result=validateLocalRelease();console.log("PASS release contract "+JSON.stringify(result));}}
