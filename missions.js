@@ -1350,7 +1350,7 @@ if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,J
 let storage;try{storage=window.sessionStorage}catch{}
 const store=createStore(storage), root=document.getElementById("missions-app"), storageStatus=document.getElementById("mission-storage");
 const query=new URLSearchParams(location.search);
-const WORKSHOP_RELEASE="1.0.0-rc.121";
+const WORKSHOP_RELEASE="1.0.0-rc.122";
 const mode=["parts","research","teacher","mystery","stories","showcase","chambers","afterstory","sample","lessonpack","atlas","journeys","classroom","offline","cardplay"].includes(query.get("mode"))?query.get("mode"):"mission";
 const course=["first-tools","grade3-life-tools","tool-research"].includes(query.get("course"))?query.get("course"):"";
 const n=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
@@ -1691,13 +1691,23 @@ function renderCardPlay(){
  for(let j=1;j<=round.total;j++){const a=link("セット "+j,cardPlayUrl(kind,j));a.dataset.cardplaySet=String(j);if(round.group===j)a.setAttribute("aria-current","page");picker.append(a)}
  panel.append(n("p",quiz?"出題する人と答える人を決めよう。印刷カードを使うときは正体をかくしてね。答えを見ずに考えてから、答え合わせをしよう。":"手元のカードから仕事に役立つ道具を選び、理由を話そう。カードがなければ知っている道具を思い出そう。答えの例は一つの考え方だよ。"),picker,n("p","点数は自分たちで確認する目安。速さを競う必要はなく、点数や選択は保存されません。","m-note"));
  const task=n("div",undefined,"m-cardplay-task");panel.append(task);root.append(panel);
- let index=0,score=0,revealed=false,judged=false,complete=false;
+ let index=0,score=0,revealed=false,judged=false,complete=false,reviewing=false;
+ let activeItems=round.items.slice(),missed=[];
+ function startRound(items,review=false){
+  if(!items.length)return;
+  activeItems=items.slice();missed=[];index=0;score=0;revealed=false;judged=false;complete=false;reviewing=review;draw(true);
+ }
  function draw(focus=false){
-  task.replaceChildren();const title=n("h3",complete?"✓ セットを楽しんだね！":(index+1)+" / "+round.items.length+"　"+(quiz?"道具の正体は？":"どの道具が役立つ？"));title.id="cardplay-stage";title.tabIndex=-1;
-  const progress=n("progress");progress.max=round.items.length;progress.value=complete?round.items.length:index+Number(judged);progress.setAttribute("aria-label","振り返った問題数");task.append(title,progress);
-  const scoreLabel=n("p","自分たちで確認した点 "+score+" / "+round.items.length,"m-count");scoreLabel.id="cardplay-score";task.append(scoreLabel);
-  if(complete){task.append(n("p","出題役・答える役を交代して、次は別のセットにも挑戦しよう。"),button("同じセットをもう一度",()=>{index=0;score=0;revealed=false;judged=false;complete=false;draw(true)},"m-primary"));if(round.group<round.total)task.append(link("次のセットへ →",cardPlayUrl(kind,round.group+1),"m-primary"));if(focus)title.focus();return}
-  const item=round.items[index];task.append(n("p",quiz?item.clue:item.title,"m-cardplay-prompt"),n("p",quiz?"道具の名前を声に出して答えよう。":"役立つ道具と、その理由を声に出して説明しよう。","m-note"));
+  task.replaceChildren();const title=n("h3",complete?"✓ セットを楽しんだね！":(index+1)+" / "+activeItems.length+"　"+(reviewing?"復習：":"")+(quiz?"道具の正体は？":"どの道具が役立つ？"));title.id="cardplay-stage";title.tabIndex=-1;
+  const progress=n("progress");progress.max=activeItems.length;progress.value=complete?activeItems.length:index+Number(judged);progress.setAttribute("aria-label","振り返った問題数");task.append(title,progress);
+  const scoreLabel=n("p","自分たちで確認した点 "+score+" / "+activeItems.length,"m-count");scoreLabel.id="cardplay-score";task.append(scoreLabel);
+  if(complete){
+   const summary=n("p",missed.length?"もう一度考えたい問題： "+missed.length+" 問":"今回の問題はすべて振り返れたね！","m-note");summary.id="cardplay-review-summary";task.append(summary);
+   if(missed.length){const review=button("もう一度学ぶ（"+missed.length+"問）",()=>startRound(missed,true),"m-primary");review.id="cardplay-review";task.append(review)}
+   task.append(n("p","出題役・答える役を交代して、次は別のセットにも挑戦しよう。"),button("同じセットをもう一度",()=>startRound(round.items),"m-primary"));
+   if(round.group<round.total)task.append(link("次のセットへ →",cardPlayUrl(kind,round.group+1),"m-primary"));if(focus)title.focus();return
+  }
+  const item=activeItems[index];task.append(n("p",quiz?item.clue:item.title,"m-cardplay-prompt"),n("p",quiz?"道具の名前を声に出して答えよう。":"役立つ道具と、その理由を声に出して説明しよう。","m-note"));
   if(!revealed){const reveal=button(quiz?"答えを見る":"組み合わせの例を見る",()=>{revealed=true;draw(true)},"m-primary");reveal.id="cardplay-reveal";task.append(reveal)}
   else{
    const result=n("div",undefined,"m-cardplay-answer");result.id="cardplay-answer";
@@ -1705,8 +1715,8 @@ function renderCardPlay(){
    if(quiz)result.append(n("p",item.tool),n("small","カード番号："+item.number));else result.append(n("p",item.hint),n("p",item.ids.map(id=>CARD_SET.find(c=>c.id===id).tool).join(" ・ ")),n("small","ほかの道具でも、理由が説明できれば大丈夫。"));
    task.append(result);
    if(!judged){const group=n("div",undefined,"m-cardplay-judge");
-    for(const [id,label,point] of [["yes",quiz?"正体が分かった":"理由を説明できた",1],["pass","もう一度学ぼう",0]]){const b=button(label,()=>{if(judged)return;score+=point;judged=true;draw(true)});b.dataset.cardplayJudge=id;group.append(b)}task.append(group)
-   }else{const next=button(index+1===round.items.length?"振り返りへ":"次の問題へ →",()=>{if(!judged)return;if(index+1===round.items.length)complete=true;else{index++;revealed=false;judged=false}draw(true)},"m-primary");next.id="cardplay-next";task.append(next)}
+    for(const [id,label,point] of [["yes",quiz?"正体が分かった":"理由を説明できた",1],["pass","もう一度学ぼう",0]]){const b=button(label,()=>{if(judged)return;score+=point;if(!point)missed.push(item);judged=true;draw(true)});b.dataset.cardplayJudge=id;group.append(b)}task.append(group)
+   }else{const next=button(index+1===activeItems.length?"振り返りへ":"次の問題へ →",()=>{if(!judged)return;if(index+1===activeItems.length)complete=true;else{index++;revealed=false;judged=false}draw(true)},"m-primary");next.id="cardplay-next";task.append(next)}
   }
   if(focus)title.focus()
  }
