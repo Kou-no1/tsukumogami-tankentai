@@ -5,8 +5,15 @@ on:
     branches: [main]
     paths:
       - worksheet.html
+      - learning-path.js
+      - learning-path.css
       - 'assets/**'
       - tests/worksheet-print.cjs
+      - tests/mission-print.cjs
+      - docs/lesson-pack-sample.html
+      - missions.html
+      - missions.js
+      - missions.css
       - .github/workflows/worksheet-print.yml
 permissions:
   contents: read
@@ -23,6 +30,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk poppler-utils
       - run: node tests/worksheet-print.cjs
+      - run: node tests/mission-print.cjs
       - name: Rasterize every PDF and verify page size
         run: |
           set -eu
@@ -33,9 +41,18 @@ jobs:
             pdftoppm -f 1 -l 1 -r 100 -png -singlefile "$f" "artifacts/worksheet-print/rendered/$name"
           done
           test "$(find artifacts/worksheet-print/rendered -name '*.png' | wc -l)" -eq 88
+          mkdir -p artifacts/mission-print/rendered
+          for f in artifacts/mission-print/*.pdf; do
+            pdfinfo "$f" | grep -E '^Page size:.*(595|594).* (841|842|840)'
+            name="$(basename "$f" .pdf)"
+            pdftoppm -r 100 -png "$f" "artifacts/mission-print/rendered/$name"
+          done
+          test "$(find artifacts/mission-print/rendered -name '*.png' | wc -l)" -eq 84
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: worksheet-print-review
-          path: artifacts/worksheet-print
+          path: |
+            artifacts/worksheet-print
+            artifacts/mission-print
           retention-days: 7

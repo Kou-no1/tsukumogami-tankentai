@@ -2,7 +2,16 @@
   "version": 1,
   "enabled": true,
   "poster": "assets/tsukumogami-banner-poster.webp",
-  "video": "assets/tsukumogami-banner-web.mp4",
+  "video": "assets/tsukumogami-banner-credited.mp4",
   "posterSha256": "7b3778cad65def9e1f8110fd67b66ca4aff41a22b8f83a6e6620e70b3e62f2d9",
-  "videoSha256": "9f639116af082d4da39bef89176094afd6eaee1acaf6e5c00acb3c167fa1b9d7"
+  "videoSha256": "13ed70c4b58afef5085e50d6344da5d9508ab15b5603dc79646a7ba4b2b99973",
+  "credit": "🌱まなびたね/manabitane.jp",
+  "creditBakedIn": true,
+  "creditLayout": {
+    "fontPixels": 40,
+    "opacity": 0.6,
+    "insetPercent": 3
+  },
+  "sourceVideo": "assets/tsukumogami-banner-web.mp4",
+  "sourceSha256": "9f639116af082d4da39bef89176094afd6eaee1acaf6e5c00acb3c167fa1b9d7"
 }

@@ -7,9 +7,9 @@ const {createHash}=require("node:crypto");
 const {chromium} = require("playwright");
 const root = path.resolve(__dirname, ".."), prefix="/tsukumogami-tankentai/";
 const output=path.join(root,"artifacts","browser-smoke");
-const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".json":"application/json",".webmanifest":"application/manifest+json",".svg":"image/svg+xml",".png":"image/png",".webp":"image/webp",".mp4":"video/mp4"};
+const mime={".css":"text/css",".html":"text/html; charset=utf-8",".js":"application/javascript",".json":"application/json",".webmanifest":"application/manifest+json",".svg":"image/svg+xml",".png":"image/png",".webp":"image/webp",".mp4":"video/mp4"};
 // Explicit origin fault injection: Chromium's page offline emulation need not block worker-owned fetches.
-const blockedPaths=new Set(),blockedHits=new Map();let servedWorker=null;
+const blockedPaths=new Set(),blockedHits=new Map(),substitutedPaths=new Map();let servedWorker=null;
 const server=http.createServer(async(req,res)=>{
  try{
   const u=new URL(req.url,"http://localhost");
@@ -18,11 +18,16 @@ const server=http.createServer(async(req,res)=>{
   if(blockedPaths.has(rel)){blockedHits.set(rel,(blockedHits.get(rel)||0)+1);res.writeHead(503,{"content-type":"text/plain","cache-control":"no-store"}).end("simulated network failure");return}
   const file=path.resolve(root,rel);
   if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}
-  const buf=rel==="sw.js"&&servedWorker!==null?Buffer.from(servedWorker):await fs.readFile(file);
+  const buf=rel==="sw.js"&&servedWorker!==null?Buffer.from(servedWorker):substitutedPaths.has(rel)?Buffer.from(substitutedPaths.get(rel)):await fs.readFile(file);
   res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream","cache-control":"no-cache"}).end(buf);
  }catch{res.writeHead(404).end("not found")}
 });
 async function click(page,selector){await page.locator(selector).first().click()}
+async function findClueAt(page,i,touch=false){
+ await page.locator("[data-search-scene]").scrollIntoViewIfNeeded();
+ const point=await page.evaluate(i=>{const r=document.querySelector("[data-search-scene]").getBoundingClientRect(),p=(roomMeta(current)?.hotspots||FALLBACK_POINTS)[i];return {x:r.left+r.width*p[0]/100,y:r.top+r.height*p[1]/100}},i);
+ if(touch)await page.touchscreen.tap(point.x,point.y);else await page.mouse.click(point.x,point.y);
+}
 async function readState(page){return page.evaluate(()=>JSON.parse(localStorage.getItem("tsukumogami:v1")||"null"))}
 // Compare the visible Japanese base text, not the extra phonetic ruby readings.
 async function baseText(locator){return locator.evaluate(el=>{const copy=el.cloneNode(true);copy.querySelectorAll("rt,rp").forEach(n=>n.remove());return copy.textContent||""})}
@@ -253,6 +258,13 @@ async function main(){
     await click(page,'#menu button[data-tool="abacus"]');await fit(page,"hands-on abacus");
     assert.equal(await page.locator(".abacus-upper .bead").count(),2);assert.equal(await page.locator(".abacus-lower .bead").count(),8);
     assert.equal(await page.locator("#abacus-value").textContent(),"0");
+    // Real mouse pointer gestures on a 320px viewport; taps remain independent.
+    async function dragFrom(locator,dx,dy){await locator.scrollIntoViewIfNeeded();const r=await locator.boundingBox();assert(r);await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();await page.mouse.move(r.x+r.width/2+dx,r.y+r.height/2+dy,{steps:8});await page.mouse.up()}
+    await dragFrom(page.locator("#abacus-0-lower-2"),0,-34);assert.equal(await page.locator("#abacus-value").textContent(),"20");
+    await dragFrom(page.locator("#abacus-1-upper"),0,34);assert.equal(await page.locator("#abacus-value").textContent(),"25");
+    await dragFrom(page.locator("#abacus-1-upper"),0,-34);assert.equal(await page.locator("#abacus-value").textContent(),"20");
+    await dragFrom(page.locator("#abacus-0-lower-1"),0,34);assert.equal(await page.locator("#abacus-value").textContent(),"0");
+    await click(page,"#abacus-1-lower-2");assert.equal(await page.locator("#abacus-value").textContent(),"2");await click(page,"#abacus-reset");
     await click(page,"#abacus-check");assert.equal(await page.locator("#abacus-goal").textContent(),"27");assert(!(await page.locator("#fact").isVisible()));
     await click(page,"#abacus-0-lower-2");await click(page,"#abacus-1-upper");await click(page,"#abacus-1-lower-2");assert.equal(await page.locator("#abacus-value").textContent(),"27");
     await click(page,"#abacus-1-lower-2");assert.equal(await page.locator("#abacus-value").textContent(),"26");await click(page,"#abacus-1-lower-2");
@@ -275,7 +287,18 @@ async function main(){
     const phoneViewport=page.viewportSize();await page.setViewportSize({width:320,height:720});await fit(page,"hands-on phone 320px");
     assert(await page.locator(".phone-dial-model").evaluate(d=>{const a=Array.from(d.querySelectorAll("button"),b=>b.getBoundingClientRect());return a.every((r,i)=>r.width>=44&&r.height>=44&&a.every((q,j)=>i===j||Math.hypot((r.left+r.width/2)-(q.left+q.width/2),(r.top+r.height/2)-(q.top+q.height/2))>=(r.width+q.width)/2-1))}),"narrow dial buttons remain separated");await page.setViewportSize(phoneViewport);
     await click(page,"#phone-lift");await click(page,"#phone-digit-0");await click(page,"#phone-digit-0");await click(page,"#phone-digit-0");assert.equal(await page.locator("#phone-number").textContent(),"000");assert(!(await page.locator("#fact").isVisible()));
-    await click(page,"#phone-clear");assert.equal(await page.locator("#phone-number").textContent(),"―");await click(page,"#phone-digit-1");await click(page,"#phone-digit-2");await click(page,"#phone-digit-3");assert.equal(await page.locator("#phone-number").textContent(),"123");assert(!(await page.locator("#fact").isVisible()));
+    await click(page,"#phone-clear");assert.equal(await page.locator("#phone-number").textContent(),"―");
+    // Rotary pointer arc: a partial rotation must not enter a digit; a full rotation enters exactly one.
+    async function rotateDigit(n,degrees){
+      const dial=page.locator(".phone-dial-model");await dial.scrollIntoViewIfNeeded();const frame=await dial.boundingBox(),b=await page.locator("#phone-digit-"+n).boundingBox();assert(frame&&b);
+      const cx=frame.x+frame.width/2,cy=frame.y+frame.height/2,x=b.x+b.width/2,y=b.y+b.height/2,r=Math.hypot(x-cx,y-cy),angle=Math.atan2(y-cy,x-cx);
+      await page.mouse.move(x,y);await page.mouse.down();
+      for(let i=1;i<=12;i++){const a=angle+degrees*Math.PI/180*i/12;await page.mouse.move(cx+r*Math.cos(a),cy+r*Math.sin(a))}
+      await page.mouse.up();
+    }
+    await rotateDigit(1,26);assert.equal(await page.locator("#phone-number").textContent(),"―");
+    await rotateDigit(1,87);assert.equal(await page.locator("#phone-number").textContent(),"1");
+    await click(page,"#phone-digit-2");await click(page,"#phone-digit-3");assert.equal(await page.locator("#phone-number").textContent(),"123");assert(!(await page.locator("#fact").isVisible()));
     await click(page,"#phone-hang");assert.equal(await page.locator("#phone-model").getAttribute("data-lifted"),"false");assert(await page.locator("#fact").isVisible());assert(await page.locator("#phone-lift").isDisabled());
     await click(page,'#menu button[data-tool="senba"]');await fit(page,"hands-on senba");for(let i=0;i<3;i++)await click(page,"#senba-pull");
     assert.equal(await page.locator('#senba-model .farm-stalk[data-separated="true"]').count(),3);assert.equal(await page.locator("#senba-model .kernel").count(),9);assert(await page.locator("#senba-pull").isDisabled());assert(await page.locator("#fact").isVisible());
@@ -328,10 +351,16 @@ async function main(){
      await click(page,"#"+id+"-launch");for(let i=0;i<4;i++)await click(page,"#"+id+"-step");
      if(id==="kendama"){await click(page,"#kendama-pos-0");await click(page,"#kendama-catch")}else await click(page,"#otedama-pos-0");
      assert.match(await page.locator("#"+id+"-progress").innerText(),/0 \/ 3/);assert(!(await page.locator("#fact").isVisible()));
-     for(const target of targets){
-      await click(page,"#"+id+"-launch");for(let i=0;i<4;i++)await click(page,"#"+id+"-step");
-      assert.equal(await page.locator("#"+id+"-field").getAttribute("data-phase"),"catch");
-      await click(page,"#"+id+"-pos-"+target);if(id==="kendama")await click(page,"#kendama-catch");
+     for(const [round,target] of targets.entries()){
+      if(round===0)await click(page,"#"+id+"-field .toss-ball");else await click(page,"#"+id+"-launch");
+      for(let i=0;i<4;i++)await click(page,"#"+id+"-step");
+      const field=page.locator("#"+id+"-field");assert.equal(await field.getAttribute("data-phase"),"catch");
+      if(round===0&&id==="kendama"){
+       const cup=field.locator(".toss-cup");await field.scrollIntoViewIfNeeded();const f=await field.boundingBox(),c=await cup.boundingBox();assert(f&&c);
+       const x=c.x+c.width/2,y=c.y+c.height/2;await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(f.x+f.width*.81,y,{steps:10});await page.mouse.up();
+      }else if(round===0&&id==="otedama"){await field.locator(".toss-hand").nth(target).click()}
+      else{await click(page,"#"+id+"-pos-"+target);if(id==="kendama")await click(page,"#kendama-catch")}
+      assert.match(await page.locator("#"+id+"-progress").innerText(),new RegExp("成功："+(round+1)+" / 3"));
      }
      assert.match(await page.locator("#"+id+"-progress").innerText(),/3 \/ 3/);assert(await page.locator("#fact").isVisible());assert(await page.locator("#"+id+"-launch").isDisabled());
     }
@@ -340,6 +369,16 @@ async function main(){
     assert(await page.locator("#fact").isVisible());assert.match(await page.locator("#tv-progress").innerText(),/6 \/ 6/);
     assert.equal(await page.locator('#menu button small').filter({hasText:"体験済み"}).count(),24);
     assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"24");
+    assert(await page.locator("#passport-resume").isDisabled());
+    assert.equal(await page.evaluate(()=>JSON.parse(sessionStorage.getItem("tsukumogami:activities:session:v1")).completed.length),24);
+    // All 24 activities stay complete after leaving the page or reloading, but the current model starts fresh.
+    await page.locator('a[href="./observe.html?tool=tv"]').click();await page.waitForURL("**/observe.html?tool=tv");
+    await page.locator('#detail a[href="./hands-on.html?tool=tv"]').click();await page.waitForURL("**/hands-on.html?tool=tv");
+    assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"24");assert(await page.locator("#passport-previous").isVisible());assert(!(await page.locator("#fact").isVisible()));
+    await page.reload();assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"24");
+    assert.deepEqual(await readState(page),before,"passport navigation does not modify exploration data");
+    // Recomplete a model after returning so the existing all-complete follow-up assertions still exercise it.
+    await click(page,"#tv-power");for(let i=0;i<3;i++){await click(page,"#tv-channel-"+i);await click(page,"#tv-mono");await click(page,"#tv-observe");await click(page,"#tv-color");await click(page,"#tv-observe")}
     // All tool experiences have completed in this same offline page. Verify the new reflection data matches the main game.
     const mainSource=await fs.readFile(path.join(root,"index.html"),"utf8");
     const life=JSON.parse(mainSource.match(/const LIFE_COMPARE=Object\.freeze\((\{[^\n]+\})\);/)[1]);
@@ -361,6 +400,10 @@ async function main(){
       assert.match(await page.locator("#activity-compare-score").innerText(),/2 \/ 2/);
     }
     assert.match(await page.locator("#comparison-progress").innerText(),/24 \/ 24/);
+    assert(await page.locator("#passport-compare").isDisabled());
+    await page.reload();assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"24");assert.match(await page.locator("#comparison-progress").innerText(),/24 \/ 24/);
+    await click(page,"#comparison-toggle");assert.match(await page.locator("#activity-compare-score").innerText(),/2 \/ 2/);
+    assert(await page.locator("#activity-compare [data-question] button").evaluateAll(bs=>bs.every(b=>b.disabled)));
     assert.deepEqual(await readState(page),before,"all 24 comparison reflections preserve exploration data");
     // Re-enter TV and finish again so the original final-activity checks retain their meaning.
     await click(page,'#menu button[data-tool="tv"]');await click(page,"#tv-power");
@@ -397,6 +440,23 @@ async function main(){
     const introSpirit=await page.locator(".spirit-copy p").innerText();for(const i of [0,1,2])await click(page,"#kama-spot-"+i);
     assert(await page.locator("#fact").isVisible());assert.equal(await page.locator("#activity-spirit").getAttribute("data-complete"),"true");assert.notEqual(await page.locator(".spirit-copy p").innerText(),introSpirit);
     assert.equal(await rawRecord(),spiritSeed,"activity and completion do not write exploration data");
+    assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"24");assert.match(await page.locator("#comparison-progress").innerText(),/24 \/ 24/);
+    await click(page,"#passport-reset");assert(await page.locator("#passport-confirm").isVisible());await click(page,"#passport-cancel-reset");assert(!(await page.locator("#passport-confirm").isVisible()));assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"24");
+    await click(page,"#passport-reset");await click(page,"#passport-confirm-reset");assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"0");assert.match(await page.locator("#comparison-progress").innerText(),/0 \/ 24/);assert.equal(await rawRecord(),spiritSeed);assert(await page.locator("#passport-reset").isDisabled());
+    await click(page,"#passport-resume");assert.equal(await page.locator("#activity").getAttribute("data-tool"),"kama");
+    for(const i of [0,1,2])await click(page,"#kama-spot-"+i);
+    assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"1");await page.reload();assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"1");assert(await page.locator("#passport-previous").isVisible());
+    await click(page,"#passport-compare");assert.equal(await page.locator("#activity").getAttribute("data-tool"),"kama");assert(await page.locator("#activity-compare").isVisible());
+    const first=await page.evaluate(()=>comparisonQuestions(byId.get("kama"))[0].correct);await page.locator('#activity-compare [data-question="0"]').getByRole("button",{name:first,exact:true}).click();
+    assert.equal(await page.evaluate(()=>document.activeElement?.closest("[data-question]")?.dataset.question),"1","correct answer focuses the remaining comparison question");
+    await page.reload();await click(page,"#passport-compare");assert.match(await page.locator("#activity-compare-score").innerText(),/1 \/ 2/);
+    const second=await page.evaluate(()=>comparisonQuestions(byId.get("kama"))[1].correct);
+    assert(await page.locator("#activity-follow").isHidden(),"resuming comparison does not repeat the tool experience");
+    await page.locator('#activity-compare [data-question="1"]').getByRole("button",{name:second,exact:true}).focus();await page.keyboard.press("Enter");
+    assert.match(await page.locator("#comparison-progress").innerText(),/1 \/ 24/);
+    assert.equal(await page.evaluate(()=>document.activeElement?.id),"comparison-toggle","resumed comparison finishes on a visible control");
+    await page.keyboard.press("Enter");assert(await page.locator("#activity-compare").isHidden(),"keyboard can close comparison after the final answer");
+    await click(page,"#passport-resume");assert.equal(await page.locator("#activity").getAttribute("data-tool"),"wash");assert.equal(await rawRecord(),spiritSeed);await click(page,'#menu button[data-tool="kama"]');
     await page.locator("#spirit-memory-link").click();await page.waitForURL("**/index.html?memory=kama");assert.equal(await page.evaluate(()=>view),"detail");assert.equal(await rawRecord(),spiritSeed);
     await page.goto(url+"hands-on.html?tool=wash");assert.equal(await page.locator("#activity-spirit").getAttribute("data-known"),"false");assert.equal(await page.locator("#activity-spirit img").count(),0);assert(!(await page.locator("#activity-spirit").innerText()).includes("ゴシゴシ坊"));
     await page.locator("#spirit-memory-link").click();await page.waitForURL("**/index.html?explore=wash");assert.deepEqual(await page.evaluate(()=>({view,id:current.id,step})),{view:"room",id:"wash",step:"search"});assert.equal(await rawRecord(),spiritSeed);
@@ -405,8 +465,48 @@ async function main(){
     await page.goto(url+"index.html?memory=tv");assert.equal(await page.evaluate(()=>view),"map");assert(!(await page.locator('#app a[data-workshop="tv"]').count()));assert.equal(await rawRecord(),spiritSeed);
     await page.goto(url+"index.html?memory=unknown");assert.equal(await page.evaluate(()=>view),"home");assert.equal(await rawRecord(),spiritSeed);
     await page.evaluate(()=>localStorage.setItem("tsukumogami:v1","{broken"));await page.goto(url+"hands-on.html?tool=kama");assert.equal(await page.locator("#activity-spirit").getAttribute("data-known"),"false");assert.equal(await rawRecord(),"{broken");
+    // Reject unknown IDs, de-duplicate known IDs and tolerate malformed tab records.
+    await page.evaluate(()=>sessionStorage.setItem("tsukumogami:activities:session:v1",JSON.stringify({version:1,completed:["kama","kama","not-a-tool",123],compared:[["kama",[0,0,1,8]],["wash",[0,1]],["not-a-tool",[0,1]]]})));await page.reload();assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"1");assert.match(await page.locator("#comparison-progress").innerText(),/1 \/ 24/);assert.equal(await rawRecord(),"{broken");
+    await page.evaluate(()=>sessionStorage.setItem("tsukumogami:activities:session:v1","{bad"));await page.reload();assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"0");assert.equal(await rawRecord(),"{broken");
+    // A malformed, oversized or future-version passport is never replaced by practice or reset.
+    for(const raw of ["{bad",JSON.stringify({version:2,completed:["radio"],future:"keep"}),"x".repeat(8193)]){
+     await page.evaluate(value=>sessionStorage.setItem("tsukumogami:activities:session:v1",value),raw);await page.reload();
+     for(const i of [0,1,2])await click(page,"#kama-spot-"+i);
+     assert(await page.locator("#fact").isVisible());assert.equal(await page.locator("#gallery-progress").getAttribute("value"),"1");
+     assert.match(await page.locator("#passport-note").textContent(),/元の記録は上書きせず/);
+     assert.equal(await page.evaluate(()=>sessionStorage.getItem("tsukumogami:activities:session:v1")),raw);
+     await click(page,"#passport-reset");await click(page,"#passport-confirm-reset");
+     assert.match(await page.locator("#passport-feedback").textContent(),/表示だけ/);
+     assert.equal(await page.evaluate(()=>sessionStorage.getItem("tsukumogami:activities:session:v1")),raw);
+    }
+    const other=await context.newPage();try{await other.goto(url+"hands-on.html?tool=kama");assert.equal(await other.locator("#gallery-progress").getAttribute("value"),"0")}finally{await other.close()}
     assert.deepEqual(errors,[],"worksheet, practice, observation and hands-on page errors");
     console.log("PASS worksheets: 24 comparisons, 6 timelines, 4 life maps, 24 tool cards, museum draft, twelve A4 samples, offline");
+   }finally{await context.close()}
+  }
+
+  // rc.115: stale-tab writes, reset and recovery protection in an isolated browser context.
+  {
+   const context=await browser.newContext({serviceWorkers:"block",acceptDownloads:true});
+   const a=await context.newPage(),b=await context.newPage(),errors=[];
+   a.on("pageerror",e=>errors.push(e.message));b.on("pageerror",e=>errors.push(e.message));
+   a.on("dialog",d=>d.accept());b.on("dialog",d=>d.accept());
+   try{
+    await a.goto(url+"index.html");await b.goto(url+"index.html");
+    const key="tsukumogami:v1",raw=()=>a.evaluate(k=>localStorage.getItem(k),key);
+    await click(a,'header [data-view="settings"]');await click(b,'header [data-view="settings"]');
+    await a.locator('[data-setting="bright"]').check();const latest=await raw();assert.equal(JSON.parse(latest).bright,true);
+    await b.locator('[data-setting="calm"]').check();assert.equal(await raw(),latest,"stale tab cannot overwrite another tab");
+    assert.match(await b.locator("#app").innerText(),/別の画面で記録が変更されました/);
+    await click(b,'[data-act="reset"]');assert.equal(await raw(),latest,"stale reset cannot overwrite another tab");
+    const exported=b.waitForEvent("download");await click(b,'[data-act="backup-raw"]');const download=await exported;assert.equal(download.suggestedFilename(),"tsukumogami-protected-record.json");assert.equal(await raw(),latest);
+    await b.reload();await click(b,'header [data-view="settings"]');await b.locator('[data-setting="calm"]').check();const current=await raw();assert.equal(JSON.parse(current).bright,true);assert.equal(JSON.parse(current).calm,true);
+    // A second damaged record must not overwrite the first recovery copy.
+    await a.evaluate(k=>{localStorage.setItem(k,"{bad-second");localStorage.setItem(k+":recovery","{bad-first")},key);await a.reload();await click(a,'header [data-view="settings"]');await a.locator('[data-setting="bright"]').check();assert.equal(await raw(),"{bad-second");assert.equal(await a.evaluate(k=>localStorage.getItem(k+":recovery"),key),"{bad-first");assert.match(await a.locator("#app").innerText(),/復旧用記録が残っている/);
+    for(const value of [JSON.stringify({version:2,collected:["kama"],future:"keep"}),"x".repeat(262145)]){
+     await a.evaluate(({key,value})=>localStorage.setItem(key,value),{key,value});await a.reload();await click(a,'header [data-view="settings"]');await a.locator('[data-setting="sound"]').check();assert.equal(await raw(),value);assert.ok(await a.locator('[data-act="backup-raw"]').isVisible());
+    }
+    assert.deepEqual(errors,[]);console.log("PASS record protection: stale tabs, reset, raw export, recovery collision, future and oversized saves");
    }finally{await context.close()}
   }
 
@@ -437,6 +537,63 @@ async function main(){
     assert.equal(old?.value,oldRecord,"HTTP learning record is not modified or deleted");
     console.log("PASS application HTTP entry recovery (not server enforcement)");
    }finally{await guardContext.close()}
+  }
+
+  // Number-free searching uses real scene coordinates, including overlapping touch areas.
+  {
+   const context=await browser.newContext({viewport:{width:320,height:720},locale:"ja-JP",hasTouch:true,reducedMotion:"reduce"});
+   const page=await context.newPage(),errors=[];page.on("pageerror",err=>errors.push(String(err)));
+   const rawRecord=()=>page.evaluate(()=>localStorage.getItem("tsukumogami:v1"));
+   const openFixture=async id=>{
+    // Unlock only preceding chapters in this isolated profile; leave the target undiscovered.
+    await page.evaluate(id=>{const t=DATA.find(x=>x.id===id);state=normalize({collected:DATA.filter(x=>x.chapter<t.chapter).map(x=>x.id),activeChapter:t.chapter,ruby:false});save();view="map";render()},id);
+    await click(page,'button[data-room="'+id+'"]');
+    await page.waitForFunction(id=>{const i=document.querySelector('[data-search-scene] img[data-art-path="assets/room-'+id+'.webp"]');return i?.complete&&i.naturalWidth>0},id);
+   };
+   try{
+    await page.goto(url);await page.waitForFunction(n=>APPROVED_ASSETS.size===n,production.assets.length);
+    for(const id of toolIds){
+     await openFixture(id);
+     assert.equal(await page.locator("[data-search-scene] .search-target").count(),2,id+" has two searchable areas");
+     assert.equal(await page.locator("[data-search-scene] .spot-number").count(),0,id+" does not expose number markers");
+     const invisible=await page.locator(".search-target").evaluateAll(bs=>bs.every(b=>{const s=getComputedStyle(b);return /^(transparent|rgba\(0, 0, 0, 0\))$/.test(s.backgroundColor)&&s.boxShadow==="none"}));
+     assert(invisible,id+" does not reveal the target before discovery");
+     if(id==="kama"){
+      const before=await rawRecord();const zoom=page.locator('[data-art-zoom="room"]');await zoom.click();assert(await page.locator("#art-viewer").isVisible());await page.waitForFunction(()=>{const im=document.getElementById("art-viewer-image");return im?.complete&&im.naturalWidth>0&&im.getAttribute("src").endsWith("room-kama.webp")});assert.equal(await page.locator("#art-viewer .search-target").count(),0);await click(page,'#art-viewer [data-art-scale="zoom"]');assert(await page.locator(".art-viewer-stage").evaluate(e=>e.scrollWidth>e.clientWidth));await page.keyboard.press("Escape");await waitFor(page,()=>!document.getElementById("art-viewer").open);assert.equal(await page.evaluate(()=>document.activeElement.dataset.artZoom),"room");assert.equal(await rawRecord(),before,"room viewing does not save clues");await page.locator("[data-search-scene]").scrollIntoViewIfNeeded();
+      const r=await page.locator("[data-search-scene]").boundingBox();
+      await page.touchscreen.tap(r.x+5,r.y+5);
+      assert.equal(await rawRecord(),before,"a missed tap does not write exploration data");
+      assert((await page.locator("#search-feedback").innerText()).trim(),"a missed tap gives feedback");
+      await click(page,"#search-hint");assert.equal(await page.locator(".search-target.is-hinted").count(),0,"first hint does not mark the answer");
+      await click(page,"#search-hint");assert.equal(await page.locator(".search-target.is-hinted").count(),1,"second hint highlights only one missing clue");
+      assert.equal(await rawRecord(),before,"asking for hints does not write exploration data");
+     }
+     const before=await readState(page),order=id==="phone"?[1,0]:[0,1];
+     await findClueAt(page,order[0],true);
+     assert.deepEqual((await readState(page)).clues[id],[order[0]],id+" touch selects only the closest clue");
+     assert(await page.locator('[data-act="encounter"]').isDisabled(),id+" still needs its second clue");
+     const once=await rawRecord();await findClueAt(page,order[0],true);assert.equal(await rawRecord(),once,id+" repeated tap preserves the same record");
+     await findClueAt(page,order[1],true);
+     assert.deepEqual(await readState(page),{...before,clues:{...before.clues,[id]:order}},id+" changes only the target room's clue list");
+     assert(!(await page.locator('[data-act="encounter"]').isDisabled()),id+" both clues enable the encounter");
+     await fit(page,id+" number-free search at 320px");
+     if(id==="phone")await shot(page,"320-phone-search");
+    }
+    await openFixture("kama");
+    await click(page,".search-support summary");
+    await click(page,'[data-place="tray"][data-clue="0"]');
+    assert(await page.locator(".search-support").evaluate(e=>e.open),"assistance stays open after discovering a clue");
+    assert.deepEqual(await page.evaluate(()=>({place:document.activeElement.dataset.place,clue:document.activeElement.dataset.clue})),{place:"tray",clue:"0"},"assistance keeps focus on the used visible control");
+    await page.locator('[data-place="tray"][data-clue="1"]').focus();await page.keyboard.press("Enter");
+    assert.deepEqual((await readState(page)).clues.kama,[0,1],"keyboard assistance discovers both clues");
+    const beforeReload=await rawRecord();await page.reload();
+    assert.equal(await rawRecord(),beforeReload,"search discoveries survive reload without migrating the save");
+    await click(page,'.adventure-guide [data-resume-room="kama"]');
+    assert.equal(await page.locator("[data-search-scene] .search-target.found").count(),2,"restored clues remain marked on the painting");
+    assert(!(await page.locator('[data-act="encounter"]').isDisabled()));
+    assert.deepEqual(errors,[],"number-free exploration page errors");
+    console.log("PASS number-free exploration: 24 rooms, narrow touch targets, misses, hints, assistance, keyboard and unchanged save schema");
+   }finally{await context.close()}
   }
 
   for(const viewport of [{width:390,height:844},{width:768,height:1024},{width:1366,height:768}]){
@@ -542,9 +699,12 @@ async function main(){
    assert.equal(await page.locator('.room-steps [aria-current="step"]').count(),1);
    assert((await page.locator('.room-steps [aria-current="step"]').innerText()).includes("1"));
    assert.equal(await page.locator(".evidence-list .is-found").count(),0,"no clues revealed in advance");
-   const clueTexts=await page.evaluate(()=>DATA[0].clues);
+   const clueTexts=await page.evaluate(()=>[...DATA[0].clues,...DATA[0].spots]);
    for(const text of clueTexts)assert(!(await page.locator(".evidence-notebook").innerText()).includes(text),"unfound clue is hidden");
-   await click(page,'button[data-clue="1"][data-place="tray"]');
+   assert.equal(await page.locator(".search-support").getAttribute("open"),null,"assistance starts closed");
+   assert.equal(await page.locator("[data-search-scene] .spot-number").count(),0,"painting has no numbered locations");
+   assert.equal(await page.locator("[data-search-scene] .is-hinted").count(),0,"locations are not highlighted before asking");
+   await findClueAt(page,1);
    assert.equal(await page.locator('[data-evidence="1"].is-found').count(),1);
    assert.equal(await page.locator('[data-evidence="0"].is-found').count(),0);
    assert.equal(await page.locator('[data-evidence-pip="1"].lit').count(),1,"second clue first");
@@ -552,7 +712,7 @@ async function main(){
    assert((await page.locator(".evidence-meter").innerText()).includes("1 / 2"));
    assert(await page.locator('button[data-act="encounter"]').isDisabled());
    assert.equal(await page.locator('[data-clue="1"].found').count(),2,"marker and tray agree");
-   await click(page,'button[data-clue="1"][data-place="tray"]');
+   await findClueAt(page,1);
    assert.deepEqual((await readState(page)).clues.kama,[1],"repeated inspection does not duplicate clues");
    await click(page,'header button[data-view="map"]');
    assert.equal(await page.locator('header button[data-view="map"]').getAttribute("aria-current"),"page");
@@ -561,7 +721,7 @@ async function main(){
    await click(page,'.adventure-guide [data-resume-room="kama"]');
    assert.deepEqual((await readState(page)).clues.kama,[1],"resume preserves clues");
    assert.equal(await page.locator('[data-evidence="1"].is-found').count(),1);
-   await click(page,'button[data-clue="0"][data-place="marker"]');
+   await page.locator('button[data-clue="0"][data-place="marker"]').focus();await page.keyboard.press("Enter");
    assert.equal(await page.locator(".evidence-list .is-found").count(),2);
    assert(!(await page.locator('button[data-act="encounter"]').isDisabled()));
    if(viewport.width===390){await page.setViewportSize({width:320,height:720});await shot(page,"320-evidence-notebook");await page.setViewportSize(viewport);}
@@ -589,6 +749,7 @@ async function main(){
    await page.waitForFunction(()=>{const i=document.querySelector('.portrait-panel[data-portrait-panel="restored"]:not([hidden]) img[data-art-path="assets/restored-kama.webp"]');return i&&i.complete&&i.naturalWidth===512&&i.naturalHeight===512});
    assert.equal(await page.locator('[data-portrait-choice="restored"]').getAttribute("aria-pressed"),"true");
    assert.equal(await page.locator(".recovery-summary").count(),1,"first regular discovery card");
+   assert.equal(await page.locator("[data-recovery-pair='kama']").count(),1);assert.equal(await page.locator(".recovery-portraits img").count(),2);assert.equal(await page.locator(".recovery-after .recovery-art").evaluate(e=>getComputedStyle(e).animationName),"none","reduced motion on recovery portraits");
    assert((await page.locator(".recovery-summary").innerText()).includes("1 / 24"),"first discovery count");
    assert((await page.locator(".discovery-chapter").innerText()).includes("1 / 5"),"chapter-specific discovery count");
    assert.equal(await page.locator(".discovery-stamp").evaluate(e=>getComputedStyle(e).animationName),"none","system reduced motion is respected");
@@ -604,7 +765,7 @@ async function main(){
    await shot(page,tag+"-discovery");
    await click(page,'header button[data-view="map"]');
    await click(page,'button[data-room="kama"]');
-   assert.equal(await page.locator(".recovery-summary").count(),0,"regular revisit does not replay first discovery");
+   assert.equal(await page.locator(".recovery-summary").count(),0,"regular revisit does not replay first discovery");assert.equal(await page.locator("[data-recovery-pair]").count(),0);
    assert.equal((await readState(page)).collected.filter(id=>id==="kama").length,1);
    const beforePortrait=await readState(page);
    await click(page,'button[data-portrait-choice="original"]');
@@ -782,6 +943,28 @@ async function main(){
     assert.equal(repaired.ok,true);assert.equal(repaired.shellReady,true);
     assert.equal(repaired.reused,production.assets.length-1);
     assert.equal(repaired.downloaded,1,"retry saves only missing image");
+    // rc.107: same-MIME wrong image and truncated image must not be counted or served.
+    const damaged=["assets/tool-wash.webp","assets/tool-iron.webp"],source="assets/tool-kama.webp";
+    const collectionBefore=await readState(page);
+    await page.evaluate(async({release,damaged,source})=>{
+     const key=(await caches.keys()).find(k=>k.endsWith(":art:"+release)),cache=await caches.open(key);
+     const correct=await cache.match(new URL(source,location.href).href);
+     await cache.put(new URL(damaged[0],location.href).href,correct);
+     await cache.put(new URL(damaged[1],location.href).href,new Response("RIFFbrokenWEBP",{headers:{"content-type":"image/webp"}}));
+    },{release,damaged,source});
+    for(const p of damaged)blockedPaths.add(p);
+    try{
+     const bad=await page.evaluate(()=>swRequest("STATUS"));assert.equal(bad.ok,false);assert.equal(bad.cached,production.assets.length-2);assert.equal(bad.invalid,2);assert.equal(bad.missing,0);
+     const statuses=await page.evaluate(async paths=>Promise.all(paths.map(async p=>(await fetch(p)).status)),damaged);assert.deepEqual(statuses,[503,503],"invalid cached art must not be served");
+     const partial=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));assert.equal(partial.ok,false);assert.equal(partial.reused,production.assets.length-2);assert.equal(partial.downloaded,0);
+    }finally{for(const p of damaged)blockedPaths.delete(p)}
+    const repairedArt=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));assert.equal(repairedArt.ok,true);assert.equal(repairedArt.reused,production.assets.length-2);assert.equal(repairedArt.downloaded,2);
+    const validAgain=await page.evaluate(()=>swRequest("STATUS"));assert.equal(validAgain.invalid,0);assert.equal(validAgain.cached,production.assets.length);assert.deepEqual(await readState(page),collectionBefore);
+    // A truncated but valid JSON catalogue is not accepted as an empty successful pack.
+    await page.evaluate(async release=>{const key=(await caches.keys()).find(k=>k.endsWith(":shell:"+release));await (await caches.open(key)).put(new URL("assets/manifest.json",location.href).href,new Response(JSON.stringify({version:1,assets:[],revisions:{}}),{headers:{"content-type":"application/json"}}))},release);
+    blockedPaths.add(manifestPath);
+    try{const badManifest=await page.evaluate(()=>swRequest("STATUS"));assert.equal(badManifest.ok,false);assert.equal(badManifest.shellReady,false);assert.equal(badManifest.total,production.assets.length);const retry=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));assert.equal(retry.ok,false)}finally{blockedPaths.delete(manifestPath)}
+    const restoredManifest=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));assert.equal(restoredManifest.ok,true);assert.equal(restoredManifest.downloaded,0);
     // A missing manifest must be detected independently of a complete image cache.
     blockedPaths.add(manifestPath);
     try{
@@ -804,6 +987,17 @@ async function main(){
     }finally{blockedPaths.delete(coreMissing)}
     const fixedShell=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));
     assert.equal(fixedShell.ok,true);assert.equal(fixedShell.shellReady,true);assert.equal(fixedShell.downloaded,0,"repair core without downloading art");
+    // rc.118: a same-MIME script from another release is not a valid core file.
+    const wrongCore="missions.js",correctCore="learning-path.js";
+    await page.evaluate(async({release,wrongCore,correctCore})=>{const key=(await caches.keys()).find(k=>k.endsWith(":shell:"+release)),cache=await caches.open(key);await cache.put(new URL(wrongCore,location.href),await cache.match(new URL(correctCore,location.href)))},{release,wrongCore,correctCore});
+    blockedPaths.add(wrongCore);
+    try{
+     const status=await page.evaluate(()=>swRequest("STATUS"));assert.equal(status.cached,production.assets.length);assert.equal(status.shellReady,false);assert.equal(status.ok,false);
+     assert.equal(await page.evaluate(async p=>(await fetch(p)).status,wrongCore),503,"wrong-release script must not be served");
+     const partial=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));assert.equal(partial.ok,false);assert.equal(partial.shellReady,false);assert.equal(partial.downloaded,0);
+    }finally{blockedPaths.delete(wrongCore)}
+    const fixedWrongCore=await page.evaluate(()=>swRequest("PREPARE_OFFLINE"));assert.equal(fixedWrongCore.ok,true);assert.equal(fixedWrongCore.downloaded,0);
+    const correctScript=await fs.readFile(path.join(root,wrongCore),"utf8");assert.equal(await page.evaluate(async p=>(await fetch(p)).text(),wrongCore),correctScript);
     assert.equal((await readState(page)).collected.length,24,"cache repairs preserve collection");
    }
    await context.setOffline(true);
@@ -1097,8 +1291,8 @@ async function main(){
     await milestonePage.evaluate(()=>{state=normalize({collected:["kama","wash","hibachi","andon"],clues:{},ruby:true});save();render()});
     assert.equal(await milestonePage.locator(".journal-lamps .lit").count(),4);
     await click(milestonePage,'.home-guide [data-resume-room="iron"]');
-    await click(milestonePage,'button[data-clue="0"][data-place="tray"]');
-    await click(milestonePage,'button[data-clue="1"][data-place="tray"]');
+    await findClueAt(milestonePage,0);
+    await findClueAt(milestonePage,1);
     await click(milestonePage,'button[data-act="encounter"]');
     assert((await milestonePage.locator(".scene .spirit").evaluate(e=>getComputedStyle(e).animationName)).includes("lantern-arrival"),"encounter motion enabled");
     const a=await milestonePage.evaluate(()=>({identity:current.options.indexOf(current.tool),usage:current.answer}));
@@ -1130,8 +1324,8 @@ async function main(){
    await page.waitForFunction(n=>APPROVED_ASSETS.size===n,production.assets.length);
    await click(page,'header button[data-view="map"]');
    await click(page,'button[data-room="kama"]');
-   await click(page,'button[data-clue="0"][data-place="tray"]');
-   await click(page,'button[data-clue="1"][data-place="tray"]');
+   await findClueAt(page,0);
+   await findClueAt(page,1);
    await click(page,'button[data-act="encounter"]');
    const answer=await page.evaluate(()=>({identity:DATA[0].options.indexOf(DATA[0].tool),usage:DATA[0].answer}));
    await click(page,'button[data-answer="'+answer.identity+'"]');await click(page,'button[data-answer="'+answer.usage+'"]');
@@ -1153,6 +1347,30 @@ async function main(){
    servedWorker=workerSource.replace('const RELEASE="'+original.release+'";','const RELEASE="'+simulatedRelease+'";');
    assert.notEqual(servedWorker,workerSource);
    for(const p of production.assets)blockedPaths.add(p);
+   // rc.119: deliver one wrong-version core file, with the right MIME, during a real update.
+   // The browser must reject the candidate and keep the current active worker and record.
+   substitutedPaths.set("missions.js","/* simulated partial deployment: stale script */");
+   try{
+    const failed=await page.evaluate(async()=>{
+     let timer,listener;const rejected=new Promise((resolve,reject)=>{
+      timer=setTimeout(()=>reject(Error("failed update did not settle")),60000);
+      listener=()=>{const w=pwaRegistration.installing;if(!w)return;const changed=()=>{if(w.state==="redundant")resolve("redundant");else if(w.state==="installed")resolve("installed")};w.addEventListener("statechange",changed);changed()};
+      pwaRegistration.addEventListener("updatefound",listener);
+     });
+     try{await pwaRegistration.update();return await rejected}finally{clearTimeout(timer);pwaRegistration.removeEventListener("updatefound",listener)}
+    });
+    assert.equal(failed,"redundant","mixed-version candidate must not install");
+    assert.equal(await page.evaluate(()=>!!pwaRegistration.waiting),false);
+    assert.equal((await page.evaluate(()=>swRequest("STATUS"))).release,original.release);
+    assert.equal(await page.evaluate(release=>caches.keys().then(keys=>keys.some(k=>k.endsWith(":shell:"+release))),simulatedRelease),false,"failed candidate shell cleaned up");
+    assert.deepEqual(await readState(page),originalState,"failed update preserves collection");
+    await click(page,'header button[data-view="book"]');
+    await page.waitForFunction(()=>{const i=document.querySelector('button[data-entry="kama"] img[data-art-path="assets/restored-kama.webp"]');return i&&i.complete&&i.naturalWidth===512});
+    await click(page,'header button[data-view="settings"]');
+    assert.equal((await page.evaluate(()=>swRequest("STATUS"))).release,original.release,"old app still usable");
+   }finally{substitutedPaths.clear()}
+   // Serve a different worker byte sequence on retry so the browser detects a new install attempt.
+   servedWorker+="\n// retry after complete deployment\n";
    await page.evaluate(()=>pwaRegistration.update());
    await page.waitForFunction(()=>!!pwaRegistration?.waiting&&updateAvailable,undefined,{timeout:90000});
    const migrated=await page.evaluate(()=>swRequest("STATUS",pwaRegistration.waiting));
@@ -1177,7 +1395,7 @@ async function main(){
    await page.waitForFunction(()=>{const i=document.querySelector('button[data-entry="kama"] img[data-art-path="assets/restored-kama.webp"]');return i&&i.complete&&i.naturalWidth===512});
    assert.deepEqual(errors,[],"update scenario browser errors");
    console.log("PASS real worker update: "+migrated.cached+" verified images retained, two repaired, learning record preserved");
-  }finally{blockedPaths.clear();await context.close();servedWorker=null}
+  }finally{blockedPaths.clear();substitutedPaths.clear();await context.close();servedWorker=null}
  }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

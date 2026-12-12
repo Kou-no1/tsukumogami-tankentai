@@ -58,7 +58,7 @@
 .gram-model{position:relative;overflow:hidden}
 .gram-deck{position:relative;max-width:300px;aspect-ratio:1.35;margin:auto;background:#886140;border:6px solid #5e402b;border-radius:12px}
 .gram-record{position:absolute;left:7%;top:8%;width:64%;aspect-ratio:1;border:3px solid #302d2b;border-radius:50%;background:repeating-radial-gradient(circle at center,#242329 0 5px,#4a4546 5px 6px,#242329 6px 9px);box-shadow:0 4px 8px #21170d88}
-.gram-record::before{content:"";position:absolute;inset:36%;border:2px solid #b39056;background:#caa05d;border-radius:50%}
+.gram-record[data-ready=true],.gram-arm[data-ready=true],.sew-pedal[data-ready=true]{cursor:pointer;outline:3px solid #f1cf88;outline-offset:3px;touch-action:manipulation}.gram-record::before{content:"";position:absolute;inset:36%;border:2px solid #b39056;background:#caa05d;border-radius:50%}
 .gram-record::after{content:"";position:absolute;width:8px;height:8px;background:#f3d396;border-radius:50%;left:48%;top:8%}
 .gram-deck[data-playing=true] .gram-record{animation:record-spin 1.6s linear infinite}
 .gram-arm{position:absolute;z-index:1;left:75%;top:12%;height:10px;width:41%;transform-origin:8% 50%;transform:rotate(100deg);border-radius:6px;background:#dac7a6;border:2px solid #574e40;transition:transform .3s}
@@ -389,11 +389,59 @@ main{max-width:1000px}
 #activity-compare .calc-model .calc-message{min-height:2.8em;color:#273e32;font-size:15px;line-height:1.5;margin:10px 0 0}
 @media(max-width:560px){.workshop-compare-pair[data-tool=abacus]{grid-template-columns:1fr}.workshop-compare-pair article{padding:7px}.workshop-compare-pair figcaption{font-size:15px}.workshop-compare-pair article p{font-size:14px}.workshop-compare-pair figure img{height:115px}#activity-compare .calc-keypad{gap:6px}}
 
-</style></head><body><main>
+
+/* rc.62: direct manipulation, with the original button/keyboard alternatives. */
+.abacus-frame .bead,.phone-dial-model button,.toss-ball,.toss-cup,.toss-hand{touch-action:none;user-select:none;-webkit-user-select:none}
+.abacus-frame button.bead{transform:translate(-50%,var(--drag-y,0px));cursor:grab}
+.abacus-frame button.bead[data-dragging=true]{cursor:grabbing;transition:none;z-index:2;box-shadow:0 0 0 3px #f4d697}
+.abacus-frame button.bead:disabled,.phone-dial-model button:disabled{cursor:default}
+.phone-dial-model button:not(:disabled){cursor:grab}
+.phone-dial-model[data-dragging=true] button:not(:disabled){cursor:grabbing}
+.phone-dial-model[data-dragging=true] .phone-stop{box-shadow:0 0 0 3px #f0c675}
+.phone-drag-meter{margin:8px auto 0;max-width:320px;min-height:24px;font-size:14px;text-align:center;color:#f0d6a9;font-weight:bold}
+.phone-drag-meter progress{width:100%;height:10px;accent-color:#dcb277;display:block;margin:4px 0}
+.toss-ball{width:44px;height:44px;cursor:pointer}
+.toss-cup{height:44px;cursor:grab}
+.toss-cup[data-dragging=true]{cursor:grabbing;transition:none;outline:3px solid #a98246;outline-offset:3px}
+.toss-hand{height:44px;cursor:pointer}
+.toss-hand[data-ready=true]{box-shadow:0 0 0 2px #eee3c4}
+.toss-field[data-phase=catch] .toss-ball{box-shadow:0 0 0 3px #f2df9e}
+.toss-field[data-phase=done] .toss-ball{box-shadow:0 0 0 3px #edce7e}
+.toss-field[data-phase=done] .toss-cup,.toss-field[data-phase=done] .toss-hand,.toss-field[data-phase=done] .toss-ball{cursor:default}
+.direct-hint{font-size:14px;line-height:1.55;margin:8px 0;color:#efd6aa}
+@media(prefers-reduced-motion:reduce){.abacus-frame button.bead,.toss-cup,.toss-ball{transition:none}}
+
+/* rc.61 — a tab-scoped activity passport, separate from the adventure record. */
+.passport-tools{margin:10px 0 16px;padding:12px;border:1px solid #a18558;background:#202d40;border-radius:12px}
+.passport-tools .passport-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.passport-tools .passport-actions button{min-width:0;flex:1 1 160px;min-height:48px}
+.passport-tools .passport-note{margin:0;font-size:14px;color:#e9dac0;line-height:1.6}
+.passport-tools .passport-confirm{margin-top:10px;padding:12px;border:1px solid #d9bb88;border-radius:8px;background:#2f3a46}
+.passport-tools .passport-confirm p{margin:0 0 8px}
+.passport-tools .passport-feedback{margin:6px 0 0;color:#f3d5a2;font-size:14px}
+.passport-previous{margin:8px 0;padding:9px 12px;border:1px solid #8bb19e;border-radius:8px;background:#293f40;color:#e4efdf;font-weight:bold}
+
+
+.comparison-exhibit{display:flex;align-items:center;justify-content:center;min-height:54px;margin:14px 0;padding:12px 16px;border-radius:10px;border:2px solid #f1d6a5;text-decoration:none;font-size:18px;font-weight:bold}
+.comparison-exhibit[hidden]{display:none}
+
+/* rc.67: preserve each model geometry and gesture handlers; give the workshop a clear focus. */
+.model-workshop-label{margin:18px 0 0;color:#ffe2a5;font-weight:800;letter-spacing:.04em}.stage{border:2px solid #c8a16c;box-shadow:inset 0 0 0 2px #152438,0 8px 22px #070b1760;background-color:#1c2939}.stage button:focus-visible,.stage [tabindex]:focus-visible{outline:3px solid #ffda86;outline-offset:3px}.activity-intro figure{box-shadow:0 5px 14px #070b1740}.completion:not([hidden]){border-left:5px solid #729b78;font-weight:700}.model-workshop-label+.stage{margin-top:6px}@media(prefers-reduced-motion:reduce){.stage *{scroll-behavior:auto!important}}
+
+/* rc.75: direct rotation previews; model buttons are the accessible alternative. */
+#mill-disc,#tomi-wheel{touch-action:none;cursor:grab;user-select:none;outline:2px solid #d4b97c;outline-offset:3px}#mill-disc{transform:rotate(calc(var(--angle,0deg) + var(--gesture-angle,0deg)))}#tomi-wheel{transform:rotate(calc(var(--rotation,0deg) + var(--gesture-angle,0deg)))}#mill-disc[data-turning=true],#tomi-wheel[data-turning=true]{transition:none;cursor:grabbing;outline-color:#ffe1a5}@media(prefers-reduced-motion:reduce){#mill-disc,#tomi-wheel{transition:none}}
+.radio-scale[data-ready=true],.radio-speaker[data-ready=true],.tv-screen[data-ready=true],#basket-home-touch[data-ready=true],#basket-picture-touch[data-ready=true]{cursor:pointer;outline:3px solid #f1cf88;outline-offset:3px;touch-action:manipulation}
+
+/* rc.94: direct illustration targets retain the original guarded controls. */
+#ice-upper-touch[data-touch-ready=true],#ice-door-touch[data-touch-ready=true],#table-room-touch[data-touch-ready=true]{cursor:pointer;outline:2px dashed #e2c083;outline-offset:-4px}#ice-upper-touch[data-touch-ready=false],#ice-door-touch[data-touch-ready=false],#table-room-touch[data-touch-ready=false]{cursor:default}#brush-stick-touch{touch-action:none;cursor:grab;user-select:none;transform:translateY(var(--ink-drag,0px));outline:2px solid #d4b97c;outline-offset:3px}#brush-stick-touch:active{cursor:grabbing}
+
+/* rc.107: optional direct interactions for educational models; existing controls remain equivalent. */
+#senba-stalks-touch{touch-action:none;user-select:none}#senba-stalks-touch .farm-stalk{transform:translateY(var(--stalk-preview,0px)) rotate(-10deg)}#senba-stalks-touch[data-touch-ready=true]{cursor:grab}#senba-stalks-touch[data-touch-ready=true]:active{cursor:grabbing}#thresh-pedal-touch,#pack-flap-touch{min-height:48px;padding:8px}#thresh-stalks-touch[data-touch-ready=true],#thresh-pedal-touch[data-touch-ready=true],#pack-flap-touch[data-touch-ready=true]{cursor:pointer;touch-action:manipulation}#senba-stalks-touch[data-touch-ready=true],#thresh-stalks-touch[data-touch-ready=true],#thresh-pedal-touch[data-touch-ready=true],#pack-flap-touch[data-touch-ready=true]{outline:2px dashed #a88a54;outline-offset:-3px;border-radius:8px}
+</style><link rel="stylesheet" href="./learning-path.css"></head><body><main>
 <nav class="nav"><a href="./index.html">← 探検隊にもどる</a><a href="./observe.html">道具の観察室</a></nav>
-<h1>昔の道具を動かそう</h1><p>好きな場所から、道具のひみつを見つけよう。</p><div class="gallery-intro"><h2>どこを体験する？</h2><div><p id="gallery-count" role="status">このページで体験：0 / 24</p><p id="comparison-progress">くらべた道具：0 / 24</p></div></div><progress id="gallery-progress" value="0" max="24" aria-label="このページで体験した道具の数"></progress><div id="chapter-picker" class="chapter-picker" role="group" aria-label="体験する場所"></div><div class="chapter-filter-row"><p id="gallery-filter-label">すべての道具</p><button type="button" id="chapter-all" aria-controls="menu" aria-pressed="true">すべて表示</button></div><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
+<h1>昔の道具を動かそう</h1><p>好きな場所から、道具のひみつを見つけよう。</p><div id="learning-path"></div><div class="gallery-intro"><h2>どこを体験する？</h2><div><p id="gallery-count" role="status">今回の体験：0 / 24</p><p id="comparison-progress">くらべた道具：0 / 24</p></div></div><progress id="gallery-progress" value="0" max="24" aria-label="今回体験した道具の数"></progress><section class="passport-tools" aria-label="今回の体験パスポート"><p id="passport-note" class="passport-note">同じタブで体験と比較を記録するよ。妖怪の記憶とは別の記録です。</p><div class="passport-actions"><button type="button" id="passport-resume" class="primary">次の未体験の道具へ</button><button type="button" id="passport-compare" disabled>比較の続きへ</button><button type="button" id="passport-reset" aria-expanded="false" aria-controls="passport-confirm" disabled>今回の体験・比較をリセット</button></div><div id="passport-confirm" class="passport-confirm" hidden><p>今回の体験と比較の記録だけを消します。妖怪の記憶や設定は消えません。</p><div class="passport-actions"><button type="button" id="passport-confirm-reset">体験・比較だけ消す</button><button type="button" id="passport-cancel-reset">消さない</button></div></div><p id="passport-feedback" class="passport-feedback" role="status" hidden></p></section><div id="chapter-picker" class="chapter-picker" role="group" aria-label="体験する場所"></div><div class="chapter-filter-row"><p id="gallery-filter-label">すべての道具</p><button type="button" id="chapter-all" aria-controls="menu" aria-pressed="true">すべて表示</button></div><div id="menu" class="menu" aria-label="体験する道具"></div><section id="activity" class="panel" aria-label="道具の体験"></section>
 <p class="note">画面内で仕組みを学ぶ簡略モデルです。回数・汚れ・粉の量は実測ではありません。実物の道具は大人と安全に観察しよう。絵は学習用イラストです。</p></main>
-<script>
+<script src="./learning-path.js"></script><script>
 "use strict";
 if(location.protocol==="http:"&&location.hostname==="manabitane.jp"&&location.pathname==="/tsukumogami-tankentai/hands-on.html"){location.replace("https://manabitane.jp/tsukumogami-tankentai/hands-on.html"+location.search+location.hash);}
 const tools=[
@@ -438,7 +486,77 @@ const ordered=galleries.flatMap(g=>g.ids.map(id=>byId.get(id)));
 const galleryFor=id=>galleries.find(g=>g.ids.includes(id));
 const initialTool=new URLSearchParams(location.search).get("tool");
 let selected=byId.get(initialTool)||ordered[0],activeGallery=0;
-const completed=new Set();
+// Tab-scoped learning passport; never changes the adventure's localStorage.
+const PASSPORT_KEY="tsukumogami:activities:session:v1";
+const completed=new Set(),compared=new Map();
+let passportAvailable=true,passportBaseline;
+function readPassport(){
+ const empty=()=>({completed:[],compared:[]});
+ try{
+  const raw=sessionStorage.getItem(PASSPORT_KEY);passportBaseline=raw;if(raw===null)return empty();
+  if(raw.length>8192){passportAvailable=false;return null}
+  const record=JSON.parse(raw);if(record?.version!==1||!Array.isArray(record.completed)){passportAvailable=false;return null}
+  const ids=[...new Set(record.completed.filter(id=>typeof id==="string"&&byId.has(id)))],valid=new Set(ids);
+  const solved=new Map();
+  if(Array.isArray(record.compared))for(const pair of record.compared){
+   if(!Array.isArray(pair)||pair.length!==2||!valid.has(pair[0])||!Array.isArray(pair[1]))continue;
+   const answers=solved.get(pair[0])||new Set();for(const i of pair[1])if(i===0||i===1)answers.add(i);
+   if(answers.size)solved.set(pair[0],answers);
+  }
+  return {completed:ids,compared:[...solved]};
+ }catch(e){passportAvailable=false;return null}
+}
+function restorePassport(){
+ if(!passportAvailable)return;
+ const record=readPassport();if(record===null)return;
+ completed.clear();compared.clear();
+ for(const id of record.completed)completed.add(id);
+ for(const [id,answers] of record.compared)compared.set(id,answers);
+}
+function passportRecord(){
+ const ids=ordered.map(t=>t.id).filter(id=>completed.has(id));
+ return {version:1,completed:ids,compared:ids.filter(id=>compared.get(id)?.size).map(id=>[id,[...compared.get(id)].sort()])};
+}
+function storePassport(){
+ if(!passportAvailable)return false;
+ try{
+  if(sessionStorage.getItem(PASSPORT_KEY)!==passportBaseline){passportAvailable=false;return false}
+  const next=JSON.stringify(passportRecord());sessionStorage.setItem(PASSPORT_KEY,next);passportBaseline=next;return true;
+ }catch{passportAvailable=false;return false}
+}
+restorePassport();
+function passportMessage(message){const p=el("passport-feedback");p.textContent=message;p.hidden=!message}
+function closePassportConfirmation(){el("passport-confirm").hidden=true;el("passport-reset").setAttribute("aria-expanded","false")}
+function nextComparison(){
+ const ready=t=>completed.has(t.id)&&compared.get(t.id)?.size!==2;
+ return ready(selected)?selected:ordered.find(ready)||null;
+}
+function refreshLearningPath(){
+ const learning=window.TsukuLearning;if(!learning)return;
+ learning.syncActivities(passportRecord());
+ learning.renderPath(el("learning-path"),{toolId:selected.id,page:el("activity-compare")&&!el("activity-compare").hidden?"compare":"operate"});
+}
+function updatePassport(){
+ const resume=el("passport-resume"),compare=el("passport-compare"),reset=el("passport-reset"),note=el("passport-note"),next=completed.has(selected.id)?nextTool(selected):selected,reflect=nextComparison();
+ resume.disabled=completed.size===ordered.length;
+ resume.textContent=resume.disabled?"全24種類を体験したよ！":completed.size?"続きから： "+next.name:"最初の体験： "+next.name;
+ compare.disabled=!reflect;
+ compare.textContent=reflect?"比較の続き： "+reflect.name:compared.size===ordered.length?"全24種類の比較完了！":"体験してから比較しよう";
+ reset.disabled=completed.size===0;if(reset.disabled)closePassportConfirmation();refreshLearningPath();
+ note.textContent=passportAvailable?"同じタブの中では、図鑑や観察室へ移動しても体験と比較の記録を引き継ぐよ。妖怪の記憶とは別の記録です。":"この端末ではタブ内の記録を引き継げません。元の記録は上書きせず、このページを開いている間だけ記録を表示します。";
+}
+function initPassport(){
+ el("passport-resume").addEventListener("click",()=>{const t=completed.has(selected.id)?nextTool(selected):selected;if(t)choose(t)});
+ el("passport-compare").addEventListener("click",()=>{const t=nextComparison();if(!t)return;choose(t);el("comparison-toggle")?.click()});
+ el("passport-reset").addEventListener("click",()=>{if(!completed.size)return;el("passport-confirm").hidden=false;el("passport-reset").setAttribute("aria-expanded","true");el("passport-cancel-reset").focus()});
+ el("passport-cancel-reset").addEventListener("click",()=>{closePassportConfirmation();el("passport-reset").focus()});
+ el("passport-confirm-reset").addEventListener("click",()=>{
+  if(el("passport-confirm").hidden)return;
+  completed.clear();compared.clear();const saved=storePassport();closePassportConfirmation();render();updateMenu();
+  passportMessage(saved?"今回の体験・比較記録だけをリセットしました。妖怪の記憶はそのままです。":"この画面の体験・比較表示だけをリセットしました。端末内の元の記録は保護しています。");el("passport-resume").focus();
+ });
+}
+
 function setGallery(id,focus=false){
  if(id!==0&&!galleries.some(g=>g.id===id))return;
  activeGallery=id;
@@ -475,7 +593,6 @@ function refreshSpirit(t){
 /* The historical comparison sentences and image labels are mirrored from the main game.
    The browser test checks every entry against LIFE_COMPARE; no new asset or save key. */
 const activityComparisons=Object.freeze({"kama":{"label":"炊飯器","same":"ごはんを炊くこと","old":"火加減を見守って炊く","now":"電気で炊き、火加減を見守る手間が減る","distractors":["slate","phone"],"order":[0,1]},"wash":{"label":"縦型洗濯機","same":"服の汚れを落とすこと","old":"手で板に服をこすりつける","now":"洗う・すすぐ・脱水を機械が行う","distractors":["mill","radio"],"order":[1,2]},"hibachi":{"label":"電気ストーブ","same":"体を暖めること","old":"灰の上で炭を燃やす","now":"電気ストーブなどでは炭をおこさずに暖められる","distractors":["basket","slate"],"order":[2,0]},"andon":{"label":"LED照明","same":"暗い場所を明るくすること","old":"油皿の芯に火をともす","now":"LED照明などではスイッチで明かりをつけられる","distractors":["wash","senba"],"order":[0,1]},"iron":{"label":"電気アイロン","same":"服のしわをのばすこと","old":"炭で金属の底を熱する","now":"電気で熱し、温度を調整しやすくなった","distractors":["tv","mill"],"order":[1,2]},"senba":{"label":"コンバイン","same":"稲の穂からもみを取ること","old":"稲の穂を長い歯に通す","now":"コンバインなどで刈り取りと脱穀を続けて行える","distractors":["phone","iron"],"order":[2,0]},"tomi":{"label":"穀物選別機","same":"穀物と軽いくずを分けること","old":"ハンドルを回して風を起こす","now":"動力を使う選別機で多くの穀物を処理できる","distractors":["slate","phone"],"order":[0,1]},"mill":{"label":"製粉機","same":"穀物を粉にすること","old":"上下の石の間ですりつぶす","now":"製粉機などで多くの穀物を粉にできる","distractors":["tv","randoseru"],"order":[1,2]},"hoe":{"label":"耕うん機","same":"土をたがやすこと","old":"柄を持ち、刃で土を掘り起こす","now":"広い畑では耕うん機なども使う","distractors":["radio","iron"],"order":[2,0]},"basket":{"label":"軽トラック","same":"農作物や荷物を運ぶこと","old":"かごを背負って歩く","now":"運搬車や軽トラックなども使う","distractors":["andon","tv"],"order":[0,1]},"thresh":{"label":"動力脱穀機","same":"稲の穂からもみを取ること","old":"足でペダルを踏み、歯の付いた胴を回す","now":"動力を使う脱穀機やコンバインなどが使われる","distractors":["brush","icebox"],"order":[1,2]},"slate":{"label":"ノートと鉛筆","same":"文字や計算を練習すること","old":"石板に石筆で書き、消して使う","now":"紙のノートでは書いた記録を残しやすい","distractors":["icebox","hoe"],"order":[2,0]},"abacus":{"label":"電卓","same":"数を表して計算すること","old":"指で玉を動かして計算する","now":"電卓などでは機械に計算を任せやすい","distractors":["wash","tomi"],"order":[0,1]},"brush":{"label":"ペンとインク","same":"文字や絵を書くこと","old":"すずりで墨をすり、筆で書く","now":"作られた墨液や鉛筆・ペンなども使う","distractors":["icebox","tomi"],"order":[1,2]},"randoseru":{"label":"現代のランドセル","same":"学用品を運ぶこと","old":"革のランドセルや風呂敷などを使う","now":"素材や重さ、形の選択肢が増えた","distractors":["radio","iron"],"order":[2,0]},"kendama":{"label":"けん玉（現在の一例）","same":"玉を皿に乗せる技などを楽しむこと","old":"木のけん玉で技に挑戦する","now":"競技用のけん玉なども使われる","distractors":["icebox","brush"],"order":[0,1]},"otedama":{"label":"お手玉（現在の一例）","same":"袋を投げたり受け取ったりして遊ぶこと","old":"布の袋に小豆などを入れて遊ぶ","now":"今も地域や家庭、学校などで受け継がれている","distractors":["hoe","phone"],"order":[1,2]},"phone":{"label":"スマートフォン","same":"離れた人と話すこと","old":"ダイヤルを回して番号を入力する","now":"ボタンや画面で番号を入力できる","distractors":["kama","hoe"],"order":[2,0]},"tv":{"label":"薄型テレビ","same":"映像と音を楽しむこと","old":"明るさの違いで白黒の映像を映す","now":"カラー放送や薄型テレビが普及した","distractors":["wash","hoe"],"order":[0,1]},"gramophone":{"label":"携帯型デジタル音楽プレーヤー","same":"記録された音を聞くこと","old":"レコードのみぞを針でたどり、振動を音にする","now":"電気を使う再生機やデジタル音楽も広まった","distractors":["basket","kama"],"order":[1,2]},"chabudai":{"label":"ダイニングテーブルといす","same":"食事をする場所として使うこと","old":"床や畳に座って低い台を囲む","now":"椅子に座るダイニングテーブルなども普及した","distractors":["abacus","radio"],"order":[2,0]},"icebox":{"label":"電気冷蔵庫","same":"食べ物を冷やすこと","old":"氷を買って補充する","now":"電気冷蔵庫で氷を補充する手間が減った","distractors":["sewing","abacus"],"order":[0,1]},"radio":{"label":"小型ラジオ","same":"音声のニュースや音楽を聞くこと","old":"放送局からの電波を受け取る","now":"インターネットの音声配信なども広まった","distractors":["hoe","wash"],"order":[1,2]},"sewing":{"label":"電動ミシン","same":"布をぬうこと","old":"足でペダルを動かし、針を動かす","now":"電気で動かすミシンなども使う","distractors":["tomi","phone"],"order":[2,0]}});
-const compared=new Map();
 const CALC_OPERATORS=Object.freeze({add:"+",sub:"−",mul:"×",div:"÷"});
 const CALC_KEYS=Object.freeze([["7","7"],["8","8"],["9","9"],["div","÷","わる"],["4","4"],["5","5"],["6","6"],["mul","×","かける"],["1","1"],["2","2"],["3","3"],["sub","−","ひく"],["0","0"],["clear","C","はじめから"],["equals","＝","こたえを見る"],["add","＋","たす"]]);
 const calculatorState=new WeakMap();
@@ -512,7 +629,7 @@ function calculatorModel(){
 
 function compareProgress(){
  const n=Array.from(compared.values()).filter(s=>s.size===2).length;
- el("comparison-progress").textContent="くらべた道具："+n+" / "+ordered.length;
+ el("comparison-progress").textContent="くらべた道具："+n+" / "+ordered.length;updatePassport();
 }
 function comparisonQuestions(t){
  const c=activityComparisons[t.id];
@@ -552,7 +669,8 @@ function buildComparison(t,host){
  host.append(node("p","絵は学習用の一例。昔の道具も今なお使われることがあるよ。地域や家庭によって使う道具は違うよ。","note"));
  const answers=compared.get(t.id)||new Set(),tasks=[];
  const result=node("p","", "progress-text");result.id="activity-compare-score";result.setAttribute("role","status");
- function score(){result.textContent="できた数："+answers.size+" / 2"+(answers.size===2?"　✓ くらべるミッション完了！":"");compareProgress()}
+ const exhibit=link("この道具の展示をつくる →",window.TsukuLearning?.pathLink("explain",t.id)||"./worksheet.html?mode=museum&tool="+t.id);exhibit.id="comparison-exhibit";exhibit.className="primary comparison-exhibit";
+ function score(){result.textContent="できた数："+answers.size+" / 2"+(answers.size===2?"　✓ くらべるミッション完了！":"");exhibit.hidden=answers.size!==2;compareProgress()}
  for(const [i,q] of comparisonQuestions(t).entries()){
   const task=node("section",undefined,"workshop-compare-task");task.dataset.question=String(i);
   const title=node("h4",(i+1)+"　"+q.question),options=node("div",undefined,"workshop-compare-options"),feedback=node("p","","workshop-compare-feedback");
@@ -561,12 +679,17 @@ function buildComparison(t,host){
   for(const text of q.answers){const b=button(text,null,()=>{
    if(answers.has(i))return;
    for(const x of btns)x.dataset.selected=String(x===b);
-   if(text===q.correct){answers.add(i);compared.set(t.id,answers);draw();score();const next=tasks.find(x=>x.dataset.solved!=="true");(next?.querySelector("button:not(:disabled)")||el("activity-next")&&!el("activity-next").hidden&&el("activity-next")||el("comparison-toggle"))?.focus({preventScroll:true})}
+   if(text===q.correct){
+    answers.add(i);compared.set(t.id,answers);storePassport();draw();score();
+    const next=tasks.find(x=>x.dataset.solved!=="true"),follow=el("activity-follow"),nextActivity=el("activity-next");
+    const target=next?.querySelector("button:not(:disabled)")||window.TsukuLearning?.course()&&!exhibit.hidden&&exhibit||follow&&!follow.hidden&&nextActivity&&!nextActivity.hidden&&nextActivity||el("comparison-toggle");
+    target?.focus({preventScroll:true});
+   }
    else{feedback.textContent="もう一度、上の道具の説明をくらべてみよう。";draw()}
   });btns.push(b);options.append(b)}
   task.append(title,options,feedback);tasks.push(task);host.append(task);draw();
  }
- host.append(result);score();
+ host.append(result,exhibit);score();
 }
 function comparisonGateway(t){
  const shell=node("section",undefined,"comparison-gateway");shell.id="comparison-gateway";shell.hidden=!completed.has(t.id);
@@ -575,7 +698,7 @@ function comparisonGateway(t){
   if(!completed.has(t.id))return;
   if(!host.dataset.tool)buildComparison(t,host);
   host.hidden=!host.hidden;toggle.setAttribute("aria-expanded",String(!host.hidden));
-  toggle.textContent=host.hidden?"昔と今をくらべる →":"昔と今の比較を閉じる";
+  toggle.textContent=host.hidden?"昔と今をくらべる →":"昔と今の比較を閉じる";refreshLearningPath();
   if(!host.hidden){const h=host.querySelector("h3");h.focus({preventScroll:true});h.scrollIntoView({block:"start",behavior:"instant"})}
  });toggle.className="primary";toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-controls",host.id);shell.append(toggle,host);return shell;
 }
@@ -584,17 +707,29 @@ function nextTool(t){
  const g=galleryFor(t.id),same=g.ids.map(id=>byId.get(id)).filter(x=>!completed.has(x.id));
  return same[0]||ordered.find(x=>!completed.has(x.id))||null;
 }
+function focusAfterOperation(){
+ const compare=el("comparison-toggle"),gateway=el("comparison-gateway");
+ const missionBack=el("mission-return-inline"),albumBack=el("album-return-inline");
+ if(albumBack&&completed.has(selected.id)&&!el("activity-follow").hidden&&!missionBack)albumBack.focus();
+ else if(window.TsukuLearning?.missionContext()&&completed.has(selected.id)&&missionBack&&!el("activity-follow").hidden)missionBack.focus();
+ else if(window.TsukuLearning?.course()&&completed.has(selected.id)&&compare&&gateway&&!gateway.hidden)compare.focus();
+ else el("restart")?.focus();
+}
 function finish(t){
- completed.add(t.id);updateMenu();const fact=el("fact");fact.hidden=false;fact.textContent="✓ 工夫を発見！ "+t.fact;
+ const fresh=!completed.has(t.id);completed.add(t.id);if(fresh)storePassport();updateMenu();const fact=el("fact");fact.hidden=false;fact.textContent="✓ 工夫を発見！ "+t.fact;
  const next=nextTool(t),follow=el("activity-follow"),b=el("activity-next");follow.hidden=false;
  el("activity-next-message").textContent=next?"次の道具にも挑戦しよう。":"全24種類を体験したね！ 気になった道具をもう一度調べよう。";
- b.hidden=!next;if(next)b.textContent="次の体験： "+next.name+" →";el("comparison-gateway").hidden=false;refreshSpirit(t);
+ b.hidden=!next;if(next)b.textContent="次の体験： "+next.name+" →";
+ if(window.TsukuLearning?.course()){b.hidden=true;el("activity-next-message").textContent="使い方が分かったね。昔と今をくらべたら、この道具の展示をつくろう。";}
+ if(window.TsukuLearning?.missionContext()){b.hidden=true;el("activity-next-message").textContent="道具の工夫を見つけたね。ミッションにもどって、もう一つの道具とくらべよう。";}
+ if(window.TsukuLearning?.albumContext()&&!window.TsukuLearning?.missionContext()){b.hidden=true;el("activity-next-message").textContent="見つけた工夫を、仲間の記憶に戻ってふり返ろう。";}
+ el("comparison-gateway").hidden=false;refreshSpirit(t);if(window.TsukuLearning?.course()||window.TsukuLearning?.missionContext()||window.TsukuLearning?.albumContext())focusAfterOperation();
 }
 function updateMenu(){
  for(const b of el("menu").querySelectorAll("button[data-tool]")){const t=byId.get(b.dataset.tool),ok=completed.has(t.id);b.dataset.complete=String(ok);b.setAttribute("aria-pressed",String(t.id===selected.id));b.querySelector("small").textContent=ok?"✓ 体験済み":t.action}
  for(const g of galleries){const n=g.ids.filter(id=>completed.has(id)).length;el("chapter-progress-"+g.id).textContent=n+" / "+g.ids.length+" 体験";el("group-progress-"+g.id).textContent=n+" / "+g.ids.length+" 体験"}
- el("gallery-count").textContent="このページで体験："+completed.size+" / "+ordered.length;
- el("gallery-progress").value=completed.size;
+ el("gallery-count").textContent="今回の体験："+completed.size+" / "+ordered.length;
+ el("gallery-progress").value=completed.size;compareProgress();
 }
 function focusActivity(){const h=el("activity").querySelector("h2");h.tabIndex=-1;h.focus({preventScroll:true});h.scrollIntoView({block:"start",behavior:"instant"})}
 function choose(t){selected=t;if(activeGallery&&galleryFor(t.id).id!==activeGallery)setGallery(galleryFor(t.id).id);render();updateMenu();focusActivity()}
@@ -624,12 +759,12 @@ function slate(stage,t){
  canvas.addEventListener("pointerdown",e=>{if(pointer!==null||e.button!==0)return;pointer=e.pointerId;canvas.setPointerCapture(pointer);const [x,y]=point(e);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.1,y+.1);ctx.stroke();wrote()});
  canvas.addEventListener("pointermove",e=>{if(pointer!==e.pointerId)return;const [x,y]=point(e);ctx.lineTo(x,y);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y)});
  const end=e=>{if(pointer===e.pointerId){pointer=null;ctx.beginPath()}};for(const event of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(event,end);
- const controls=node("div",undefined,"controls"),write=button("文字を書く","slate-write",()=>{ctx.font="bold 125px sans-serif";ctx.fillText("あ",70,180);wrote()}),erase=button("消す","slate-erase",()=>{if(!hasWriting)return;ctx.clearRect(0,0,canvas.width,canvas.height);hasWriting=false;erase.disabled=true;status("消えた！ 同じ石板にまた書けるよ。");finish(t);write.focus()});erase.disabled=true;controls.append(write,erase);stage.append(controls,node("p","指・マウスで自由に書けるよ。ボタンでも体験できます。","model-label"));
+ const controls=node("div",undefined,"controls"),write=button("文字を書く","slate-write",()=>{ctx.font="bold 125px sans-serif";ctx.fillText("あ",70,180);wrote()}),erase=button("消す","slate-erase",()=>{if(!hasWriting)return;ctx.clearRect(0,0,canvas.width,canvas.height);hasWriting=false;erase.disabled=true;status("消えた！ 同じ石板にまた書けるよ。");finish(t);if(window.TsukuLearning?.course())focusAfterOperation();else write.focus()});erase.disabled=true;controls.append(write,erase);stage.append(controls,node("p","指・マウスで自由に書けるよ。ボタンでも体験できます。","model-label"));
 }
 function wash(stage,t){
  stage.append(node("h3","① 服をこすってみよう"));const board=node("div",undefined,"washboard"),cloth=node("div",undefined,"cloth"),stains=node("div",undefined,"stains");board.id="wash-board";board.setAttribute("aria-hidden","true");cloth.dataset.direction="up";cloth.append(stains);board.append(cloth);stage.append(board);
  let last="up",count=0,rinsed=false,start=null;const progress=node("p","こすった動き：0 / 4","progress-text");progress.id="wash-progress";const controls=node("div",undefined,"controls");
- const up=button("上へこする","wash-up",()=>{rub("up");(count>=4?rinse:down).focus()}),down=button("下へこする","wash-down",()=>{rub("down");(count>=4?rinse:up).focus()}),rinse=button("すすぐ","wash-rinse",()=>{if(count<4||rinsed)return;rinsed=true;draw();status("すすいで完了！");finish(t);el("restart").focus()});controls.append(up,down,rinse);stage.append(progress,controls,node("p","板の上で指を上下に動かしても体験できるよ。4回は体験用の目安。","model-label"));
+ const up=button("上へこする","wash-up",()=>{rub("up");(count>=4?rinse:down).focus()}),down=button("下へこする","wash-down",()=>{rub("down");(count>=4?rinse:up).focus()}),rinse=button("すすぐ","wash-rinse",()=>{if(count<4||rinsed)return;rinsed=true;draw();status("すすいで完了！");finish(t);focusAfterOperation()});controls.append(up,down,rinse);stage.append(progress,controls,node("p","板の上で指を上下に動かしても体験できるよ。4回は体験用の目安。","model-label"));
  function draw(){cloth.dataset.direction=last;stains.replaceChildren();for(let i=0;i<(rinsed?0:Math.max(1,4-count));i++)stains.append(node("span"));progress.textContent="こすった動き："+count+" / 4"+(rinsed?" ・ すすぎ完了":"");up.disabled=rinsed||count>=4||last==="up";down.disabled=rinsed||count>=4||last==="down";rinse.disabled=rinsed||count<4}
  function rub(direction){if(rinsed||count>=4||last===direction)return;last=direction;count++;draw();status(count===4?"こする動きができたね。すすいでみよう。":"板に服をこすりつけているよ。")}
  board.addEventListener("pointerdown",e=>{if(start!==null||e.button!==0)return;start={id:e.pointerId,y:e.clientY};board.setPointerCapture(e.pointerId)});
@@ -637,14 +772,58 @@ function wash(stage,t){
  const end=e=>{if(start?.id===e.pointerId)start=null};for(const event of ["pointerup","pointercancel","lostpointercapture"])board.addEventListener(event,end);draw();
 }
 function mill(stage,t){
- stage.append(node("h3","① 穀物を入れて、上の石を回そう"));const model=node("div",undefined,"mill");model.setAttribute("aria-hidden","true");const grain=node("div",undefined,"grain"),disc=node("div",undefined,"disc"),flour=node("div","粉の受け皿","flour");disc.id="mill-disc";flour.id="mill-flour";model.append(grain,disc,flour);stage.append(model,node("p","上から見た石臼の動きの簡略モデル（実物の構造図ではないよ）","model-label"));
+ stage.append(node("h3","① 穀物を入れて、上の石を回そう"),node("p","石のふちを指で円を描くように動かすか、下のボタンを押してみよう。","direct-hint"));const model=node("div",undefined,"mill");model.setAttribute("aria-hidden","true");const grain=node("div",undefined,"grain"),disc=node("div",undefined,"disc"),flour=node("div","粉の受け皿","flour");disc.id="mill-disc";flour.id="mill-flour";model.append(grain,disc,flour);stage.append(model,node("p","上から見た石臼の動きの簡略モデル（実物の構造図ではないよ）","model-label"));
  let fed=false,turns=0;const progress=node("p","穀物を入れよう","progress-text");progress.id="mill-progress";
- const controls=node("div",undefined,"controls"),feed=button("穀物を入れる","mill-feed",()=>{fed=true;draw();status("次は上の石を回そう。");turn.focus()}),turn=button("上の石を回す","mill-turn",()=>{if(!fed||turns>=3)return;turns++;draw();status(turns===3?"粉ができた！":"上の石と下の石の間ですりつぶしているよ。");if(turns===3){finish(t);el("restart").focus()}});controls.append(feed,turn);stage.append(progress,controls,node("p","3回は体験用の目安。実際の製粉量や時間を示すものではないよ。","model-label"));
- function draw(){grain.replaceChildren();for(let i=0;i<(fed?6-turns*2:0);i++)grain.append(node("span"));disc.style.setProperty("--angle",turns*120+"deg");flour.dataset.filled=String(turns===3);flour.textContent=turns===3?"粉ができた！":"粉の受け皿";feed.disabled=fed;turn.disabled=!fed||turns>=3;progress.textContent=fed?"上の石を回す体験："+turns+" / 3":"穀物を入れよう"}draw();
+ const controls=node("div",undefined,"controls"),feed=button("穀物を入れる","mill-feed",()=>{fed=true;draw();status("次は上の石を回そう。");turn.focus()}),turn=button("上の石を回す","mill-turn",()=>{if(!fed||turns>=3)return;turns++;draw();status(turns===3?"粉ができた！":"上の石と下の石の間ですりつぶしているよ。");if(turns===3){finish(t);focusAfterOperation()}});controls.append(feed,turn);stage.append(progress,controls,node("p","3回は体験用の目安。実際の製粉量や時間を示すものではないよ。","model-label"));
+ function draw(){grain.replaceChildren();for(let i=0;i<(fed?6-turns*2:0);i++)grain.append(node("span"));disc.style.setProperty("--angle",turns*120+"deg");flour.dataset.filled=String(turns===3);flour.textContent=turns===3?"粉ができた！":"粉の受け皿";feed.disabled=fed;turn.disabled=!fed||turns>=3;progress.textContent=fed?"上の石を回す体験："+turns+" / 3":"穀物を入れよう"}bindCircularTurn(disc,()=>fed&&turns<3,()=>turn.click());draw();
+}
+
+// Circular drag for a simplified turning model. A continuous gesture counts at most once;
+// cancellation, short arcs and the center of the disc never count. Buttons remain equivalent.
+function bindCircularTurn(element,enabled,commit){
+ let center=null,last=null,arc=0,invalid=false;
+ const reset=()=>{center=null;last=null;arc=0;invalid=false;delete element.dataset.turning;element.style.removeProperty("--gesture-angle")};
+ function sample(g){
+  if(!center||invalid)return;
+  const dx=g.x-center.x,dy=g.y-center.y,r=Math.hypot(dx,dy);
+  if(r<center.minRadius){invalid=true;last=null;arc=0;element.style.setProperty("--gesture-angle","0deg");return}
+  const next=Math.atan2(dy,dx)*180/Math.PI;
+  if(last!==null){const delta=((next-last+540)%360)-180;if(Math.abs(delta)>100){arc=0}else arc=Math.max(-120,Math.min(120,arc+delta))}
+  last=next;element.style.setProperty("--gesture-angle",arc+"deg");
+ }
+ bindModelGesture(element,{enabled,start:g=>{
+  const box=element.getBoundingClientRect();center={x:box.left+box.width/2,y:box.top+box.height/2,minRadius:Math.min(box.width,box.height)*.16};arc=0;last=null;element.dataset.turning="true";sample(g);
+ },move:sample,end:g=>{if(g.moved)sample(g);const completed=g.moved&&!invalid&&Math.abs(arc)>=80&&enabled();reset();if(completed)commit()},cancel:reset});
+}
+// A drag is an alternative input, never an additional click. Native clicks and keyboard activation remain intact.
+function bindModelGesture(element,actions){
+ let active=null,skipClick=false;
+ const coords=(e,s)=>({x:e.clientX,y:e.clientY,dx:e.clientX-s.x,dy:e.clientY-s.y,moved:s.moved});
+ element.addEventListener("pointerdown",e=>{
+  if(active||e.isPrimary===false||e.button!==0||element.disabled||actions.enabled?.()===false)return;
+  skipClick=false;active={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+  try{element.setPointerCapture(e.pointerId)}catch{}
+  actions.start?.(coords(e,active));
+ });
+ element.addEventListener("pointermove",e=>{
+  if(!active||e.pointerId!==active.id)return;
+  if(Math.hypot(e.clientX-active.x,e.clientY-active.y)>=8)active.moved=true;
+  if(active.moved)actions.move?.(coords(e,active));
+ });
+ element.addEventListener("pointerup",e=>{
+  if(!active||e.pointerId!==active.id)return;
+  const s=active;active=null;
+  if(Math.hypot(e.clientX-s.x,e.clientY-s.y)>=8)s.moved=true;
+  skipClick=s.moved;actions.end?.(coords(e,s));
+  try{if(element.hasPointerCapture(e.pointerId))element.releasePointerCapture(e.pointerId)}catch{}
+ });
+ function cancel(e){if(!active||e.pointerId!==active.id)return;active=null;skipClick=true;actions.cancel?.()}
+ element.addEventListener("pointercancel",cancel);element.addEventListener("lostpointercapture",cancel);
+ element.addEventListener("click",e=>{if(skipClick&&e.detail!==0){skipClick=false;e.preventDefault();e.stopImmediatePropagation()}},true);
 }
 
 function abacus(stage,t){
- stage.append(node("h3","玉を動かして、数を作ろう"));
+ stage.append(node("h3","玉を動かして、数を作ろう"),node("p","玉を指で上下に滑らせても、押しても動くよ。","direct-hint"));
  const task=node("div",undefined,"abacus-task"),goalBox=node("span","目標の数"),goal=node("strong","27"),valueBox=node("span","今の数"),value=node("output","0");
  goal.id="abacus-goal";value.id="abacus-value";value.setAttribute("aria-live","polite");goalBox.append(goal);valueBox.append(value);task.append(goalBox,valueBox);stage.append(task);
  const frame=node("div",undefined,"abacus-frame"),cols=node("div",undefined,"abacus-columns");frame.append(cols);stage.append(frame);
@@ -658,12 +837,16 @@ function abacus(stage,t){
   });value.textContent=String(total());goal.textContent=String(goals[round]);check.disabled=done;reset.disabled=done;check.textContent=done?"クリア！":"できた！";
  }
  function move(){draw();status("はりに近い玉を数えるよ。")}
+ function slideBead(b,commit){
+  function clear(){delete b.dataset.dragging;b.style.removeProperty("--drag-y")}
+  bindModelGesture(b,{enabled:()=>!done,move:g=>{b.dataset.dragging="true";b.style.setProperty("--drag-y",Math.max(-34,Math.min(34,g.dy))+"px")},end:g=>{clear();if(g.moved&&Math.abs(g.dy)>=14&&Math.abs(g.dy)>Math.abs(g.dx)){commit(g.dy);move()}},cancel:clear});
+ }
  for(const [i,r] of rods.entries()){
   const col=node("div",undefined,"abacus-column");col.setAttribute("role","group");col.setAttribute("aria-label",r.place);
   const label=node("div",r.place,"abacus-column-label"),digit=node("strong","0","abacus-digit");label.append(digit);
   const up=node("div",undefined,"abacus-upper"),bar=node("div",undefined,"abacus-bar"),low=node("div",undefined,"abacus-lower");bar.setAttribute("aria-hidden","true");
-  const upper=button("5","abacus-"+i+"-upper",()=>{r.upper=!r.upper;move()});upper.className="bead";upper.setAttribute("aria-label",r.place+"の五玉");up.append(upper);
-  const lower=[];for(let j=0;j<4;j++){const b=button("1","abacus-"+i+"-lower-"+(j+1),()=>{r.lower=j<r.lower?j:j+1;move()});b.className="bead";b.setAttribute("aria-label",r.place+"の一玉 "+(j+1)+"番目");lower.push(b);low.append(b)}
+  const upper=button("5","abacus-"+i+"-upper",()=>{r.upper=!r.upper;move()});upper.className="bead";upper.setAttribute("aria-label",r.place+"の五玉");slideBead(upper,dy=>{r.upper=dy>0});up.append(upper);
+  const lower=[];for(let j=0;j<4;j++){const b=button("1","abacus-"+i+"-lower-"+(j+1),()=>{r.lower=j<r.lower?j:j+1;move()});b.className="bead";b.setAttribute("aria-label",r.place+"の一玉 "+(j+1)+"番目");slideBead(b,dy=>{r.lower=dy<0?Math.max(r.lower,j+1):Math.min(r.lower,j)});lower.push(b);low.append(b)}
   col.append(label,up,bar,low);cols.append(col);views.push({digit,upper,lower});
  }
  const controls=node("div",undefined,"controls");
@@ -672,13 +855,13 @@ function abacus(stage,t){
   if(done)return;
   if(total()!==goals[round]){status("もう少し！ 今の数と目標の数をくらべよう。");return}
   if(round===0){round++;for(const r of rods){r.upper=false;r.lower=0}draw();status("27ができたね！ 次は54を作ろう。");views[0].upper.focus();return}
-  done=true;draw();status("2つの数を作れたね！");finish(t);el("restart").focus();
+  done=true;draw();status("2つの数を作れたね！");finish(t);focusAfterOperation();
  });check.className="primary";controls.append(reset,check);stage.append(controls,node("p","上の五玉は5、下の一玉は1。中央のはりに近づけた玉を数えるよ。十の位は10倍だよ。","model-label"));draw();
 }
 
 
 function tomi(stage,t){
- stage.append(node("h3","風で分けてみよう"));
+ stage.append(node("h3","風で分けてみよう"),node("p","もみとくずを入れたら、車輪を指で円を描くように動かすか、ボタンで回そう。","direct-hint"));
  const model=node("div",undefined,"mechanism");model.setAttribute("aria-hidden","true");
  const hopper=node("div",undefined,"tomi-hopper"),mix=node("div",undefined,"tomi-mix");hopper.append(node("strong","もみ・くず"),mix);
  const body=node("div",undefined,"tomi-body"),wheel=node("div",undefined,"tomi-wheel"),wind=node("div",undefined,"wind-lane");wheel.id="tomi-wheel";wind.append(node("strong","風 →"),node("p","軽いくずを送る"));body.append(wheel,wind);
@@ -688,15 +871,15 @@ function tomi(stage,t){
  const progress=node("p","もみと軽いくずを入れよう","progress-text");progress.id="tomi-progress";
  const controls=node("div",undefined,"controls");
  const load=button("もみ・くずを入れる","tomi-load",()=>{if(loaded)return;loaded=true;draw();status("ハンドルを回して風を起こそう。");turn.focus()});
- const turn=button("ハンドルを回す","tomi-turn",()=>{if(!loaded||turns>=3)return;turns++;draw();if(turns===3){status("風でもみと軽いくずを分けられたね！");finish(t);el("restart").focus()}else{status("軽いくずが風に運ばれているよ。")}});turn.className="primary";controls.append(load,turn);
+ const turn=button("ハンドルを回す","tomi-turn",()=>{if(!loaded||turns>=3)return;turns++;draw();if(turns===3){status("風でもみと軽いくずを分けられたね！");finish(t);focusAfterOperation()}else{status("軽いくずが風に運ばれているよ。")}});turn.className="primary";controls.append(load,turn);
  stage.append(progress,controls,node("p","風で分ける考え方を示す簡略モデル。粒の数・風の強さ・回す回数は実測ではないよ。","model-label"));
  function pieces(target,count,cls){target.replaceChildren();for(let i=0;i<count;i++)target.append(node("span",undefined,cls))}
  function draw(){mix.replaceChildren();if(loaded){for(let i=0;i<3-turns;i++)mix.append(node("span",undefined,"kernel"),node("span",undefined,"husk"))}pieces(heavyItems,turns,"kernel");pieces(lightItems,turns,"husk");wheel.style.setProperty("--rotation",turns*180+"deg");wind.dataset.active=String(loaded&&turns>0);load.disabled=loaded;turn.disabled=!loaded||turns>=3;progress.textContent=loaded?"風を起こす体験： "+turns+" / 3　もみ "+turns+" ・ くず "+turns:"もみと軽いくずを入れよう"}
- draw();
+ bindCircularTurn(wheel,()=>loaded&&turns<3,()=>turn.click());draw();
 }
 function gramophone(stage,t){
- stage.append(node("h3","レコードを回してみよう"));
- const model=node("div",undefined,"mechanism gram-model");model.setAttribute("aria-hidden","true");const horn=node("div",undefined,"gram-horn"),deck=node("div",undefined,"gram-deck"),record=node("div",undefined,"gram-record"),arm=node("div",undefined,"gram-arm");deck.id="gram-deck";deck.append(record,arm);
+ stage.append(node("h3","レコードを回してみよう"),node("p","ぜんまいを巻いたらレコードの絵を押し、針を押しても操作できるよ。下のボタンでも同じ体験ができるよ。","direct-hint"));
+ const model=node("div",undefined,"mechanism gram-model");model.setAttribute("aria-hidden","true");const horn=node("div",undefined,"gram-horn"),deck=node("div",undefined,"gram-deck"),record=node("div",undefined,"gram-record"),arm=node("div",undefined,"gram-arm");deck.id="gram-deck";record.id="gram-record-touch";arm.id="gram-arm-touch";deck.append(record,arm);
  const spring=node("div",undefined,"gram-spring");for(let i=0;i<3;i++)spring.append(node("span","○"));
  const sound=node("div","レコードは止まっているよ","gram-sound");model.append(horn,deck,node("p","ぜんまいにためた力（イメージ）"),spring,sound);stage.append(model);
  let wound=0,playing=false,needle=false,heard=false,done=false;
@@ -705,50 +888,64 @@ function gramophone(stage,t){
  const crank=button("ぜんまいを巻く","gram-crank",()=>{if(wound>=3||done)return;wound++;draw();status(wound===3?"次はレコードを回そう。":"ぜんまいに力をためているよ。");if(wound===3)spin.focus()});
  const spin=button("レコードを回す","gram-spin",()=>{if(wound<3||playing||done)return;playing=true;draw();status("回るレコードに針をのせよう。");lower.focus()});
  const lower=button("針をのせる","gram-needle",()=>{if(!playing||needle||done)return;needle=true;heard=true;draw();status("みぞで針が振動し、音が伝わるしくみだよ。");stop.focus()});
- const stop=button("針を上げて止める","gram-stop",()=>{if(!playing||!needle||done)return;playing=false;needle=false;done=true;draw();status("蓄音機で音を聞くしくみが分かったね！");if(heard)finish(t);el("restart").focus()});spin.className="primary";controls.append(crank,spin,lower,stop);
+ const stop=button("針を上げて止める","gram-stop",()=>{if(!playing||!needle||done)return;playing=false;needle=false;done=true;draw();status("蓄音機で音を聞くしくみが分かったね！");if(heard)finish(t);focusAfterOperation()});spin.className="primary";controls.append(crank,spin,lower,stop);record.addEventListener("click",()=>{if(!spin.disabled)spin.click()});arm.addEventListener("click",()=>{if(!lower.disabled)lower.click()});
  stage.append(progress,controls,node("p","ぜんまい式・円盤型の簡略モデル。音は再生しないよ。回転速度・針の動き・巻く回数は実測ではないよ。","model-label"));
- function draw(){deck.dataset.playing=String(playing);deck.dataset.needle=String(needle);Array.from(spring.children).forEach((s,i)=>{s.dataset.full=String(i<wound&&!done);s.textContent=i<wound&&!done?"●":"○"});crank.disabled=wound>=3||done;spin.disabled=wound<3||playing||done;lower.disabled=!playing||needle||done;stop.disabled=!playing||!needle||done;sound.textContent=needle?"みぞ → 針の振動 → 音":playing?"レコードが回っているよ":done?"針を上げて停止":"レコードは止まっているよ";progress.textContent=done?"体験完了":needle?"針がみぞをたどる":playing?"レコードが回転中":"ぜんまい： "+wound+" / 3"}
+ function draw(){deck.dataset.playing=String(playing);deck.dataset.needle=String(needle);record.dataset.ready=String(wound===3&&!playing&&!done);arm.dataset.ready=String(playing&&!needle&&!done);Array.from(spring.children).forEach((s,i)=>{s.dataset.full=String(i<wound&&!done);s.textContent=i<wound&&!done?"●":"○"});crank.disabled=wound>=3||done;spin.disabled=wound<3||playing||done;lower.disabled=!playing||needle||done;stop.disabled=!playing||!needle||done;sound.textContent=needle?"みぞ → 針の振動 → 音":playing?"レコードが回っているよ":done?"針を上げて停止":"レコードは止まっているよ";progress.textContent=done?"体験完了":needle?"針がみぞをたどる":playing?"レコードが回転中":"ぜんまい： "+wound+" / 3"}
  draw();
 }
 
 
 function sewing(stage,t){
- stage.append(node("h3","足の力はどこに伝わる？"));
+ stage.append(node("h3","足の力はどこに伝わる？"),node("p","ペダルの絵を押すたびに前と後ろが交互に動くよ。下のボタンでも体験できるよ。","direct-hint"));
  const model=node("div",undefined,"mechanism sew-model");model.id="sew-model";model.setAttribute("aria-hidden","true");
  const head=node("div",undefined,"sew-head"),wheel=node("div",undefined,"sew-headwheel"),needle=node("div",undefined,"sew-needle");head.append(node("strong","針を動かす"),wheel,needle);
  const cloth=node("div",undefined,"sew-cloth"),stitches=node("div",undefined,"sew-stitches");for(let i=0;i<4;i++)stitches.append(node("span"));cloth.append(stitches);
- const table=node("div",undefined,"sew-table"),drive=node("div",undefined,"sew-drive");drive.append(node("span","ベルトと車輪","sew-drive-label"),node("div",undefined,"sew-belt"),node("div",undefined,"sew-wheel"),node("div",undefined,"sew-pedal"));model.append(head,cloth,table,drive);stage.append(model);
+ const table=node("div",undefined,"sew-table"),drive=node("div",undefined,"sew-drive");const pedal=node("div",undefined,"sew-pedal");pedal.id="sew-pedal-touch";drive.append(node("span","ベルトと車輪","sew-drive-label"),node("div",undefined,"sew-belt"),node("div",undefined,"sew-wheel"),pedal);model.append(head,cloth,table,drive);stage.append(model);
  let count=0,last="back";
  const progress=node("p","足の動き：0 / 4","progress-text");progress.id="sew-progress";
  const controls=node("div",undefined,"controls");
- const front=button("ペダルの前をふむ","sew-front",()=>press("front")),back=button("ペダルの後ろをふむ","sew-back",()=>press("back"));controls.append(front,back);stage.append(progress,controls,node("p","ペダル → 車輪・ベルト → 針の動きを表す簡略模型。回数やぬい目は体験用。実物の針・回転部分にはさわらないよ。","model-label"));
- function draw(){model.dataset.direction=last;model.style.setProperty("--sew-angle",count*160+"deg");Array.from(stitches.children).forEach((s,i)=>s.dataset.made=String(i<count));front.disabled=count>=4||last==="front";back.disabled=count>=4||last==="back";progress.textContent="足の動き："+count+" / 4"+(count===4?" ・ 体験完了":"")}
- function press(direction){if(count>=4||last===direction)return;last=direction;count++;delete model.dataset.step;void needle.offsetWidth;model.dataset.step=String(count);draw();if(count===4){status("足の力が車輪やベルトを通って針に伝わったね！");finish(t);el("restart").focus()}else{status("足の動きで車輪が回り、針が動くしくみだよ。");(direction==="front"?back:front).focus()}}
+ const front=button("ペダルの前をふむ","sew-front",()=>press("front")),back=button("ペダルの後ろをふむ","sew-back",()=>press("back"));controls.append(front,back);pedal.addEventListener("click",()=>press(last==="front"?"back":"front"));stage.append(progress,controls,node("p","ペダル → 車輪・ベルト → 針の動きを表す簡略模型。回数やぬい目は体験用。実物の針・回転部分にはさわらないよ。","model-label"));
+ function draw(){model.dataset.direction=last;pedal.dataset.ready=String(count<4);model.style.setProperty("--sew-angle",count*160+"deg");Array.from(stitches.children).forEach((s,i)=>s.dataset.made=String(i<count));front.disabled=count>=4||last==="front";back.disabled=count>=4||last==="back";progress.textContent="足の動き："+count+" / 4"+(count===4?" ・ 体験完了":"")}
+ function press(direction){if(count>=4||last===direction)return;last=direction;count++;delete model.dataset.step;void needle.offsetWidth;model.dataset.step=String(count);draw();if(count===4){status("足の力が車輪やベルトを通って針に伝わったね！");finish(t);focusAfterOperation()}else{status("足の動きで車輪が回り、針が動くしくみだよ。");(direction==="front"?back:front).focus()}}
  draw();
 }
 function phone(stage,t){
- stage.append(node("h3","ダイヤル電話で練習しよう"));
+ stage.append(node("h3","ダイヤル電話で練習しよう"),node("p","数字の穴から右回りに指を滑らせ、止め金まで回そう。数字を押すだけでも体験できるよ。","direct-hint"));
  const model=node("div",undefined,"phone-model");model.id="phone-model";
  const receiver=button("受話器を上げる","phone-lift",()=>{if(lifted||done)return;lifted=true;draw();status("練習番号を一つずつ選ぼう。");digits[0].focus()});receiver.className="phone-receiver";model.append(receiver,node("p","れんしゅう番号：1・2・3","phone-practice"));
  const dial=node("div",undefined,"phone-dial-model");dial.setAttribute("role","group");dial.setAttribute("aria-label","ダイヤルの数字");
  const rotor=node("div",undefined,"phone-rotor");rotor.setAttribute("aria-hidden","true");dial.append(rotor);
  const digits=[],numbers=[1,2,3,4,5,6,7,8,9,0],angle=i=>-55-i*27;
  function pos(n,a,r){const rad=a*Math.PI/180;n.style.left=(50+r*Math.cos(rad))+"%";n.style.top=(50+r*Math.sin(rad))+"%"}
- numbers.forEach((n,i)=>{const hole=node("span");pos(hole,angle(i),37);rotor.append(hole);const b=button(String(n),"phone-digit-"+n,()=>pick(n,i));b.setAttribute("aria-label",n+" のダイヤルを回す");pos(b,angle(i),42);digits.push(b);dial.append(b)});
- const stopMark=node("span",undefined,"phone-stop");stopMark.setAttribute("aria-hidden","true");dial.append(stopMark);model.append(dial);const output=node("output","―");output.id="phone-number";output.setAttribute("aria-label","選んだ数字");model.append(output);stage.append(model);
+ numbers.forEach((n,i)=>{const hole=node("span");pos(hole,angle(i),37);rotor.append(hole);const b=button(String(n),"phone-digit-"+n,()=>pick(n,i));b.setAttribute("aria-label",n+" のダイヤルを回す");pos(b,angle(i),42);bindDial(b,n,i);digits.push(b);dial.append(b)});
+ const stopMark=node("span",undefined,"phone-stop");stopMark.setAttribute("aria-hidden","true");dial.append(stopMark);model.append(dial);const meter=node("div",undefined,"phone-drag-meter"),meterLabel=node("span","右回りに動かしてみよう"),meterBar=node("progress");meter.id="phone-drag-meter";meterBar.max=100;meterBar.value=0;meterBar.setAttribute("aria-label","ダイヤルを回した割合");meter.append(meterLabel,meterBar);meter.hidden=true;model.append(meter);const output=node("output","―");output.id="phone-number";output.setAttribute("aria-label","選んだ数字");model.append(output);stage.append(model);
  let lifted=false,number="",correct=false,done=false;
  const controls=node("div",undefined,"controls");
- const hang=button("受話器をもどす","phone-hang",()=>{if(!lifted||done)return;lifted=false;if(correct){done=true;draw();status("番号を入れて受話器をもどせたね！");finish(t);el("restart").focus()}else{number="";draw();status("受話器を上げて、もう一度ためそう。");receiver.focus()}});
- const clear=button("番号をやり直す","phone-clear",()=>{if(!lifted||done)return;number="";correct=false;draw();status("1・2・3を一つずつ選ぼう。");digits[0].focus()});controls.append(clear,hang);stage.append(controls,node("p","数字を押すと円盤が回って戻る簡略模型。実物の寸法や数字の位置・速度は正確に再現していないよ。電話はかからず、数字の保存・送信もしないよ。","model-label"),link("実物資料を見る（文化遺産オンライン・通信が必要）","https://online.bunka.go.jp/heritages/detail/274016"));
+ const hang=button("受話器をもどす","phone-hang",()=>{if(!lifted||done)return;lifted=false;if(correct){done=true;draw();status("番号を入れて受話器をもどせたね！");finish(t);focusAfterOperation()}else{number="";draw();status("受話器を上げて、もう一度ためそう。");receiver.focus()}});
+ const clear=button("番号をやり直す","phone-clear",()=>{if(!lifted||done)return;number="";correct=false;draw();status("1・2・3を一つずつ選ぼう。");digits[0].focus()});controls.append(clear,hang);stage.append(controls,node("p","数字の穴から指で回す、または数字を押すと円盤が回って戻る簡略模型。実物の寸法や数字の位置・速度は正確に再現していないよ。電話はかからず、数字の保存・送信もしないよ。","model-label"),link("実物資料を見る（文化遺産オンライン・通信が必要）","https://online.bunka.go.jp/heritages/detail/274016"));
  function draw(){model.dataset.lifted=String(lifted);receiver.textContent=lifted?"受話器を上げたよ":done?"受話器をもどしたよ":"受話器を上げる";receiver.disabled=lifted||done;digits.forEach(b=>b.disabled=!lifted||done||number.length>=3);output.textContent=number||"―";hang.disabled=!lifted||done;clear.disabled=!lifted||done||!number}
- function pick(n,i){if(!lifted||done||number.length>=3)return;number+=String(n);correct=number==="123";for(const animation of rotor.getAnimations?.()||[])animation.cancel();if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches&&typeof rotor.animate==="function"){const turn=(32-angle(i)+360)%360;rotor.animate([{transform:"rotate(0deg)"},{transform:"rotate("+turn+"deg)",offset:.42},{transform:"rotate(0deg)"}],{duration:400+turn,easing:"ease-in-out"})}draw();if(number.length===3){status(correct?"練習番号がそろったね。受話器をもどそう。":"番号がちがうよ。やり直してみよう。");(correct?hang:clear).focus()}else{status("次の数字を選ぼう。")}}
+ function turnFor(i){return (32-angle(i)+360)%360}
+ function resetRotor(){for(const animation of rotor.getAnimations?.()||[])animation.cancel();rotor.style.transform="rotate(0deg)"}
+ function bindDial(b,n,i){
+  let last=0,travel=0,required=0;
+  function pointerAngle(g){const r=dial.getBoundingClientRect(),x=g.x-r.left-r.width/2,y=g.y-r.top-r.height/2;if(Math.hypot(x,y)<r.width*.15)return null;return Math.atan2(y,x)*180/Math.PI}
+  function clear(){dial.dataset.dragging="false";meter.hidden=true;meterBar.value=0;resetRotor()}
+  bindModelGesture(b,{
+   enabled:()=>lifted&&!done&&number.length<3,
+   start:g=>{resetRotor();last=pointerAngle(g)??angle(i);travel=0;required=turnFor(i)},
+   move:g=>{const a=pointerAngle(g);if(a===null)return;let delta=(a-last+540)%360-180;last=a;travel=Math.max(0,Math.min(required,travel+delta));dial.dataset.dragging="true";meter.hidden=false;meterBar.value=Math.round(100*travel/required);meterLabel.textContent=travel>=required-12?"止め金まで回せたよ。指をはなそう。":"止め金まで右回りに動かそう。";rotor.style.transform="rotate("+travel+"deg)"},
+   end:g=>{if(!g.moved){clear();return}const ok=travel>=required-12&&travel>20,from=travel;clear();if(ok)pick(n,i,from);else status("止め金まで右回りに回してから、指をはなそう。")},
+   cancel:clear
+  });
+ }
+ function pick(n,i,from=null){if(!lifted||done||number.length>=3)return;number+=String(n);correct=number==="123";resetRotor();if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches&&typeof rotor.animate==="function"){const turn=turnFor(i);rotor.animate(from===null?[{transform:"rotate(0deg)"},{transform:"rotate("+turn+"deg)",offset:.42},{transform:"rotate(0deg)"}]:[{transform:"rotate("+from+"deg)"},{transform:"rotate(0deg)"}],{duration:from===null?400+turn:Math.max(160,from),easing:"ease-in-out"})}draw();if(number.length===3){status(correct?"練習番号がそろったね。受話器をもどそう。":"番号がちがうよ。やり直してみよう。");(correct?hang:clear).focus()}else{status("次の数字を選ぼう。")}}
  draw();
 }
 
 
 function farmDisplay(stage,kind){
  const model=node("div",undefined,"mechanism farm-model");model.setAttribute("aria-hidden","true");model.id=kind+"-model";
- const stalks=node("div",undefined,"farm-stalks");for(let i=0;i<3;i++)stalks.append(node("span",undefined,"farm-stalk"));model.append(node("p","稲の穂"),stalks);
+ const stalks=node("div",undefined,"farm-stalks");stalks.id=kind+"-stalks-touch";for(let i=0;i<3;i++)stalks.append(node("span",undefined,"farm-stalk"));model.append(node("p","稲の穂"),stalks);
  const mechanism=node("div",undefined,kind==="senba"?"senba-comb":"farm-drum");if(kind==="senba")for(let i=0;i<9;i++)mechanism.append(node("span"));model.append(mechanism);
  if(kind==="thresh"){const drive=node("div",undefined,"farm-drive");drive.append(node("span","足で動かす"),node("div",undefined,"farm-pedal"));model.append(drive)}
  const bin=node("div",undefined,"farm-bin"),grain=node("div",undefined,"farm-grain");bin.append(node("strong","落ちたもみ"),grain);model.append(bin);stage.append(model);
@@ -756,36 +953,36 @@ function farmDisplay(stage,kind){
 }
 function drawFarm(view,count){Array.from(view.stalks.children).forEach((s,i)=>s.dataset.separated=String(i<count));view.grain.replaceChildren();for(let i=0;i<count*3;i++)view.grain.append(node("span",undefined,"kernel"))}
 function senba(stage,t){
- stage.append(node("h3","歯の工夫を見つけよう"));
+ stage.append(node("h3","歯の工夫を見つけよう"),node("p","画面の稲の穂を下へすべらせると、もみが落ちる模型だよ。下のボタンでも体験できるよ。","direct-hint"));
  const v=farmDisplay(stage,"senba");let count=0;
  const progress=node("p","もみを取った穂：0 / 3","progress-text");progress.id="senba-progress";
- const controls=node("div",undefined,"controls"),pull=button("穂を通す（模型）","senba-pull",()=>{if(count>=3)return;count++;drawFarm(v,count);progress.textContent="もみを取った穂："+count+" / 3";pull.disabled=count>=3;if(count===3){status("歯があるから、穂からもみを分けられるね！");finish(t);el("restart").focus()}else status("もみが下に落ちたよ。")});pull.className="primary";controls.append(pull);stage.append(progress,controls,node("p","画面の簡略模型だよ。穂やもみの数は体験用。実物の歯は危険なので、さわったりまねしたりしないよ。","model-label"));drawFarm(v,count);
+ const controls=node("div",undefined,"controls"),pull=button("穂を通す（模型）","senba-pull",()=>{if(count>=3)return;count++;drawFarm(v,count);progress.textContent="もみを取った穂："+count+" / 3";pull.disabled=count>=3;v.stalks.dataset.touchReady=String(count<3);if(count===3){status("歯があるから、穂からもみを分けられるね！");finish(t);focusAfterOperation()}else status("もみが下に落ちたよ。")});pull.className="primary";controls.append(pull);stage.append(progress,controls,node("p","画面の簡略模型だよ。穂やもみの数は体験用。実物の歯は危険なので、さわったりまねしたりしないよ。","model-label"));v.stalks.dataset.touchReady="true";bindModelGesture(v.stalks,{enabled:()=>count<3,move:g=>v.stalks.style.setProperty("--stalk-preview",Math.max(0,Math.min(32,g.dy))+"px"),end:g=>{v.stalks.style.removeProperty("--stalk-preview");if(g.moved&&g.dy>=30&&Math.abs(g.dx)<=Math.abs(g.dy)&&!pull.disabled)pull.click()},cancel:()=>v.stalks.style.removeProperty("--stalk-preview")});drawFarm(v,count);
 }
 function thresh(stage,t){
- stage.append(node("h3","足の力で胴を回す工夫"));
- const v=farmDisplay(stage,"thresh");let powered=false,count=0,turns=0;
+ stage.append(node("h3","足の力で胴を回す工夫"),node("p","画面の足踏み板をタップして胴を動かし、穂の絵をタップしてもみが分かれる様子を見よう。ボタンでも体験できるよ。","direct-hint"));
+ const v=farmDisplay(stage,"thresh"),pedalArt=v.model.querySelector(".farm-drive");pedalArt.id="thresh-pedal-touch";let powered=false,count=0,turns=0;
  const progress=node("p","足で動かしてみよう","progress-text");progress.id="thresh-progress";
  const controls=node("div",undefined,"controls");
  const pedal=button("ペダルをふむ（模型）","thresh-pedal",()=>{if(powered||count>=3)return;powered=true;turns++;draw();status("足の力で歯のついた胴が回るよ。");separate.focus()});
- const separate=button("もみを落とす（模型）","thresh-separate",()=>{if(!powered||count>=3)return;count++;powered=false;draw();if(count===3){status("回転する胴を使って脱穀する工夫を見つけたね！");finish(t);el("restart").focus()}else{status("もみが落ちたね。もう一度足の力で動かそう。");pedal.focus()}});pedal.className="primary";controls.append(pedal,separate);stage.append(progress,controls,node("p","回転と脱穀の関係を表す簡略模型。実際の操作手順・回転速度・作業量ではないよ。実物の歯や回転部分にはさわらないよ。","model-label"));
- function draw(){drawFarm(v,count);v.model.dataset.powered=String(powered);v.model.style.setProperty("--drum-offset",turns*35+"px");pedal.disabled=powered||count>=3;separate.disabled=!powered||count>=3;progress.textContent="もみを取った穂："+count+" / 3"+(powered?" ・ 胴を回す":count===3?" ・ 完了":" ・ 足の力を使う")}
- draw();
+ const separate=button("もみを落とす（模型）","thresh-separate",()=>{if(!powered||count>=3)return;count++;powered=false;draw();if(count===3){status("回転する胴を使って脱穀する工夫を見つけたね！");finish(t);focusAfterOperation()}else{status("もみが落ちたね。もう一度足の力で動かそう。");pedal.focus()}});pedal.className="primary";controls.append(pedal,separate);stage.append(progress,controls,node("p","回転と脱穀の関係を表す簡略模型。実際の操作手順・回転速度・作業量ではないよ。実物の歯や回転部分にはさわらないよ。","model-label"));
+ function draw(){drawFarm(v,count);v.model.dataset.powered=String(powered);v.model.style.setProperty("--drum-offset",turns*35+"px");pedal.disabled=powered||count>=3;separate.disabled=!powered||count>=3;pedalArt.dataset.touchReady=String(!pedal.disabled);v.stalks.dataset.touchReady=String(!separate.disabled);progress.textContent="もみを取った穂："+count+" / 3"+(powered?" ・ 胴を回す":count===3?" ・ 完了":" ・ 足の力を使う")}
+ pedalArt.addEventListener("click",()=>{if(!pedal.disabled)pedal.click()});v.stalks.addEventListener("click",()=>{if(!separate.disabled)separate.click()});draw();
 }
 function icebox(stage,t){
- stage.append(node("h3","氷はいつまでも残るかな？"));
+ stage.append(node("h3","氷はいつまでも残るかな？"),node("p","上の段をタップして氷を入れ、下の表示をタップしてとびらを開け閉めしよう。ボタンでも操作できるよ。","direct-hint"));
  const model=node("div",undefined,"mechanism ice-model");model.setAttribute("aria-hidden","true");model.id="ice-model";
  const cabinet=node("div",undefined,"ice-cabinet");cabinet.id="ice-cabinet";
- const upper=node("div",undefined,"ice-shelf"),pieces=node("div",undefined,"ice-pieces");upper.append(node("strong","上の段：氷"),pieces);
+ const upper=node("div",undefined,"ice-shelf"),pieces=node("div",undefined,"ice-pieces");upper.id="ice-upper-touch";upper.append(node("strong","上の段：氷"),pieces);
  const lower=node("div",undefined,"ice-shelf"),food=node("div",undefined,"ice-food");food.append(node("span","食べ物"),node("span","食べ物"));lower.append(node("strong","下の段：食べ物"),food);cabinet.append(upper,lower);
- const visual=node("div","まだ氷がないよ","ice-state");model.append(cabinet,visual);stage.append(model);
+ const visual=node("div","まだ氷がないよ","ice-state");visual.id="ice-door-touch";model.append(cabinet,visual);stage.append(model);
  let ice=0,closed=false,melted=false,done=false;
  const progress=node("p","上の段に氷を入れよう","progress-text");progress.id="ice-progress";
  const controls=node("div",undefined,"controls");
  const add=button("氷を入れる","ice-add",()=>{if(closed||ice!==0||done)return;ice=3;draw();status(melted?"氷を補充したね。とびらを閉めよう。":"氷を入れたね。とびらを閉めよう。");door.focus()});
- const door=button("とびらを閉める","ice-door",()=>{if(done)return;if(closed){closed=false;draw();status("氷を補充できるよ。");(ice===0?add:door).focus()}else{if(!ice)return;closed=true;if(melted){done=true;draw();status("氷を補充して冷やす工夫を見つけたね！");finish(t);el("restart").focus()}else{draw();status("氷は少しずつとけるよ。時間を進めよう。");time.focus()}}});
+ const door=button("とびらを閉める","ice-door",()=>{if(done)return;if(closed){closed=false;draw();status("氷を補充できるよ。");(ice===0?add:door).focus()}else{if(!ice)return;closed=true;if(melted){done=true;draw();status("氷を補充して冷やす工夫を見つけたね！");finish(t);focusAfterOperation()}else{draw();status("氷は少しずつとけるよ。時間を進めよう。");time.focus()}}});
  const time=button("時間を進める","ice-time",()=>{if(!closed||ice===0||done)return;ice--;if(!ice)melted=true;draw();status(ice?"氷が少しとけたよ。":"氷がなくなったよ。とびらを開けて補充しよう。");if(!ice)door.focus()});add.className="primary";controls.append(add,door,time);stage.append(progress,controls,node("p","氷がとけて補充が必要になることを示す簡略モデル。温度・時間・保存可能期間の測定ではないよ。食べ物を安全に保存できる条件を示すものではないよ。","model-label"));
- function draw(){cabinet.dataset.closed=String(closed);pieces.replaceChildren();for(let i=0;i<ice;i++)pieces.append(node("span"));visual.textContent=closed?(ice?"氷で冷やすしくみ":"氷がなくなった"):"とびらが開いている";progress.textContent=done?"氷の補充を体験したよ":ice===0?(melted?"氷を補充しよう":"上の段に氷を入れよう"):"氷の残り（イメージ）："+ice+" / 3";add.disabled=closed||ice!==0||done;door.disabled=done||(!closed&&ice===0);door.textContent=closed?"とびらを開ける":"とびらを閉める";time.disabled=!closed||ice===0||done}
- draw();
+ function draw(){cabinet.dataset.closed=String(closed);pieces.replaceChildren();for(let i=0;i<ice;i++)pieces.append(node("span"));visual.textContent=closed?(ice?"氷で冷やすしくみ":"氷がなくなった"):"とびらが開いている";progress.textContent=done?"氷の補充を体験したよ":ice===0?(melted?"氷を補充しよう":"上の段に氷を入れよう"):"氷の残り（イメージ）："+ice+" / 3";add.disabled=closed||ice!==0||done;door.disabled=done||(!closed&&ice===0);door.textContent=closed?"とびらを開ける":"とびらを閉める";time.disabled=!closed||ice===0||done;upper.dataset.touchReady=String(!add.disabled);visual.dataset.touchReady=String(!door.disabled)}
+ upper.addEventListener("click",()=>{if(!add.disabled)add.click()});visual.addEventListener("click",()=>{if(!door.disabled)door.click()});draw();
 }
 
 
@@ -846,28 +1043,28 @@ function hoe(stage,t){
  const field=node("div",undefined,"hoe-field");field.setAttribute("role","group");field.setAttribute("aria-label","畑の3か所");
  const progress=node("p","たがやした場所：0 / 3","progress-text");progress.id="hoe-progress";const turned=new Set(),cells=[];
  function draw(){cells.forEach((b,i)=>{const ok=turned.has(i);b.dataset.turned=String(ok);b.disabled=ok;b.setAttribute("aria-label",(i+1)+"番目："+(ok?"たがやした土":"土をたがやす"));b.querySelector("strong").textContent=ok?"✓ たがやした土":"土をたがやす"});progress.textContent="たがやした場所："+turned.size+" / 3"}
- for(let i=0;i<3;i++){const b=button("","hoe-soil-"+i,()=>{if(turned.has(i))return;turned.add(i);draw();status(turned.size===3?"全部たがやしたね！ 土を掘り起こす工夫を見つけたよ。":"固まった土がほぐれる様子だよ。");if(turned.size===3){finish(t);el("restart").focus()}else cells.find(x=>!x.disabled)?.focus()});b.className="hoe-soil";const art=node("span",undefined,"soil-art");art.setAttribute("aria-hidden","true");b.append(art,node("strong","土をたがやす"));cells.push(b);field.append(b)}
+ for(let i=0;i<3;i++){const b=button("","hoe-soil-"+i,()=>{if(turned.has(i))return;turned.add(i);draw();status(turned.size===3?"全部たがやしたね！ 土を掘り起こす工夫を見つけたよ。":"固まった土がほぐれる様子だよ。");if(turned.size===3){finish(t);focusAfterOperation()}else cells.find(x=>!x.disabled)?.focus()});b.className="hoe-soil";const art=node("span",undefined,"soil-art");art.setAttribute("aria-hidden","true");b.append(art,node("strong","土をたがやす"));cells.push(b);field.append(b)}
  stage.append(field,progress,node("p","畑の3か所を押すと土の様子が変わるよ。回数や土の状態は実測ではないよ。実物の刃には触れず、大人と安全に観察しよう。","model-label"));draw();
 }
 function basket(stage,t){
- stage.append(node("h3","かごで荷物を運んでみよう"));
- const visual=node("div",undefined,"basket-model"),route=node("div",undefined,"basket-route"),farm=node("span","畑"),home=node("span","家"),picture=node("div",undefined,"basket-picture"),straps=node("div",undefined,"basket-straps"),weave=node("div",undefined,"basket-weave"),unloaded=node("div",undefined,"basket-unloaded");visual.id="basket-model";visual.setAttribute("aria-hidden","true");
+ stage.append(node("h3","かごで荷物を運んでみよう"),node("p","荷物がそろったら家の絵を押し、着いたらかごの絵を押しておろそう。下のボタンでも体験できるよ。","direct-hint"));
+ const visual=node("div",undefined,"basket-model"),route=node("div",undefined,"basket-route"),farm=node("span","畑"),home=node("span","家"),picture=node("div",undefined,"basket-picture"),straps=node("div",undefined,"basket-straps"),weave=node("div",undefined,"basket-weave"),unloaded=node("div",undefined,"basket-unloaded");visual.id="basket-model";home.id="basket-home-touch";picture.id="basket-picture-touch";visual.setAttribute("aria-hidden","true");
  route.append(farm,node("b","→"),home);straps.append(node("i"),node("i"));picture.append(straps,weave);visual.append(route,picture,node("p","編んだかごと肩ひも（イメージ）","model-label"),unloaded);stage.append(visual);
  const items=[{id:"vegetable",name:"野菜"},{id:"wood",name:"薪（まき）"},{id:"grass",name:"草"}],loaded=new Set();let arrived=false,done=false;
  const progress=node("p","かごに荷物を入れよう","progress-text");progress.id="basket-progress";
  const picks=node("div",undefined,"basket-pick"),controls=node("div",undefined,"controls"),keys=[];
  for(const item of items){const b=button(item.name+"を入れる","basket-"+item.id,()=>{if(arrived||loaded.has(item.id))return;loaded.add(item.id);draw();status(loaded.size===items.length?"荷物がそろったね。背負って運ぶ様子を見よう。":"かごに荷物が入ったよ。");if(loaded.size===items.length)carry.focus();else keys.find(k=>!k.disabled)?.focus()});keys.push(b);picks.append(b)}
  const carry=button("背負って運ぶ","basket-carry",()=>{if(arrived||loaded.size!==items.length)return;arrived=true;draw();status("家に着いたよ。肩ひもがあると両手を使いやすいね。");empty.focus()});carry.className="primary";
- const empty=button("荷物をおろす","basket-empty",()=>{if(!arrived||done)return;done=true;draw();status("背負いかごで荷物を運ぶ工夫を見つけたね！");finish(t);el("restart").focus()});controls.append(carry,empty);stage.append(progress,picks,controls,node("p","運ぶ仕事を表す簡略模型。荷物の量・重さ・安全に運べる限界を示すものではないよ。実物は無理に背負わず観察しよう。","model-label"));
- function draw(){visual.dataset.arrived=String(arrived);farm.dataset.current=String(!arrived);home.dataset.current=String(arrived);weave.replaceChildren();unloaded.replaceChildren();for(const item of items){if(!loaded.has(item.id))continue;const piece=node("span",item.name);piece.dataset.item=item.id;(done?unloaded:weave).append(piece)}keys.forEach((b,i)=>{b.disabled=arrived||loaded.has(items[i].id);b.textContent=(loaded.has(items[i].id)?"✓ ":"")+items[i].name+"を入れる"});carry.disabled=arrived||loaded.size!==items.length;empty.disabled=!arrived||done;progress.textContent=done?"運び終えたよ":arrived?"家に着いたよ。荷物をおろそう。":"荷物："+loaded.size+" / 3"}
+ const empty=button("荷物をおろす","basket-empty",()=>{if(!arrived||done)return;done=true;draw();status("背負いかごで荷物を運ぶ工夫を見つけたね！");finish(t);focusAfterOperation()});controls.append(carry,empty);home.addEventListener("click",()=>{if(!carry.disabled)carry.click()});picture.addEventListener("click",()=>{if(!empty.disabled)empty.click()});stage.append(progress,picks,controls,node("p","運ぶ仕事を表す簡略模型。荷物の量・重さ・安全に運べる限界を示すものではないよ。実物は無理に背負わず観察しよう。","model-label"));
+ function draw(){visual.dataset.arrived=String(arrived);farm.dataset.current=String(!arrived);home.dataset.current=String(arrived);weave.replaceChildren();unloaded.replaceChildren();for(const item of items){if(!loaded.has(item.id))continue;const piece=node("span",item.name);piece.dataset.item=item.id;(done?unloaded:weave).append(piece)}keys.forEach((b,i)=>{b.disabled=arrived||loaded.has(items[i].id);b.textContent=(loaded.has(items[i].id)?"✓ ":"")+items[i].name+"を入れる"});carry.disabled=arrived||loaded.size!==items.length;empty.disabled=!arrived||done;home.dataset.ready=String(!carry.disabled);picture.dataset.ready=String(!empty.disabled);progress.textContent=done?"運び終えたよ":arrived?"家に着いたよ。荷物をおろそう。":"荷物："+loaded.size+" / 3"}
  draw();
 }
 
 function brush(stage,t){
- stage.append(node("h3","墨を作って書こう"));
+ stage.append(node("h3","墨を作って書こう"),node("p","水を入れたら、墨の絵を指で上下に動かしてすってみよう。下のボタンでもできるよ。","direct-hint"));
  const model=node("div",undefined,"mechanism brush-model");
  const tray=node("div",undefined,"ink-tray");tray.setAttribute("aria-hidden","true");
- const stone=node("div",undefined,"ink-stone"),pool=node("span",undefined,"ink-pool"),stick=node("div","墨","ink-stick");stone.append(node("strong","すずり"),pool);tray.append(stone,stick);
+ const stone=node("div",undefined,"ink-stone"),pool=node("span",undefined,"ink-pool"),stick=node("div","墨","ink-stick");stick.id="brush-stick-touch";stone.append(node("strong","すずり"),pool);tray.append(stone,stick);
  const paper=node("canvas",undefined,"brush-paper");paper.id="brush-paper";paper.width=600;paper.height=300;paper.tabIndex=0;paper.setAttribute("aria-label","筆で書く簡略模型。指やマウスで線を書くか、下のボタンで文字を書けます。");
  model.append(tray,paper);stage.append(model);
  const ctx=paper.getContext("2d");ctx.strokeStyle="#24292d";ctx.fillStyle="#24292d";ctx.lineWidth=9;ctx.lineCap="round";ctx.lineJoin="round";
@@ -880,16 +1077,16 @@ function brush(stage,t){
  const write=button("文字を書く","brush-write",()=>{if(!inked||done)return;ctx.font='bold 150px serif';ctx.fillText("山",80,205);complete()});
  controls.append(water,rub,dip,write);stage.append(progress,controls,node("p","墨の濃さや水の量・回数は学習用のイメージだよ。","model-label"));
  function draw(){pool.style.background=!wet?"#55595a":["#d8e9eb","#9da7ab","#555c60","#25292c"][rubs];water.disabled=wet||done;rub.disabled=!wet||rubs>=3||done;dip.disabled=rubs!==3||inked||done;write.disabled=!inked||done;progress.textContent=done?"文字を書けたよ":inked?"筆で文字を書こう":rubs===3?"筆に墨をつけよう":wet?"墨をする体験："+rubs+" / 3":"すずりに水を入れよう"}
- function complete(){if(done)return;done=true;draw();status("墨液を作って筆で書く工夫を見つけたね！");finish(t);el("restart").focus()}
+ function complete(){if(done)return;done=true;draw();status("墨液を作って筆で書く工夫を見つけたね！");finish(t);focusAfterOperation()}
  function point(e){const r=paper.getBoundingClientRect();return [(e.clientX-r.left-paper.clientLeft)*paper.width/paper.clientWidth,(e.clientY-r.top-paper.clientTop)*paper.height/paper.clientHeight]}
  paper.addEventListener("pointerdown",e=>{if(!inked||done||pointer!==null||e.button!==0)return;pointer=e.pointerId;paper.setPointerCapture(pointer);const [x,y]=point(e);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.1,y+.1);ctx.stroke()});
  paper.addEventListener("pointermove",e=>{if(pointer!==e.pointerId)return;const [x,y]=point(e);ctx.lineTo(x,y);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y)});
- paper.addEventListener("pointerup",e=>{if(pointer===e.pointerId){pointer=null;ctx.beginPath();complete()}});for(const ev of ["pointercancel","lostpointercapture"])paper.addEventListener(ev,e=>{if(pointer===e.pointerId){pointer=null;ctx.beginPath()}});draw();
+ paper.addEventListener("pointerup",e=>{if(pointer===e.pointerId){pointer=null;ctx.beginPath();complete()}});for(const ev of ["pointercancel","lostpointercapture"])paper.addEventListener(ev,e=>{if(pointer===e.pointerId){pointer=null;ctx.beginPath()}});bindModelGesture(stick,{enabled:()=>wet&&rubs<3&&!done,move:g=>stick.style.setProperty("--ink-drag",Math.max(-25,Math.min(25,g.dy))+"px"),end:g=>{stick.style.removeProperty("--ink-drag");if(g.moved&&Math.abs(g.dy)>=24&&!rub.disabled)rub.click()},cancel:()=>stick.style.removeProperty("--ink-drag")});draw();
 }
 function chabudai(stage,t){
- stage.append(node("h3","食事の場所と広い部屋"));
+ stage.append(node("h3","食事の場所と広い部屋"),node("p","ちゃぶ台の絵をタップすると、出す・食器を置く・片づける・しまうを順に体験できるよ。","direct-hint"));
  const model=node("div",undefined,"mechanism table-model");model.id="table-model";model.setAttribute("aria-hidden","true");
- const room=node("div",undefined,"table-room"),top=node("div",undefined,"table-top"),legs=node("div",undefined,"table-legs");legs.append(node("span"),node("span"));room.append(top,legs);
+ const room=node("div",undefined,"table-room"),top=node("div",undefined,"table-top"),legs=node("div",undefined,"table-legs");room.id="table-room-touch";legs.append(node("span"),node("span"));room.append(top,legs);
  const view=node("p","部屋を広く使えるよ");model.append(room,view);stage.append(model);
  let step=0;
  const progress=node("p","食事の準備をしよう","progress-text");progress.id="table-progress";
@@ -899,41 +1096,41 @@ function chabudai(stage,t){
  const clear=button("食器を片づける","table-clear",()=>advance(2,"食事が終わったら部屋を広く使えるかな？",fold));
  const fold=button("ちゃぶ台をしまう","table-fold",()=>advance(3,"同じ部屋を広く使う工夫を見つけたね！",null));
  controls.append(open,set,clear,fold);stage.append(progress,controls,node("p","折りたたみ式の一例を表す模型。実物の脚や金具を動かすときは大人に任せよう。","model-label"));
- function advance(from,message,next){if(step!==from)return;step++;draw();status(message);if(step===4){finish(t);el("restart").focus()}else next.focus()}
- function draw(){room.dataset.folded=String(step===0||step===4);top.replaceChildren();if(step===2)for(let i=0;i<3;i++)top.append(node("span","器","table-dish"));view.textContent=step===0||step===4?"床を広く使える":"食事に使える低い食卓";progress.textContent=["食事の準備","食器を置こう","食事のあと","部屋を広く使おう","体験完了"][step];[open,set,clear,fold].forEach((b,i)=>b.disabled=step!==i)}
- draw();
+ function advance(from,message,next){if(step!==from)return;step++;draw();status(message);if(step===4){finish(t);focusAfterOperation()}else next.focus()}
+ function draw(){room.dataset.folded=String(step===0||step===4);top.replaceChildren();if(step===2)for(let i=0;i<3;i++)top.append(node("span","器","table-dish"));view.textContent=step===0||step===4?"床を広く使える":"食事に使える低い食卓";progress.textContent=["食事の準備","食器を置こう","食事のあと","部屋を広く使おう","体験完了"][step];[open,set,clear,fold].forEach((b,i)=>b.disabled=step!==i);room.dataset.touchReady=String(step<4)}
+ room.addEventListener("click",()=>{const b=[open,set,clear,fold][step];if(b&&!b.disabled)b.click()});draw();
 }
 function radio(stage,t){
- stage.append(node("h3","つまみで放送を選ぼう"));
+ stage.append(node("h3","つまみで放送を選ぼう"),node("p","電源を入れたら目盛りの絵を押して選局し、スピーカーの絵を押して放送を選ぼう。下のつまみ・ボタンでも操作できるよ。","direct-hint"));
  const model=node("div",undefined,"mechanism radio-model");model.id="radio-model";
- const c=node("div",undefined,"radio-case"),scale=node("div",undefined,"radio-scale"),mark=node("span",undefined,"radio-marker");scale.setAttribute("aria-hidden","true");
+ const c=node("div",undefined,"radio-case"),scale=node("div",undefined,"radio-scale"),mark=node("span",undefined,"radio-marker");scale.id="radio-scale-touch";scale.setAttribute("aria-hidden","true");
  [2,5,8].forEach((n,i)=>{const s=node("span",["A","B","C"][i]);s.style.left=(n*10)+"%";scale.append(s)});scale.append(mark);
- const speaker=node("div",undefined,"radio-speaker"),message=node("span","放送を探そう","radio-message");message.id="radio-message";speaker.append(message);c.append(scale,speaker);model.append(c);stage.append(model);
+ const speaker=node("div",undefined,"radio-speaker"),message=node("span","放送を探そう","radio-message");message.id="radio-message";speaker.id="radio-speaker-touch";speaker.append(message);c.append(scale,speaker);model.append(c);stage.append(model);
  let on=false,value=0,done=false;const heard=new Set(),stations={2:["A","ニュース（例）"],5:["B","音楽番組（例）"],8:["C","お話の番組（例）"]};
  const progress=node("p","電源を入れよう","progress-text");progress.id="radio-progress";
- const controls=node("div",undefined,"controls"),power=button("電源を入れる","radio-power",()=>{if(on)return;on=true;draw();status("つまみを動かして放送を探そう。");slider.focus()}),prev=button("左へ回す","radio-prev",()=>tune(value-1)),next=button("右へ回す","radio-next",()=>tune(value+1)),listen=button("この放送を選ぶ","radio-listen",()=>{if(!on||!stations[value]||done)return;heard.add(value);draw();if(heard.size===3){done=true;draw();status("つまみで放送を選べる工夫を見つけたね！");finish(t);el("restart").focus()}else{status("別の放送も探してみよう。");slider.focus()}});
- const inputBox=node("div",undefined,"radio-controls"),slider=node("input");slider.type="range";slider.min="0";slider.max="10";slider.step="1";slider.value="0";slider.id="radio-tune";slider.setAttribute("aria-label","選局つまみ（学習用）");slider.addEventListener("input",()=>tune(Number(slider.value)));inputBox.append(slider);controls.append(power,prev,next,listen);stage.append(progress,inputBox,controls,node("p","架空の放送A・B・Cを使う無音の模型。実際の周波数や放送内容ではないよ。","model-label"));
+ const controls=node("div",undefined,"controls"),power=button("電源を入れる","radio-power",()=>{if(on)return;on=true;draw();status("つまみを動かして放送を探そう。");slider.focus()}),prev=button("左へ回す","radio-prev",()=>tune(value-1)),next=button("右へ回す","radio-next",()=>tune(value+1)),listen=button("この放送を選ぶ","radio-listen",()=>{if(!on||!stations[value]||done)return;heard.add(value);draw();if(heard.size===3){done=true;draw();status("つまみで放送を選べる工夫を見つけたね！");finish(t);focusAfterOperation()}else{status("別の放送も探してみよう。");slider.focus()}});
+ const inputBox=node("div",undefined,"radio-controls"),slider=node("input");slider.type="range";slider.min="0";slider.max="10";slider.step="1";slider.value="0";slider.id="radio-tune";slider.setAttribute("aria-label","選局つまみ（学習用）");slider.addEventListener("input",()=>tune(Number(slider.value)));scale.addEventListener("click",e=>{if(!on||done)return;const r=scale.getBoundingClientRect();if(r.width>0)tune(Math.round((e.clientX-r.left)/r.width*10))});speaker.addEventListener("click",()=>{if(!listen.disabled)listen.click()});inputBox.append(slider);controls.append(power,prev,next,listen);stage.append(progress,inputBox,controls,node("p","架空の放送A・B・Cを使う無音の模型。実際の周波数や放送内容ではないよ。","model-label"));
  function tune(n){if(!on||done)return;value=Math.max(0,Math.min(10,n));draw();status(stations[value]?"放送が見つかったよ。選んでみよう。":"放送を探してつまみを動かそう。")}
- function draw(){mark.style.left=(value*10)+"%";slider.value=String(value);slider.disabled=!on||done;slider.setAttribute("aria-valuetext",!on?"電源が入っていない":stations[value]?stations[value][0]+"の放送":"放送を探している");message.textContent=!on?"電源が入っていない":stations[value]?stations[value][0]+"： "+stations[value][1]:"放送を探している…";power.disabled=on||done;prev.disabled=!on||value===0||done;next.disabled=!on||value===10||done;listen.disabled=!on||!stations[value]||heard.has(value)||done;progress.textContent=on?"見つけた放送："+heard.size+" / 3":"電源を入れよう"}
+ function draw(){mark.style.left=(value*10)+"%";slider.value=String(value);slider.disabled=!on||done;slider.setAttribute("aria-valuetext",!on?"電源が入っていない":stations[value]?stations[value][0]+"の放送":"放送を探している");message.textContent=!on?"電源が入っていない":stations[value]?stations[value][0]+"： "+stations[value][1]:"放送を探している…";power.disabled=on||done;prev.disabled=!on||value===0||done;next.disabled=!on||value===10||done;listen.disabled=!on||!stations[value]||heard.has(value)||done;scale.dataset.ready=String(on&&!done);speaker.dataset.ready=String(!listen.disabled);progress.textContent=on?"見つけた放送："+heard.size+" / 3":"電源を入れよう"}
  draw();
 }
 
 
 
 function randoseru(stage,t){
- stage.append(node("h3","学校の持ち物を入れよう"));
- const model=node("div",undefined,"mechanism pack-model");model.setAttribute("aria-hidden","true");const bag=node("div",undefined,"pack-bag"),flap=node("div","ランドセル","pack-flap"),inside=node("div",undefined,"pack-items");bag.id="pack-bag";bag.append(flap,inside);model.append(bag);stage.append(model);
+ stage.append(node("h3","学校の持ち物を入れよう"),node("p","学用品がそろったら、かばんの絵をタップして閉じよう。もう一度タップすると登校の場面になるよ。ボタンでもできるよ。","direct-hint"));
+ const model=node("div",undefined,"mechanism pack-model");model.setAttribute("aria-hidden","true");const bag=node("div",undefined,"pack-bag"),flap=node("div","ランドセル","pack-flap"),inside=node("div",undefined,"pack-items");bag.id="pack-bag";flap.id="pack-flap-touch";bag.append(flap,inside);model.append(bag);stage.append(model);
  const picked=new Set(),needs=["教科書","ノート","筆入れ"];let closed=false,done=false;
  const progress=node("p","学用品：0 / 3","progress-text");progress.id="pack-progress";
  const choices=node("div",undefined,"pack-choices"),buttons=[];
  ["教科書","ノート","筆入れ","なべ"].forEach((name,i)=>{const b=button(name,"pack-item-"+i,()=>{if(closed||done||picked.has(name))return;if(!needs.includes(name)){status("学校で使う学用品を選ぼう。");return}picked.add(name);draw();status(picked.size===3?"持ち物がそろったね。かばんを閉じよう。":"学用品を入れたね。");if(picked.size===3)close.focus()});buttons.push(b);choices.append(b)});
- const controls=node("div",undefined,"controls"),close=button("かばんを閉じる","pack-close",()=>{if(picked.size!==3||closed)return;closed=true;draw();status("背負って学校へ行こう。");go.focus()}),go=button("背負って登校する","pack-go",()=>{if(!closed||done)return;done=true;draw();status("学用品をまとめて背負う工夫を見つけたね！");finish(t);el("restart").focus()});controls.append(close,go);stage.append(progress,choices,controls,node("p","持ち物は学習用の一例。昔の子どもがみなランドセルを使っていたわけではないよ。","model-label"));
- function draw(){inside.replaceChildren();for(const n of needs)if(picked.has(n))inside.append(node("span",n));bag.dataset.closed=String(closed);flap.textContent=done?"学校に着いたよ":closed?"かばんを閉じたよ":"ランドセル";buttons.forEach((b,i)=>b.disabled=closed||done||picked.has(needs[i]));close.disabled=picked.size!==3||closed;go.disabled=!closed||done;progress.textContent=done?"体験完了":"学用品："+picked.size+" / 3"}
- draw();
+ const controls=node("div",undefined,"controls"),close=button("かばんを閉じる","pack-close",()=>{if(picked.size!==3||closed)return;closed=true;draw();status("背負って学校へ行こう。");go.focus()}),go=button("背負って登校する","pack-go",()=>{if(!closed||done)return;done=true;draw();status("学用品をまとめて背負う工夫を見つけたね！");finish(t);focusAfterOperation()});controls.append(close,go);stage.append(progress,choices,controls,node("p","持ち物は学習用の一例。昔の子どもがみなランドセルを使っていたわけではないよ。","model-label"));
+ function draw(){inside.replaceChildren();for(const n of needs)if(picked.has(n))inside.append(node("span",n));bag.dataset.closed=String(closed);flap.textContent=done?"学校に着いたよ":closed?"かばんを閉じたよ":"ランドセル";buttons.forEach((b,i)=>b.disabled=closed||done||picked.has(needs[i]));close.disabled=picked.size!==3||closed;go.disabled=!closed||done;flap.dataset.touchReady=String(!close.disabled||!go.disabled);progress.textContent=done?"体験完了":"学用品："+picked.size+" / 3"}
+ flap.addEventListener("click",()=>{if(!close.disabled)close.click();else if(!go.disabled)go.click()});draw();
 }
 function tossGame(stage,t,kind){
  const ken=kind==="kendama",labels=ken?["左","まん中","右"]:["左の手","右の手"],xs=ken?[19,50,81]:[24,76],goals=ken?[2,0,1]:[1,0,1],ys=[74,34,15,34,74];
- stage.append(node("h3",ken?"玉を皿で受け止めよう":"左右の手で受け止めよう"));
+ stage.append(node("h3",ken?"玉を皿で受け止めよう":"左右の手で受け止めよう"),node("p",ken?"玉を押すか上に滑らせて投げ、皿を指で横に動かそう。玉が下りたら皿から指をはなそう。":"玉を押すか上に滑らせて投げ、下りてくる手を直接押そう。下のボタンでも遊べるよ。","direct-hint"));
  const model=node("div",undefined,"mechanism toss-model");model.dataset.game=kind;const field=node("div",undefined,"toss-field");field.id=kind+"-field";field.setAttribute("aria-hidden","true");const ball=node("div",undefined,"toss-ball");field.append(ball);
  const cup=ken?node("div",undefined,"toss-cup"):null,hands=[];if(cup)field.append(cup);else xs.forEach(x=>{const h=node("div",undefined,"toss-hand");h.style.left=x+"%";hands.push(h);field.append(h)});
  model.append(field);stage.append(model);
@@ -942,16 +1139,22 @@ function tossGame(stage,t,kind){
  const mode=node("div",undefined,"toss-mode"),toggle=button("1コマずつ",""+kind+"-slow",()=>{if(phase==="flight")return;slow=!slow;draw()});mode.append(toggle);
  const positions=node("div",undefined,"toss-choices"+(ken?"":" two"));const buttons=labels.map((label,i)=>{const b=button(ken?label+"に皿を動かす":label+"で受ける",kind+"-pos-"+i,()=>{if(ken){if(phase==="done")return;position=i;draw()}else catchAt(i)});positions.append(b);return b});
  const controls=node("div",undefined,"controls"),launch=button("玉を投げる",kind+"-launch",()=>{if(phase!=="ready")return;target=goals[score];frame=0;phase="flight";draw();status("玉の動きを見よう。");if(!slow)schedule()}),step=button("1コマ進める",kind+"-step",()=>{if(slow&&phase==="flight")advance()}),catchButton=ken?button("皿でキャッチ",kind+"-catch",()=>catchAt(position)):null;launch.className="primary";controls.append(launch,step);if(catchButton)controls.append(catchButton);stage.append(progress,mode,positions,controls,node("p","玉の動きを表した遊びの模型。落ちても何度でも挑戦できるよ。実際の物理や技の難しさを測るものではないよ。","model-label"));
+ // Direct gestures are visual alternatives to the accessible buttons below the model.
+ bindModelGesture(ball,{enabled:()=>phase==="ready",end:g=>{if(!g.moved||g.dy<-12)launch.click()}});
+ if(cup){
+  function snap(g){const r=field.getBoundingClientRect(),pct=Math.max(xs[0],Math.min(xs[xs.length-1],(g.x-r.left)/r.width*100));return xs.reduce((best,x,i)=>Math.abs(x-pct)<Math.abs(xs[best]-pct)?i:best,0)}
+  bindModelGesture(cup,{enabled:()=>phase!=="done",move:g=>{const r=field.getBoundingClientRect(),pct=Math.max(xs[0],Math.min(xs[xs.length-1],(g.x-r.left)/r.width*100));cup.dataset.dragging="true";cup.style.left=pct+"%"},end:g=>{delete cup.dataset.dragging;if(g.moved)position=snap(g);draw();if(phase==="catch")catchAt(position)},cancel:()=>{delete cup.dataset.dragging;draw()}});
+ }else hands.forEach((h,i)=>bindModelGesture(h,{enabled:()=>phase==="catch",end:g=>{if(!g.moved)catchAt(i)}}));
  function schedule(){if(timer!==null)clearTimeout(timer);timer=setTimeout(()=>{timer=null;if(field.isConnected&&phase==="flight"&&!slow){advance();if(phase==="flight")schedule()}},550)}
  function advance(){if(phase!=="flight")return;frame++;if(frame>=4){frame=4;phase="catch";status(ken?"玉が下りてきたよ。皿の位置を合わせてキャッチ！":"玉が下りてきたよ。受ける手を選ぼう。")}draw()}
- function catchAt(i){if(phase!=="catch"){if(phase==="flight")status("まだ玉が空中にいるよ。下りてくるのを待とう。");return}if(i!==target){phase="ready";frame=0;draw();status("もう一度！ 玉が下りる場所に注目しよう。");launch.focus();return}score++;source=target;position=source;frame=0;phase=score===3?"done":"ready";draw();if(phase==="done"){status("3回受け止めたね！");finish(t);el("restart").focus()}else{status("キャッチできたよ！ 次の玉を投げよう。");launch.focus()}}
+ function catchAt(i){if(phase!=="catch"){if(phase==="flight")status("まだ玉が空中にいるよ。下りてくるのを待とう。");return}if(i!==target){phase="ready";frame=0;draw();status("もう一度！ 玉が下りる場所に注目しよう。");launch.focus();return}score++;source=target;position=source;frame=0;phase=score===3?"done":"ready";draw();if(phase==="done"){status("3回受け止めたね！");finish(t);focusAfterOperation()}else{status("キャッチできたよ！ 次の玉を投げよう。");launch.focus()}}
  function draw(){const flying=phase==="flight"||phase==="catch",x=flying?xs[source]+(xs[target]-xs[source])*frame/4:xs[source];ball.style.left=x+"%";ball.style.top=(flying?ys[frame]:74)+"%";field.dataset.phase=phase;field.dataset.frame=String(frame);field.dataset.target=String(target);if(cup)cup.style.left=xs[position]+"%";hands.forEach((h,i)=>h.dataset.ready=String(flying&&frame===4&&i===target));toggle.setAttribute("aria-pressed",String(slow));toggle.textContent=slow?"✓ 1コマずつ":"自動で動く";toggle.disabled=phase==="flight"||phase==="catch"||phase==="done";launch.disabled=phase!=="ready";step.hidden=!slow;step.disabled=phase!=="flight";if(catchButton)catchButton.disabled=phase!=="catch";buttons.forEach((b,i)=>{b.disabled=ken?phase==="done":phase!=="catch";if(ken)b.setAttribute("aria-pressed",String(position===i))});progress.textContent="成功："+score+" / 3"+(phase==="done"?" ・ クリア！":phase==="catch"?" ・ キャッチできるよ":phase==="flight"?" ・ 玉が空中":"")}
  draw();
 }
 function kendama(stage,t){tossGame(stage,t,"kendama")}
 function otedama(stage,t){tossGame(stage,t,"otedama")}
 function tv(stage,t){
- stage.append(node("h3","同じ映像を見くらべよう"));
+ stage.append(node("h3","同じ映像を見くらべよう"),node("p","放送と映像の種類を選んだら、画面を押して観察の記録をつけよう。下のボタンでもできるよ。","direct-hint"));
  const model=node("div",undefined,"mechanism tv-model"),cabinet=node("div",undefined,"tv-case"),screen=node("div",undefined,"tv-screen");screen.id="tv-screen";
  const scene=node("div",undefined,"tv-scene");scene.id="tv-scene";scene.setAttribute("aria-hidden","true");scene.append(node("div",undefined,"tv-sun"),node("div",undefined,"tv-hill"),node("div",undefined,"tv-house"),node("span","A","tv-channel-label"));
  const off=node("div","電源が切れているよ","tv-off");screen.append(scene,off);cabinet.append(screen);model.append(cabinet);stage.append(model);
@@ -960,21 +1163,32 @@ function tv(stage,t){
  const controls=node("div",undefined,"controls"),power=button("電源を入れる","tv-power",()=>{if(on)return;on=true;draw();status("放送を選んで、同じ映像を白黒とカラーで見くらべよう。");channels[0].focus()});
  const channels=names.map((name,i)=>button("放送 "+name,"tv-channel-"+i,()=>{if(!on||done)return;channel=i;draw();status("放送 "+name+" を選んだよ。")}));
  const mono=button("昔の白黒映像","tv-mono",()=>{if(on&&!done){mode="mono";draw()}}),color=button("カラー映像と比較","tv-color",()=>{if(on&&!done){mode="color";draw()}});
- const observe=button("この映像を観察した","tv-observe",()=>{if(!on||done)return;seen.add(channel+"-"+mode);const complete=names.every((_,i)=>seen.has(i+"-mono")&&seen.has(i+"-color"));if(complete){done=true;draw();status("白黒は明るさ、カラーは色の違いも分かるね！");finish(t);el("restart").focus()}else{draw();status("同じ放送のもう一方の映像や、別の放送も見くらべよう。")}});observe.className="primary";
+ const observe=button("この映像を観察した","tv-observe",()=>{if(!on||done)return;seen.add(channel+"-"+mode);const complete=names.every((_,i)=>seen.has(i+"-mono")&&seen.has(i+"-color"));if(complete){done=true;draw();status("白黒は明るさ、カラーは色の違いも分かるね！");finish(t);focusAfterOperation()}else{draw();status("同じ放送のもう一方の映像や、別の放送も見くらべよう。")}});observe.className="primary";screen.addEventListener("click",()=>{if(!observe.disabled)observe.click()});
  controls.append(power,...channels,mono,color,observe);stage.append(progress,controls,node("p","白黒テレビと後のカラー受像機を比較する模型。白黒テレビ本体にカラー切替があったという意味ではないよ。架空の静止画で実際の放送は流れません。","model-label"));
- function draw(){scene.hidden=!on;off.hidden=on;scene.dataset.mode=mode;screen.dataset.channel=names[channel];scene.querySelector(".tv-channel-label").textContent=names[channel];power.disabled=on;channels.forEach((b,i)=>{b.disabled=!on||done;b.setAttribute("aria-pressed",String(on&&i===channel))});mono.disabled=!on||done;color.disabled=!on||done;mono.setAttribute("aria-pressed",String(on&&mode==="mono"));color.setAttribute("aria-pressed",String(on&&mode==="color"));observe.disabled=!on||done||seen.has(channel+"-"+mode);progress.textContent=on?"観察した映像："+seen.size+" / 6":"電源を入れよう"}
+ function draw(){scene.hidden=!on;off.hidden=on;scene.dataset.mode=mode;screen.dataset.channel=names[channel];scene.querySelector(".tv-channel-label").textContent=names[channel];power.disabled=on;channels.forEach((b,i)=>{b.disabled=!on||done;b.setAttribute("aria-pressed",String(on&&i===channel))});mono.disabled=!on||done;color.disabled=!on||done;mono.setAttribute("aria-pressed",String(on&&mode==="mono"));color.setAttribute("aria-pressed",String(on&&mode==="color"));observe.disabled=!on||done||seen.has(channel+"-"+mode);screen.dataset.ready=String(!observe.disabled);progress.textContent=on?"観察した映像："+seen.size+" / 6":"電源を入れよう"}
  draw();
 }
 
 function render(){
  const t=selected,a=el("activity"),g=galleryFor(t.id);a.replaceChildren();a.dataset.tool=t.id;
  const heading=node("h2",t.name),head=node("div",undefined,"activity-heading"),back=button("↑ 道具を選び直す","activity-menu-return",returnToMenu);back.className="activity-menu-return";head.append(heading,back);
- const f=node("figure");f.append(img(t),node("figcaption",t.name));const intro=node("div",undefined,"paper");intro.append(node("h3",t.action),node("p",t.intro));const exhibit=node("div",undefined,"activity-intro");exhibit.append(f,intro);const spirit=node("aside",undefined,"activity-spirit");spirit.id="activity-spirit";spirit.setAttribute("aria-label","妖怪の案内");a.append(node("p",g.name+"の体験","activity-chapter"),head,exhibit,spirit);
- const stage=node("section",undefined,"stage");a.append(stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;
- const follow=node("div",undefined,"activity-follow");follow.id="activity-follow";follow.hidden=true;const message=node("p","");message.id="activity-next-message";const next=button("次の体験","activity-next",()=>{const n=nextTool(t);if(n)choose(n)});next.className="primary";follow.append(message,next);
- const restart=button("もう一度","restart",()=>{render();focusActivity()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ","./observe.html?tool="+t.id),link("学習ノートへ","./worksheet.html?tool="+t.id));a.append(feedback,fact,comparisonGateway(t),follow,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone,senba,thresh,icebox,kama,andon,hibachi,iron,hoe,basket,brush,chabudai,radio,randoseru,kendama,otedama,tv})[t.id](stage,t);refreshSpirit(t);
+ const f=node("figure");f.append(img(t),node("figcaption",t.name));const intro=node("div",undefined,"paper");intro.append(node("h3",t.action),node("p",t.intro));const exhibit=node("div",undefined,"activity-intro");exhibit.append(f,intro);const spirit=node("aside",undefined,"activity-spirit");spirit.id="activity-spirit";spirit.setAttribute("aria-label","妖怪の案内");a.append(node("p",g.name+"の体験","activity-chapter"),head,exhibit,spirit);if(completed.has(t.id)){const previous=node("p","✓ 今回の体験済み。もう一度体験できるよ。","passport-previous");previous.id="passport-previous";a.append(previous)}
+ const stage=node("section",undefined,"stage");stage.setAttribute("aria-label",t.name+"の操作模型");a.append(node("p","道具のうごきを試そう","model-workshop-label"),stage);const feedback=node("p","道具を動かしてみよう。","status");feedback.id="model-status";feedback.setAttribute("role","status");const fact=node("p",undefined,"completion");fact.id="fact";fact.hidden=true;
+ const follow=node("div",undefined,"activity-follow");follow.id="activity-follow";follow.hidden=true;const message=node("p","");message.id="activity-next-message";const next=button("次の体験","activity-next",()=>{const n=nextTool(t);if(n)choose(n)});next.className="primary";follow.append(message,next);const missionBack=window.TsukuLearning?.missionReturn(t.id);if(missionBack){const a=link("総合ミッションにもどる →",missionBack);a.id="mission-return-inline";a.classList.add("primary");follow.append(a);}const albumBack=window.TsukuLearning?.albumReturn();if(albumBack){const a=link("記憶のアルバムにもどる →",albumBack);a.id="album-return-inline";a.classList.add("primary");follow.append(a);}
+ const restart=button("もう一度","restart",()=>{render();focusActivity()});const nav=node("div",undefined,"nav");nav.append(restart,link("観察室へ",window.TsukuLearning?.pathLink("observe",t.id)||"./observe.html?tool="+t.id),link("学習ノートへ",window.TsukuLearning?.pathLink("worksheet",t.id)||"./worksheet.html?tool="+t.id),link("この道具の展示をつくる",window.TsukuLearning?.pathLink("explain",t.id)||"./worksheet.html?mode=museum&tool="+t.id),link("この道具の着目点を発見する",window.TsukuLearning?.missionToolLink("parts",t.id)||"./missions.html?mode=parts&tool="+encodeURIComponent(t.id)),link("総合ミッションへ",window.TsukuLearning?.missionReturn(t.id)||"./missions.html"));a.append(feedback,fact,comparisonGateway(t),follow,nav);({slate,wash,mill,abacus,tomi,gramophone,sewing,phone,senba,thresh,icebox,kama,andon,hibachi,iron,hoe,basket,brush,chabudai,radio,randoseru,kendama,otedama,tv})[t.id](stage,t);refreshSpirit(t);refreshLearningPath();
 }
-render();updateMenu();if(byId.has(initialTool))requestAnimationFrame(focusActivity);
+initPassport();render();updateMenu();
+if(byId.has(initialTool))requestAnimationFrame(()=>{
+ if(new URLSearchParams(location.search).get("step")==="compare"&&completed.has(initialTool))el("comparison-toggle")?.click();
+ else focusActivity();
+});
 window.addEventListener("storage",e=>{if(e.key===null||e.key==="tsukumogami:v1")refreshSpirit(selected)});
-window.addEventListener("pageshow",()=>refreshSpirit(selected));
+window.addEventListener("pageshow",e=>{
+ if(e.persisted){
+  const before=JSON.stringify(passportRecord());restorePassport();
+  if(before!==JSON.stringify(passportRecord()))render();
+  updateMenu();
+ }
+ refreshSpirit(selected);
+});
 </script></body></html>

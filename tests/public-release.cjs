@@ -10,11 +10,8 @@ const base=new URL(process.env.PUBLIC_BASE_URL||"https://manabitane.jp/tsukumoga
 const legacy=new URL(process.env.PUBLIC_LEGACY_URL||"https://kou-no1.github.io/tsukumogami-tankentai/");
 assert.equal(base.protocol,"https:");
 assert(base.pathname.endsWith("/")&&!base.username&&!base.password&&!base.search&&!base.hash,"base URL must be an HTTPS directory");
-const core={
- "index.html":"text/html","worksheet.html":"text/html","practice.html":"text/html","observe.html":"text/html","hands-on.html":"text/html","sw.js":"javascript",
- "manifest.webmanifest":"json","assets/manifest.json":"json",
- "assets/icon.svg":"image/svg+xml","assets/icon-192.png":"image/png","assets/icon-512.png":"image/png"
-};
+const {readCoreContract,validateLocalRelease}=require("./release-contract.cjs");
+const core=readCoreContract(root).publicFiles;
 const hash=(data)=>createHash("sha256").update(data).digest("hex");
 const blobHash=(data)=>createHash("sha1").update("blob "+data.length+"\0").update(data).digest("hex");
 const report={base:base.href,legacy:legacy.href,checkedAt:new Date().toISOString(),routes:{},core:[],images:[],browser:{},result:"running"};
@@ -59,7 +56,7 @@ async function get(relative,mime){
 }
 // Pages deployment may lag a push. Confirm the two release files first, bounded retries.
 async function waitForRelease(){
- const names=["index.html","sw.js"];
+ const names=["index.html","sw.js","missions.html","missions.js","learning-path.js"];
  const local=await Promise.all(names.map(p=>fs.readFile(path.join(root,p))));
  for(let attempt=1;attempt<=6;attempt++){
   try{
@@ -145,8 +142,11 @@ async function checkBrowser(expected){
   await click(page,'header button[data-view="map"]');
   assert(await page.locator('button[data-chapter="2"]').isDisabled());
   await click(page,'button[data-room="kama"]');
-  await click(page,'button[data-clue="0"][data-place="tray"]');
-  await click(page,'button[data-clue="1"][data-place="tray"]');
+  for(const i of [0,1]){
+   const target=page.locator('button[data-clue="'+i+'"][data-place="marker"]');await target.scrollIntoViewIfNeeded();
+   const box=await target.boundingBox();assert(box,"search target geometry");
+   await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
+  }
   await click(page,'button[data-act="encounter"]');
   const answer=await page.evaluate(()=>({identity:DATA[0].options.indexOf(DATA[0].tool),usage:DATA[0].answer}));
   await click(page,'button[data-answer="'+answer.identity+'"]');
@@ -173,6 +173,18 @@ async function checkBrowser(expected){
   await click(page,'button[data-portrait-choice="original"]');
   await wait(page,()=>{const i=document.querySelector('[data-portrait-panel="original"] img[data-art-path="assets/yokai-kama.webp"]');return i?.complete&&i.naturalWidth===512});
   await screenshot(page,"public-offline-collection");
+  // Match the full application after publication, not only the original exploration pages.
+  const checks=[["learn.html?course=grade3-life-tools&tool=wash","#learn-app",1],["missions.html?mode=parts&tool=wash","[data-part]",2],["missions.html?mode=lessonpack&theme=rice",".m-product-sheet",2],["missions.html?mode=atlas","[data-atlas-tool]",24],["missions.html?mode=journeys&journey=school-day","[data-journey-tool]",3],["missions.html?mode=classroom&theme=rice","[data-classroom-stage]",5],["missions.html?mode=offline","#workshop-offline-check",1],["docs/lesson-pack-sample.html",".page",3]];
+  report.browser.offlinePages=[];
+  for(const [relative,selector,count] of checks){
+   const response=await page.goto(new URL(relative,base).href);
+   assert(response?.fromServiceWorker(),"public offline page not served by worker: "+relative);
+   assert.equal(await page.locator(selector).count(),count,"public offline contents: "+relative);
+   await wait(page,()=>[...document.images].filter(im=>im.getAttribute("src")&&!im.hidden).every(im=>im.complete&&im.naturalWidth>0));
+   assert.deepEqual(await saved(page),record,"public offline read-only navigation preserves adventure: "+relative);
+   if(relative==="missions.html?mode=offline"){await click(page,"#workshop-offline-check");await wait(page,()=>document.getElementById("workshop-offline-status")?.textContent.includes("136枚の絵の準備ができました"))}
+   report.browser.offlinePages.push({path:relative,fromServiceWorker:true,items:count});
+  }
   assert.deepEqual(errors,[],"public browser JavaScript errors");
   report.browser.offlineRecordPreserved=true;
   report.browser.errors=errors;
@@ -219,6 +231,7 @@ async function checkPublicHttpRecovery(){
 async function main(){
  await fs.mkdir(output,{recursive:true});
  try{
+  report.localContract=validateLocalRelease(root);
   const canonicalOk=await checkRoutes();
   assert(canonicalOk,"canonical HTTPS route unavailable; see routes in result.json");
   await waitForRelease();

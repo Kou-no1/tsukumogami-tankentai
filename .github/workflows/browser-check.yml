@@ -9,10 +9,17 @@ on:
       - practice.html
       - observe.html
       - hands-on.html
+      - learn.html
+      - learning-path.js
+      - learning-path.css
+      - missions.html
+      - missions.js
+      - missions.css
       - sw.js
       - manifest.webmanifest
       - 'assets/**'
       - 'tests/**'
+      - 'docs/lesson-pack-sample.html'
       - '.github/workflows/browser-check.yml'
   push:
     branches: [main]
@@ -22,10 +29,17 @@ on:
       - practice.html
       - observe.html
       - hands-on.html
+      - learn.html
+      - learning-path.js
+      - learning-path.css
+      - missions.html
+      - missions.js
+      - missions.css
       - sw.js
       - manifest.webmanifest
       - 'assets/**'
       - 'tests/**'
+      - 'docs/lesson-pack-sample.html'
       - '.github/workflows/browser-check.yml'
 permissions:
   contents: read
@@ -38,8 +52,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node tests/release-contract.cjs
       - run: npm install --no-save --no-package-lock playwright@1.55.0
       - run: npx playwright install --with-deps chromium
+      - run: node tests/missions.cjs
+      - run: node tests/quest-gestures.cjs
+      - run: node tests/mission-journey.cjs chromium
+      - run: node tests/learning-path.cjs
       - run: node tests/browser-smoke.cjs
       - uses: actions/upload-artifact@v4
         if: always()
@@ -63,6 +82,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright@1.55.0
       - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node tests/mission-journey.cjs ${{ matrix.engine }}
       - run: node tests/browser-compat.cjs ${{ matrix.engine }}
       - uses: actions/upload-artifact@v4
         if: always()

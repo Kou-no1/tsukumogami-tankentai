@@ -1,0 +1,154 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs/promises"),path=require("node:path"),http=require("node:http"),playwright=require("playwright");
+const {MISSIONS,TOOLS,JOURNEYS,THEMED_SAMPLES,LESSON_PLANS,ATLAS_MODERN,lessonThemes,atlasTools,atlasPages,CHAMBERS,chamberReady,chamberRoute,finaleRoute,KEY}=require("../missions.js");
+const root=path.resolve(__dirname,".."),prefix="/tsukumogami-tankentai/",engine=process.argv[2]||"chromium";
+const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".css":"text/css",".json":"application/json",".webmanifest":"application/manifest+json",".webp":"image/webp",".svg":"image/svg+xml",".png":"image/png"};
+const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"http://localhost");if(!u.pathname.startsWith(prefix)){res.writeHead(404).end();return}const file=path.resolve(root,decodeURIComponent(u.pathname.slice(prefix.length))||"index.html");if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}const body=await fs.readFile(file);res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream"}).end(body)}catch{if(!res.headersSent)res.writeHead(404);res.end()}});
+(async()=>{
+ assert.ok(["chromium","webkit","firefox"].includes(engine));await new Promise(r=>server.listen(0,"127.0.0.1",r));const base="http://127.0.0.1:"+server.address().port+prefix;
+ const browser=await playwright[engine].launch();try{
+ const context=await browser.newContext({viewport:{width:320,height:568},reducedMotion:"reduce",serviceWorkers:"block"}),page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
+ const route=async(file,mission,tool)=>{await page.waitForURL(u=>u.pathname.endsWith("/"+file)&&u.searchParams.get("mission")===mission&&(!tool||u.searchParams.get("tool")===tool));assert.equal(new URL(page.url()).searchParams.get("course"),"grade3-life-tools")};
+ const original='{"collected":["kama"],"clues":{"kama":[0,1]}}';
+ await page.goto(base+"missions.html?mission=school&course=grade3-life-tools");
+ await page.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),original);
+ await page.locator("#mission-note").fill("形と働きの違いを調べる。");
+ assert.equal(await page.locator("#mission-evidence-count").textContent(),"調べた道具 0 / 2");
+ await page.locator("#mission-tool-slate").getByRole("link",{name:"着目点を発見する"}).click();await route("missions.html","school","slate");assert.equal(new URL(page.url()).searchParams.get("mode"),"parts");
+ await page.locator("[data-part='0']").press("Enter");assert.equal(await page.locator("#part-count").textContent(),"発見 1 / 2");
+ await page.locator("#mission-return").click();await route("missions.html","school");await page.waitForFunction(()=>document.activeElement?.id==="mission-tool-slate");
+ assert.equal(await page.locator("#mission-evidence-count").textContent(),"調べた道具 1 / 2");assert.equal(await page.locator("#mission-note").inputValue(),"形と働きの違いを調べる。");
+ await page.locator("#mission-tool-slate").getByRole("link",{name:"動かして確かめる"}).click();await route("hands-on.html","school","slate");
+ await page.locator("#slate-write").click();await page.locator("#slate-erase").click();await page.locator("#mission-return-inline").waitFor({state:"visible"});await page.locator("#mission-return-inline").click();await route("missions.html","school");
+ assert.match(await page.locator("[data-evidence='slate']").textContent(),/操作/);
+ await page.locator("#mission-tool-abacus").getByRole("link",{name:"観察室・資料へ"}).click();await route("observe.html","school","abacus");
+ await page.locator("#choice-0").click();await page.locator("#mission-return-inline").click();await route("missions.html","school");await page.waitForFunction(()=>document.activeElement?.id==="mission-tool-abacus");
+ assert.equal(await page.locator("#mission-evidence-count").textContent(),"調べた道具 2 / 2");assert.match(await page.locator("[data-evidence='abacus']").textContent(),/観察/);
+ await page.locator("[data-claim='0']").click();await page.locator("#mission-finish").click();assert.match(await page.locator("#mission-finish-status").textContent(),/まとめたよ/);
+ await page.getByRole("link",{name:"地域探究ノートへ"}).click();await route("missions.html","school","slate");assert.equal(new URL(page.url()).searchParams.get("mode"),"research");await page.locator("#research-evidence").fill("資料を読んで確認した。");
+ await page.locator("#mission-return").click();await route("missions.html","school");assert.match(await page.locator("#mission-finish-status").textContent(),/まとめたよ/);
+ await page.getByRole("link",{name:"ミッションをえらび直す"}).click();await page.waitForURL(u=>u.pathname.endsWith("/missions.html")&&!u.searchParams.has("mission"));assert.match(await page.locator("[data-mission='school']").innerText(),/調べた道具 2 \/ 2/);
+ for(const m of MISSIONS){await page.goto(base+"missions.html?mission="+m.id);const href=await page.locator("#mission-tool-"+m.tools[0]).getByRole("link",{name:"動かして確かめる"}).getAttribute("href");assert.equal(new URL(href,base).searchParams.get("mission"),m.id);await page.goto(new URL(href,base).href);assert.ok(await page.locator("[data-tl-mission-return]").isVisible());assert.equal(new URL(await page.locator("[data-tl-mission-return]").getAttribute("href"),base).searchParams.get("mission"),m.id)}
+ await page.goto(base+"observe.html?tool=wash&mission=__proto__&course=grade3-life-tools");assert.equal(await page.locator("[data-tl-mission-return]").count(),0);assert.equal(await page.locator("#mission-return-inline").count(),0);assert.equal(await page.evaluate(()=>TsukuLearning.missionContext()),null);
+ await page.goto(base+"missions.html?mission=school#mission-tool-wash");assert.equal(await page.locator("#mission-tool-wash").count(),0);
+ assert.equal(await page.evaluate(()=>localStorage.getItem("tsukumogami:v1")),original);assert.ok(await page.evaluate(KEY=>JSON.parse(sessionStorage.getItem(KEY)).missions.school.finished,KEY));// rc.83–89: new rooms, end-of-story gate, printable sample and raw preservation.
+ for(const room of CHAMBERS){assert.equal(chamberReady(room,new Set()),false);assert.equal(chamberReady(room,new Set(room.tools)),true);assert.equal(room.powers.length,2);assert.ok(room.correct>=0&&room.correct<room.options.length)}
+ const isolated=await browser.newContext({viewport:{width:320,height:568},reducedMotion:"reduce",serviceWorkers:"block"}),extra=await isolated.newPage();extra.on("pageerror",e=>errors.push(e.message));
+ await extra.goto(base+"missions.html?mode=chambers");assert.equal(await extra.locator("[data-chamber][data-unlocked=false]").count(),4);
+ // rc.91–92: compact menu, earlier-chapter prerequisites and round trips.
+ assert.equal(await extra.locator("#workshop-more").isVisible(),false);await extra.locator("#workshop-nav-toggle").press("Enter");assert.equal(await extra.locator("#workshop-more").isVisible(),true);await extra.locator("#workshop-more a").first().press("Escape");assert.equal(await extra.locator("#workshop-more").isVisible(),false);assert.equal(await extra.evaluate(()=>document.activeElement.id),"workshop-nav-toggle");
+ assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ assert.deepEqual(chamberRoute(CHAMBERS[0],new Set()),{missing:2,target:CHAMBERS[0].tools[0],prerequisite:false});
+ assert.equal(chamberRoute(CHAMBERS[1],new Set()).prerequisite,true);
+ assert.deepEqual(finaleRoute(new Set(TOOLS.map(t=>t.id))),{kind:"festival"});
+ await extra.goto(base+"missions.html?mode=chambers&room="+CHAMBERS[1].id+"&course=grade3-life-tools");assert.match(await extra.locator("#chamber-unlock-count").textContent(),/0 \/ 2/);
+ const start=new URL(await extra.locator("#chamber-explore-next").getAttribute("href"),base);assert.equal(start.searchParams.get("explore"),TOOLS[0].id);assert.equal(start.searchParams.get("from"),CHAMBERS[1].id);
+ await extra.locator("#chamber-explore-next").click();await extra.waitForURL(u=>u.pathname.endsWith("/index.html")&&u.searchParams.get("from")===CHAMBERS[1].id);assert.ok(await extra.locator("[data-adventure-return]").isVisible());await extra.locator("[data-adventure-return]").click();await extra.waitForURL(u=>u.searchParams.get("room")===CHAMBERS[1].id);assert.equal(new URL(extra.url()).searchParams.get("course"),"grade3-life-tools");
+ assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),null);
+ await extra.goto(base+"index.html?explore=kama&from=__proto__");assert.equal(await extra.locator("[data-adventure-return]").count(),0);
+ await extra.goto(base+"missions.html?mode=afterstory");assert.match(await extra.locator("#afterstory-next").textContent(),/古民家/);
+ const beforeFestival=JSON.stringify({collected:TOOLS.map(t=>t.id),festivalComplete:false,festivalReflections:[1,1,2,99]});
+ await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),beforeFestival);await extra.reload();assert.match(await extra.locator(".m-chamber-guide").innerText(),/終章の振り返り 2 \/ 4/);await extra.locator("#afterstory-next").click();await extra.waitForURL(u=>u.searchParams.get("festival")==="1");assert.ok(await extra.locator("[data-adventure-return]").isVisible());await extra.locator("[data-adventure-return]").click();await extra.waitForURL(u=>u.searchParams.get("mode")==="afterstory");assert.equal(await extra.locator("[data-afterstory]").count(),0);assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),beforeFestival);
+ await extra.evaluate(()=>localStorage.removeItem("tsukumogami:v1"));
+
+ await extra.goto(base+"missions.html?mode=chambers&room="+CHAMBERS[0].id);assert.equal(await extra.locator("[data-chamber-choice]").count(),0);assert.equal(await extra.locator(".m-quest-portrait img").count(),0);
+ await extra.goto(base+"missions.html?mode=afterstory");assert.equal(await extra.locator("[data-afterstory]").count(),0);
+ const rawAll=JSON.stringify({collected:TOOLS.map(t=>t.id),festivalComplete:true,festivalReflections:[1,2,3,4]});
+ await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),rawAll);
+ await extra.goto(base+"missions.html?mode=chambers");assert.equal(await extra.locator("[data-chamber][data-unlocked=true]").count(),4);
+ for(const room of CHAMBERS){await extra.goto(base+"missions.html?mode=chambers&room="+room.id);assert.equal(await extra.locator("[data-chamber-choice]").count(),2);await extra.locator("[data-chamber-choice='"+(1-room.first)+"']").click();assert.match(await extra.locator("#chamber-feedback").textContent(),/もう一度/);await extra.locator("[data-chamber-choice='"+room.first+"']").press("Enter");assert.match(await extra.locator("#chamber-stage").textContent(),/^2/);await extra.locator("[data-chamber-choice='"+((room.correct+1)%3)+"']").click();assert.match(await extra.locator("#chamber-feedback").textContent(),/もう一度/);await extra.locator("[data-chamber-choice='"+room.correct+"']").click();assert.match(await extra.locator("#chamber-stage").textContent(),/見つけたよ/);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await extra.reload();assert.match(await extra.locator("#chamber-stage").textContent(),/^1/)}
+ await extra.goto(base+"missions.html?mode=afterstory");assert.equal(await extra.locator("[data-afterstory]").count(),4);await extra.goto(base+"missions.html?mode=sample");assert.equal(await extra.locator(".m-print-sheet").count(),3);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ assert.deepEqual(await extra.evaluate(key=>[localStorage.getItem("tsukumogami:v1"),sessionStorage.getItem(key),sessionStorage.getItem("tsukumogami:learning:session:v1"),sessionStorage.getItem("tsukumogami:activities:session:v1")],KEY),[rawAll,null,null,null]);
+ // rc.94–95: 24 personal stories and twelve distinct duets; locked text and art stay hidden.
+ const partial=JSON.stringify({collected:["kama"],clues:{kama:[0,1]},talked:["kama"]});
+ await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),partial);
+ await extra.goto(base+"index.html");await extra.waitForFunction(()=>typeof YOKAI_DUETS!=="undefined"&&APPROVED_ASSETS.size>0);
+ await extra.locator('header [data-view="museum"]').click();
+ await extra.locator('.museum-talk-tray [data-talk="kama"]').click();
+ const story=extra.locator('[data-character-memory="kama"]');await story.locator("summary").click();assert.ok(await story.locator("h3").isVisible());assert.equal(await story.locator("[data-duet]").count(),0);
+ assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),partial);
+ await extra.locator('#app [data-view="museum"]').last().click();await extra.locator(".duet-entry").click();
+ assert.equal(await extra.locator("[data-duet-card]").count(),12);assert.equal(await extra.locator("[data-duet-card][data-unlocked=false]").count(),12);assert.equal(await extra.locator(".duet-card img").count(),0);
+ assert.equal(await extra.locator("[data-duet-card] button:disabled").count(),12);assert.ok(!(await extra.locator(".duet-gallery").innerText()).includes("ひばち丸"));
+ assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),partial);
+ await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),rawAll);await extra.reload();await extra.waitForFunction(()=>APPROVED_ASSETS.size>0);
+ const ids=await extra.evaluate(()=>{const keys=Object.keys(CHARACTER_MEMORIES),pairs=YOKAI_DUETS.flatMap(e=>e.ids);return {keys,pairs,duets:YOKAI_DUETS.map(e=>({id:e.id,ids:e.ids,lines:e.lines})),valid:keys.every(id=>!!friendData(id)&&CHARACTER_MEMORIES[id].length===3&&CHARACTER_MEMORIES[id].every(Boolean))}});
+ assert.equal(ids.valid,true);assert.equal(ids.keys.length,24);assert.equal(new Set(ids.pairs).size,24);assert.deepEqual([...ids.keys].sort(),[...ids.pairs].sort());assert.equal(ids.duets.length,12);
+ await extra.locator('header [data-view="museum"]').click();await extra.locator(".duet-entry").click();assert.equal(await extra.locator("[data-duet-card][data-unlocked=true]").count(),12);
+ for(const d of ids.duets){await extra.locator('[data-duet="'+d.id+'"]').press("Enter");assert.equal(await extra.locator("[data-duet-detail]").getAttribute("data-duet-detail"),d.id);assert.equal(await extra.locator(".duet-dialogue li").count(),4);assert.equal(d.lines.length,4);assert.equal(await extra.locator(".duet-tool-links a").count(),2);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await extra.locator('#app [data-view="duets"]').first().click()}
+ assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),rawAll);
+ // rc.97: independent classroom previews, safe filters and preserved records.
+ assert.deepEqual(Object.keys(LESSON_PLANS).sort(),MISSIONS.map(m=>m.id).sort());assert.equal(lessonThemes("rice").length,1);assert.equal(lessonThemes("__proto__").length,6);assert.equal(Object.keys(ATLAS_MODERN).length,23);assert.equal(atlasPages("").length,12);
+ assert.deepEqual(["1","2","3","4"].map(g=>atlasTools(g).length),[5,6,6,7]);assert.equal(atlasPages("4").length,4);assert.equal(atlasTools("__proto__").length,24);
+ const previewBefore=await extra.evaluate(key=>[localStorage.getItem("tsukumogami:v1"),sessionStorage.getItem(key),sessionStorage.getItem("tsukumogami:learning:session:v1"),sessionStorage.getItem("tsukumogami:activities:session:v1")],KEY);
+ await extra.goto(base+"missions.html?mode=lessonpack");assert.equal(await extra.locator(".m-product-sheet").count(),12);assert.match(await extra.locator("#preview-print").textContent(),/12/);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ for(const m of MISSIONS){await extra.goto(base+"missions.html?mode=lessonpack&theme="+m.id);assert.equal(await extra.locator(".m-product-sheet").count(),2);assert.equal(await extra.locator('[data-lesson-page="'+m.id+'-teacher"]').count(),1);assert.equal(await extra.locator('[data-lesson-page="'+m.id+'-child"]').count(),1);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))}
+ await extra.goto(base+"missions.html?mode=lessonpack&theme=__proto__");assert.equal(await extra.locator(".m-product-sheet").count(),12);
+ await extra.goto(base+"missions.html?mode=atlas");assert.equal(await extra.locator("[data-atlas-tool]").count(),24);assert.equal(await extra.locator(".m-atlas-images img").count(),47);assert.equal(await extra.locator(".m-atlas-text").count(),1);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ for(const g of ["1","2","3","4"]){await extra.goto(base+"missions.html?mode=atlas&group="+g);assert.equal(await extra.locator("[data-atlas-tool]").count(),atlasTools(g).length);assert.equal(await extra.locator(".m-product-sheet").count(),atlasPages(g).length)}
+ await extra.goto(base+"missions.html?mode=atlas&group=__proto__");assert.equal(await extra.locator("[data-atlas-tool]").count(),24);
+ assert.deepEqual(await extra.evaluate(key=>[localStorage.getItem("tsukumogami:v1"),sessionStorage.getItem(key),sessionStorage.getItem("tsukumogami:learning:session:v1"),sessionStorage.getItem("tsukumogami:activities:session:v1")],KEY),previewBefore);
+ // rc.97–99: each contextual scene needs a tool and a reason; no persistence.
+ const snapshot=()=>extra.evaluate(key=>[localStorage.getItem("tsukumogami:v1"),sessionStorage.getItem(key),sessionStorage.getItem("tsukumogami:learning:session:v1"),sessionStorage.getItem("tsukumogami:activities:session:v1")],KEY);
+ const before=await snapshot();await extra.goto(base+"missions.html?mode=journeys&course=grade3-life-tools");assert.equal(await extra.locator("[data-journey]").count(),3);
+ for(const j of JOURNEYS){assert.equal(j.steps.length,3);assert.ok(new Set(j.steps.map(s=>TOOLS.find(t=>t.id===s.answer).chapter)).size>=2);await extra.goto(base+"missions.html?mode=journeys&journey="+j.id+"&course=grade3-life-tools");
+  for(const s of j.steps){assert.equal(await extra.locator("[data-journey-tool]").count(),3);assert.equal(await extra.locator("#journey-next").isVisible(),false);assert.equal(await extra.locator(".m-journey-reasons").isVisible(),false);await extra.locator("[data-journey-tool='"+s.choices.find(id=>id!==s.answer)+"']").click();assert.match(await extra.locator("#journey-feedback").textContent(),/もう一度/);await extra.locator("[data-journey-tool='"+s.answer+"']").press("Enter");assert.ok(await extra.locator(".m-journey-reasons").isVisible());assert.equal(await extra.locator("#journey-next").isVisible(),false);
+   await extra.locator("[data-journey-reason='"+((s.correct+1)%3)+"']").click();assert.match(await extra.locator("#journey-feedback").textContent(),/もう一度/);await extra.locator("[data-journey-reason='"+s.correct+"']").click();assert.match(await extra.locator("#journey-feedback").textContent(),/^✓/);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await extra.locator("#journey-next").click()
+  }
+  assert.match(await extra.locator("#journey-stage").textContent(),/つなげたよ/);assert.equal(await extra.locator(".m-journey-cell[data-stage=done]").count(),3);assert.equal(await extra.locator(".m-journey-task .m-evidence-card").count(),3);await extra.getByRole("button",{name:"もう一度挑戦"}).click();assert.match(await extra.locator("#journey-stage").textContent(),/^場面 1/)
+ }
+ await extra.goto(base+"missions.html?mode=journeys&journey=__proto__");assert.equal(await extra.locator("[data-journey]").count(),3);
+ for(const id of Object.keys(THEMED_SAMPLES)){await extra.goto(base+"missions.html?mode=sample&theme="+id+"&course=grade3-life-tools");assert.equal(await extra.locator(".m-print-sheet").count(),3);assert.equal(await extra.locator("[data-sample-theme='"+id+"']").getAttribute("aria-current"),"page");assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));const toggle=extra.locator("#workshop-nav-toggle");await toggle.click();const href=await extra.locator("[data-workshop-mode='journeys']").getAttribute("href");assert.equal(new URL(href,base).searchParams.get("course"),"grade3-life-tools");await toggle.click();assert.match(await toggle.textContent(),/現在：教材見本/)}
+ await extra.goto(base+"missions.html?mode=sample&theme=__proto__");assert.match(await extra.locator(".m-print-sheet").first().innerText(),/衣服の工夫/);
+ assert.deepEqual(await snapshot(),before);
+ // rc.101: classroom launch is read-only, with safe theme/stage routes and a separate student URL.
+ await extra.goto(base+"missions.html?mode=classroom");assert.equal(await extra.locator("[data-classroom-theme]").count(),6);
+ for(const m of MISSIONS){await extra.goto(base+"missions.html?mode=classroom&theme="+m.id);assert.equal(await extra.locator("[data-classroom-stage]").count(),5);
+  const u=new URL(await extra.locator("#classroom-student-url").inputValue());assert.deepEqual([...u.searchParams.keys()].sort(),["course","mission"]);assert.equal(u.searchParams.get("mission"),m.id);assert.equal(u.searchParams.get("course"),"grade3-life-tools");assert.equal(u.origin,new URL(base).origin);
+  const print=new URL(await extra.locator("#classroom-print").getAttribute("href"),base);assert.equal(print.searchParams.get("mode"),"lessonpack");assert.equal(print.searchParams.get("theme"),m.id);
+  for(const stage of ["observe","operate","explain","share"]){await extra.locator("[data-classroom-stage='"+stage+"']").click();assert.equal(await extra.locator("[data-classroom-stage='"+stage+"']").getAttribute("aria-current"),"step");assert.equal(await extra.locator("[data-classroom-stage][aria-current]").count(),1);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));if(stage==="explain"){const help=extra.locator("#classroom-focus details");assert.equal(await help.getAttribute("open"),null);await help.locator("summary").click();assert.ok(await help.locator("p").isVisible())}}
+ }
+ await extra.goto(base+"missions.html?mode=classroom&theme=__proto__");assert.equal(await extra.locator("[data-classroom-theme]").count(),6);await extra.goto(base+"missions.html?mode=classroom&theme=rice&stage=__proto__");assert.equal(await extra.locator("[data-classroom-stage='intro']").getAttribute("aria-current"),"step");
+ assert.deepEqual(await snapshot(),before);
+ // rc.104–105: read-only album, silhouettes, chapter filters, detail and focus return.
+ const albumRaw=JSON.stringify({collected:["kama","wash"],clues:{kama:[0,1]},talked:["kama"],ruby:false});
+ await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),albumRaw);await extra.goto(base+"index.html");await extra.waitForFunction(()=>APPROVED_ASSETS.size>0);
+ const albumBefore=await snapshot();await extra.locator('header [data-view="museum"]').click();await extra.locator("[data-album-link]").click();
+ assert.equal(await extra.locator("[data-album-card]").count(),24);assert.equal(await extra.locator("[data-album-card][data-found=true]").count(),2);assert.equal(await extra.locator(".album-unknown img").count(),0);assert.ok(!(await extra.locator(".album-grid").first().innerText()).includes("ひばち丸"));
+ await extra.locator("[data-album-chapter='1']").press("Enter");assert.equal(await extra.locator("[data-album-card]").count(),5);await extra.locator("[data-album-filter='found']").click();assert.equal(await extra.locator("[data-album-card]").count(),2);
+ await extra.locator("[data-album-open='kama']").press("Enter");assert.equal(await extra.locator("[data-album-memory]").getAttribute("data-album-memory"),"kama");assert.ok(await extra.locator("[data-character-memory='kama']").isVisible());await extra.locator("[data-portrait-choice='original']").click();assert.ok(await extra.locator("[data-portrait-panel='original']").isVisible());await extra.locator("[data-portrait-choice='restored']").click();await extra.locator("[data-album-return='kama']").first().click();assert.equal(await extra.locator("[data-album-filter='found']").getAttribute("aria-pressed"),"true");assert.equal(await extra.evaluate(()=>document.activeElement?.dataset.albumOpen),"kama");
+ await extra.locator("[data-album-chapter='4']").click();assert.equal(await extra.locator("[data-album-card]").count(),0);await extra.locator("[data-album-filter='missing']").click();assert.equal(await extra.locator("[data-album-card]").count(),7);assert.equal(await extra.locator(".album-unknown img").count(),0);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(await snapshot(),albumBefore);
+ await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),rawAll);await extra.goto(base+"index.html");await extra.waitForFunction(()=>APPROVED_ASSETS.size>0);await extra.locator('header [data-view="museum"]').click();await extra.locator("[data-album-link]").click();assert.equal(await extra.locator("[data-album-card][data-found=true]").count(),24);assert.equal(await extra.locator("[data-album-card][data-found=false]").count(),0);
+ assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),rawAll);
+ // rc.108–110: resource chooser and responsive views at six viewport sizes.
+ const responsiveBefore=await snapshot();
+ await extra.goto(base+"missions.html?mode=teacher&course=grade3-life-tools");
+ const catalog=extra.locator(".m-resource-card");assert.equal(await catalog.count(),3);
+ for(const [idx,mode] of ["lessonpack","atlas","sample"].entries()){const u=new URL(await catalog.nth(idx).locator("a").getAttribute("href"),base);assert.equal(u.searchParams.get("mode"),mode);assert.equal(u.searchParams.get("course"),"grade3-life-tools")}
+ const widths=[[320,568],[375,667],[390,844],[768,1024],[1024,768],[1440,900]];
+ for(const [width,height] of widths){
+  await extra.setViewportSize({width,height});
+  for(const [suffix,selector] of [["missions.html?mode=teacher",".m-resource-guide"],["missions.html?mode=classroom&theme=rice&stage=observe","#classroom-focus"],["missions.html?mode=parts&tool=wash","#part-search-toggle"],["hands-on.html?tool=thresh","#thresh-pedal-touch"]]){
+   await extra.goto(base+suffix);await extra.locator(selector).waitFor({state:"visible"});assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),engine+" "+width+"px "+suffix);
+   const box=await extra.locator(selector).boundingBox();assert.ok(box&&box.width>0&&box.height>0);
+  }
+ }
+ assert.deepEqual(await snapshot(),responsiveBefore);await extra.setViewportSize({width:320,height:568});
+ // rc.112–114: collection lights and album→parts→model→the same recovered memory.
+ await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),albumRaw);await extra.goto(base+"index.html");await extra.waitForFunction(()=>APPROVED_ASSETS.size>0);await extra.locator('header [data-view="museum"]').click();assert.equal(await extra.locator(".museum-stage").getAttribute("data-museum-memory-light"),"growing");
+ await extra.locator("[data-album-link]").click();await extra.locator("[data-album-open='wash']").click();await extra.locator(".album-learning a").first().click();await extra.waitForURL(u=>u.pathname.endsWith("/missions.html")&&u.searchParams.get("album")==="wash");assert.ok(await extra.locator("#workshop-album-return").isVisible());
+ await extra.getByRole("link",{name:"道具を動かす",exact:true}).click();await extra.waitForURL(u=>u.pathname.endsWith("/hands-on.html")&&u.searchParams.get("album")==="wash");assert.ok(await extra.locator("[data-tl-album-return]").isVisible());await extra.locator("[data-tl-album-return]").click();await extra.waitForURL(u=>u.pathname.endsWith("/index.html")&&u.searchParams.get("album")==="wash");assert.equal(await extra.locator("[data-album-memory]").getAttribute("data-album-memory"),"wash");assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),albumRaw);
+ await extra.goto(base+"index.html?album=hibachi");assert.equal(await extra.locator("[data-album-memory]").count(),0);assert.equal(await extra.locator("[data-album-card][data-found=true]").count(),2);assert.equal(await extra.locator(".album-unknown img").count(),0);
+ await extra.goto(base+"missions.html?mode=parts&tool=wash&album=__proto__");assert.equal(await extra.locator("#workshop-album-return").count(),0);
+ await extra.goto(base+"hands-on.html?tool=wash&album=hibachi");assert.equal(await extra.locator("[data-tl-album-return]").count(),0);
+ assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),albumRaw);
+ // rc.115: a first-time visitor can read instructions without creating progress.
+ await extra.evaluate(()=>localStorage.removeItem("tsukumogami:v1"));await extra.goto(base+"index.html");await extra.waitForFunction(()=>APPROVED_ASSETS.size>0);
+ const freshBefore=await snapshot(),guide=extra.locator("#first-guide");assert.equal(await guide.getAttribute("open"),null);assert.ok(await extra.locator(".home-guide button.primary").isVisible());
+ await guide.locator("summary").press("Enter");assert.equal(await guide.locator(".first-guide-steps li:visible").count(),3);assert.equal(await guide.locator(".first-guide-steps img").count(),0);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(await snapshot(),freshBefore);
+ await guide.locator("summary").click();assert.equal(await guide.getAttribute("open"),null);assert.deepEqual(await snapshot(),freshBefore);
+ await isolated.close();
+ assert.deepEqual(errors,[]);
+ await context.close();console.log(engine+": mission→parts→operation→observation→research→same mission; route validation, focus and save preservation passed");
+ }finally{await browser.close();await new Promise(r=>server.close(r))}
+})().catch(e=>{console.error(e);process.exitCode=1;server.close()});
