@@ -24,7 +24,15 @@ function readCoreContract(root=rootDefault){
 }
 // App-side card data contract. This does not validate a separately sold PDF.
 function validateCardContract(data,assetSet){
- const {TOOLS,CARD_SET,CARD_TASKS,CARD_COOP,readCardCollection,cardRound,drawCards,coopCheck}=data;
+ const {TOOLS,CARD_SET,CARD_TASKS,CARD_COOP,readCardCollection,cardRound,drawCards,coopCheck,CARD_SALES,CARD_PRODUCT_SHA256,cardSaleOffer}=data;
+ // rc.132 stays disabled. Synthetic offers are unit-test fixtures, never navigated.
+ assert.equal(CARD_SALES.state,"preparing");assert.equal(cardSaleOffer(),null);
+ assert.match(CARD_PRODUCT_SHA256,/^[a-f0-9]{64}$/);
+ const approved={state:"approved",creator:"test_creator",articleUrl:"https://note.com/test_creator/n/n0123456789ab",priceYen:780,productSha256:CARD_PRODUCT_SHA256,checks:{releaseVerified:true,rightsApproved:true,termsApproved:true,articleVerified:true,downloadVerified:true,ownerApproved:true}};
+ assert.deepEqual(cardSaleOffer(approved),{url:approved.articleUrl,priceYen:780});
+ for(const k of Object.keys(approved.checks)){assert.equal(cardSaleOffer({...approved,checks:{...approved.checks,[k]:false}}),null);assert.equal(cardSaleOffer({...approved,checks:{...approved.checks,[k]:"true"}}),null)}
+ for(const bad of [null,{...approved,state:"preparing"},{...approved,productSha256:"0".repeat(64)},{...approved,priceYen:0},{...approved,priceYen:"780"},{...approved,creator:"other_creator"},{...approved,checks:null}])assert.equal(cardSaleOffer(bad),null);
+ for(const articleUrl of ["http://note.com/test_creator/n/n0123456789ab","https://note.com.example.test/test_creator/n/n0123456789ab","https://note.com@evil.example/test_creator/n/n0123456789ab","https://evil.example@note.com/test_creator/n/n0123456789ab","https://note.com:444/test_creator/n/n0123456789ab","https://note.com/test_creator/n/n0123456789ab?x=1","https://note.com/test_creator/n/n0123456789ab#x","https://note.com/test_creator/n/n0123456789ab/","https://note.com/test_creator","javascript:alert(1)","https://note.com/other_creator/n/n0123456789ab"])assert.equal(cardSaleOffer({...approved,articleUrl}),null);
  assert.equal(CARD_SET.length,27);assert.equal(new Set(CARD_SET.map(c=>c.id)).size,27);assert.equal(new Set(CARD_SET.map(c=>c.name)).size,27);
  assert.deepEqual(CARD_SET.map(c=>c.number),Array.from({length:27},(_,i)=>(i<24?"M-":"R-")+String(i+1).padStart(2,"0")));
  const normal=CARD_SET.filter(c=>!c.rare),rare=CARD_SET.filter(c=>c.rare),ids=new Set(CARD_SET.map(c=>c.id)),normalIds=new Set(normal.map(c=>c.id));
