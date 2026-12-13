@@ -1320,21 +1320,26 @@ function coopCheck(mission,selection){
  if(!selection.every(id=>mission.pool.includes(id)))return {ready:false,correct:[]};
  return {ready:true,correct:mission.jobs.map((job,i)=>job.ids.includes(selection[i]))};
 }
-function cardCollection(raw){
- const empty=new Set();
+// Keep invalid or unreadable records distinct from an empty adventure; never write from card play.
+function readCardCollection(raw){
+ const empty=status=>({status,found:new Set()});
+ if(raw===null)return empty("missing");
+ if(typeof raw!=="string")return empty("invalid");
+ if(raw.length>262144)return empty("oversize");
  try{
-  if(typeof raw!=="string"||raw.length>262144)return empty;
   const v=JSON.parse(raw);
-  if(!v||typeof v!=="object"||!Array.isArray(v.collected)||(Object.prototype.hasOwnProperty.call(v,"version")&&v.version!==1))return empty;
+  if(v&&typeof v==="object"&&Object.prototype.hasOwnProperty.call(v,"version")&&v.version!==1)return empty("unsupported");
+  if(!v||typeof v!=="object"||!Array.isArray(v.collected))return empty("invalid");
   const found=new Set(CARD_SET.filter(c=>!c.rare&&v.collected.includes(c.id)).map(c=>c.id));
   const regular=CARD_SET.filter(c=>!c.rare);
   for(const c of CARD_SET.filter(c=>c.rare)){
    const allowed=found.has(c.friend)&&regular.filter(t=>t.chapter<c.chapter||c.complete&&t.chapter===c.chapter).every(t=>found.has(t.id));
    if(allowed&&Array.isArray(v.rareOpened)&&v.rareOpened.includes(c.id)&&Array.isArray(v.rareFound)&&v.rareFound.includes(c.id))found.add(c.id);
   }
-  return found;
- }catch{return empty}
+  return {status:"ok",found};
+ }catch{return empty("invalid")}
 }
+function cardCollection(raw){return readCardCollection(raw).found}
 function drawCards(items,count,random=Math.random){
  const shuffled=items.slice();
  for(let i=shuffled.length-1;i>0;i--){
@@ -1386,11 +1391,11 @@ function nextMissionStep(m,record,readEvidence){
  if(!record.note.trim())return {kind:"explain"};
  return {kind:"finish"};
 }
-if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,JOURNEYS,CARD_SET,CARD_TASKS,cardCollection,cardRound,drawCards,CARD_COOP,coopCheck,THEMED_SAMPLES,LESSON_PLANS,ATLAS_MODERN,lessonThemes,atlasTools,atlasPages,PART_HOTSPOTS,PART_ART_REVISIONS,QUESTS,MYSTERIES,STORIES,CHAMBERS,chamberReady,chamberRoute,finaleRoute,mysteryQuestions,normalize,createStore,KEY,SOURCES,FIELDS,nextMissionStep};return}
+if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,JOURNEYS,CARD_SET,CARD_TASKS,cardCollection,readCardCollection,cardRound,drawCards,CARD_COOP,coopCheck,THEMED_SAMPLES,LESSON_PLANS,ATLAS_MODERN,lessonThemes,atlasTools,atlasPages,PART_HOTSPOTS,PART_ART_REVISIONS,QUESTS,MYSTERIES,STORIES,CHAMBERS,chamberReady,chamberRoute,finaleRoute,mysteryQuestions,normalize,createStore,KEY,SOURCES,FIELDS,nextMissionStep};return}
 let storage;try{storage=window.sessionStorage}catch{}
 const store=createStore(storage), root=document.getElementById("missions-app"), storageStatus=document.getElementById("mission-storage");
 const query=new URLSearchParams(location.search);
-const WORKSHOP_RELEASE="1.0.0-rc.127";
+const WORKSHOP_RELEASE="1.0.0-rc.128";
 const mode=["parts","research","teacher","mystery","stories","showcase","chambers","afterstory","sample","lessonpack","atlas","journeys","classroom","offline","cardplay","cardguide"].includes(query.get("mode"))?query.get("mode"):"mission";
 const course=["first-tools","grade3-life-tools","tool-research"].includes(query.get("course"))?query.get("course"):"";
 const n=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
@@ -1876,8 +1881,16 @@ function renderCardPlay(){
  }
  root.append(nav);
  if(kind==="collection"){
-  let found=new Set();try{found=cardCollection(localStorage.getItem("tsukumogami:v1"))}catch{}
-  const panel=section("記憶コレクション"),count=n("p",found.size+" / 27 体 発見","m-count");count.id="cardplay-count";const progress=n("progress");progress.max=27;progress.value=found.size;progress.setAttribute("aria-label","発見した妖怪の数");panel.append(count,progress,n("p","M-01〜M-24は通常妖怪、R-25〜R-27は特別レア。紙のカードにある番号と合わせて探してみよう。表示はゲームの発見記録で、印刷・所持の記録ではないよ。","m-note"));
+  let record={status:"unavailable",found:new Set()};try{record=readCardCollection(localStorage.getItem("tsukumogami:v1"))}catch{}
+  const found=record.found,panel=section("記憶コレクション");
+  if(!["ok","missing"].includes(record.status)){
+   const count=n("p","発見数を確認できません","m-count");count.id="cardplay-count";
+   const messages={unavailable:"端末の保存機能にアクセスできません。",oversize:"大きすぎる記録のため、読み込めません。",unsupported:"この版では読み取れない記録があります。",invalid:"以前の記録を読み取れませんでした。"};
+   const warning=n("p",messages[record.status]+" 元の記録は変更していません。未発見と決めつけず、発見数やカードの状態は表示しません。","m-note");warning.id="cardplay-record-warning";warning.setAttribute("role","status");
+   const retry=button("記録をもう一度確認する",()=>location.reload(),"m-primary");retry.id="cardplay-record-retry";
+   panel.append(count,warning,retry,n("p","ほかのカード遊びはそのまま使えます。探検隊の設定から元の記録の保存方法を確認できます。","m-note"),link("探検隊へ","./index.html"));root.append(panel);return
+  }
+  const count=n("p",found.size+" / 27 体 発見","m-count");count.id="cardplay-count";const progress=n("progress");progress.max=27;progress.value=found.size;progress.setAttribute("aria-label","発見した妖怪の数");panel.append(count,progress,n("p","M-01〜M-24は通常妖怪、R-25〜R-27は特別レア。紙のカードにある番号と合わせて探してみよう。表示はゲームの発見記録で、印刷・所持の記録ではないよ。","m-note"));
   for(const [id,title] of [[1,CHAPTERS[0]],[2,CHAPTERS[1]],[3,CHAPTERS[2]],[4,CHAPTERS[3]],[0,"特別レア"]]){
    const items=CARD_SET.filter(c=>id===0?c.rare:!c.rare&&c.chapter===id),grid=n("div",undefined,"m-cardplay-grid");panel.append(n("h3",title+"　"+items.filter(c=>found.has(c.id)).length+" / "+items.length));
    for(const c of items){const seen=found.has(c.id),tile=n("article",undefined,"m-cardplay-tile");tile.dataset.cardNumber=c.number;tile.dataset.found=String(seen);
