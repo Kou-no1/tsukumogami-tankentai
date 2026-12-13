@@ -1289,6 +1289,37 @@ const CARD_TASKS=Object.freeze([
     ]
   }
 ]);
+// rc.125: fictional work scenarios, not a claim that every tool coexisted.
+const CARD_COOP=Object.freeze([
+ {id:"clothes",title:"服をきれいに整えよう",story:"よごれた服を洗い、ほつれを直して、しわをのばしたい。",pool:["wash","iron","sewing","slate","basket"],jobs:[
+  {label:"よごれを落とす",ids:["wash"],hint:"水とギザギザの板を使う。"},
+  {label:"ほつれをぬう",ids:["sewing"],hint:"針で布をぬう。"},
+  {label:"しわをのばす",ids:["iron"],hint:"熱した平らな底を使う。"}]},
+ {id:"rice",title:"お米の仕事をつなごう",story:"とった稲の穂からもみを取り、軽いくずを分けよう。精米した米は別に用意して、ごはんを炊くよ。",pool:["senba","thresh","tomi","kama","mill","hoe"],jobs:[
+  {label:"穂からもみを取る",ids:["senba","thresh"],hint:"歯を使って穂からもみを取る。"},
+  {label:"軽いくずを分ける",ids:["tomi"],hint:"風の力を使う。"},
+  {label:"用意した米を炊く",ids:["kama"],hint:"釜を火にかける。"}]},
+ {id:"school",title:"学校の学びを支えよう",story:"学用品を運んで、書いて消せる板で練習し、玉を動かして計算したい。",pool:["randoseru","slate","abacus","kendama","brush"],jobs:[
+  {label:"学用品を背負う",ids:["randoseru"],hint:"肩ひもがあるかばん。"},
+  {label:"板に書いて消す",ids:["slate"],hint:"石筆で書く板。"},
+  {label:"玉を動かして計算する",ids:["abacus"],hint:"棒に通した玉が並ぶ。"}]},
+ {id:"farm",title:"畑の仕事を助けよう",story:"畑の土を掘り起こし、収穫した荷物を背負って家へ運びたい。",pool:["hoe","basket","tomi","mill","wash"],jobs:[
+  {label:"土を掘り起こす",ids:["hoe"],hint:"長い柄の先に刃がついている。"},
+  {label:"荷物を背負って運ぶ",ids:["basket"],hint:"荷物を入れるかごと肩ひも。"}]},
+ {id:"meal",title:"家族の食事を用意しよう",story:"米を炊いて、食べ物を冷やしておき、みんなで食卓を囲もう。",pool:["kama","icebox","chabudai","hibachi","iron"],jobs:[
+  {label:"米を炊く",ids:["kama"],hint:"火で釜を温める。"},
+  {label:"氷で食べ物を冷やす",ids:["icebox"],hint:"電気ではなく氷の冷たさを使う。"},
+  {label:"座って囲む食卓",ids:["chabudai"],hint:"床に座って使う低い台。"}]},
+ {id:"sound",title:"声と音を届けよう",story:"離れた人と話し、放送の音声を聞き、記録された音を再生したい。",pool:["phone","radio","gramophone","tv","abacus"],jobs:[
+  {label:"離れた人と会話する",ids:["phone"],hint:"受話器で話す。"},
+  {label:"放送の音声を聞く",ids:["radio"],hint:"音声の放送を受信する。"},
+  {label:"レコードの音を再生する",ids:["gramophone"],hint:"みぞを針でたどる。"}]}
+]);
+function coopCheck(mission,selection){
+ if(!mission||!Array.isArray(selection)||selection.length!==mission.jobs.length||new Set(selection).size!==selection.length)return {ready:false,correct:[]};
+ if(!selection.every(id=>mission.pool.includes(id)))return {ready:false,correct:[]};
+ return {ready:true,correct:mission.jobs.map((job,i)=>job.ids.includes(selection[i]))};
+}
 function cardCollection(raw){
  const empty=new Set();
  try{
@@ -1355,11 +1386,11 @@ function nextMissionStep(m,record,readEvidence){
  if(!record.note.trim())return {kind:"explain"};
  return {kind:"finish"};
 }
-if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,JOURNEYS,CARD_SET,CARD_TASKS,cardCollection,cardRound,drawCards,THEMED_SAMPLES,LESSON_PLANS,ATLAS_MODERN,lessonThemes,atlasTools,atlasPages,PART_HOTSPOTS,PART_ART_REVISIONS,QUESTS,MYSTERIES,STORIES,CHAMBERS,chamberReady,chamberRoute,finaleRoute,mysteryQuestions,normalize,createStore,KEY,SOURCES,FIELDS,nextMissionStep};return}
+if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,JOURNEYS,CARD_SET,CARD_TASKS,cardCollection,cardRound,drawCards,CARD_COOP,coopCheck,THEMED_SAMPLES,LESSON_PLANS,ATLAS_MODERN,lessonThemes,atlasTools,atlasPages,PART_HOTSPOTS,PART_ART_REVISIONS,QUESTS,MYSTERIES,STORIES,CHAMBERS,chamberReady,chamberRoute,finaleRoute,mysteryQuestions,normalize,createStore,KEY,SOURCES,FIELDS,nextMissionStep};return}
 let storage;try{storage=window.sessionStorage}catch{}
 const store=createStore(storage), root=document.getElementById("missions-app"), storageStatus=document.getElementById("mission-storage");
 const query=new URLSearchParams(location.search);
-const WORKSHOP_RELEASE="1.0.0-rc.124";
+const WORKSHOP_RELEASE="1.0.0-rc.125";
 const mode=["parts","research","teacher","mystery","stories","showcase","chambers","afterstory","sample","lessonpack","atlas","journeys","classroom","offline","cardplay"].includes(query.get("mode"))?query.get("mode"):"mission";
 const course=["first-tools","grade3-life-tools","tool-research"].includes(query.get("course"))?query.get("course"):"";
 const n=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
@@ -1670,7 +1701,7 @@ function renderAtlas(){
  const pack=n("div",undefined,"m-teacher-pack m-product-pack");pages.forEach((items,i)=>{const sheet=previewSheet("昔と今の道具｜比較プレート","m-atlas-sheet",i,pages.length);sheet.append(n("p","今の道具は一例。昔の道具も今なお使われることがあります。絵は学習用イラスト。","m-atlas-disclaimer"));for(const t of items)sheet.append(atlasCard(t));pack.append(sheet)});root.append(pack);
 }
 function cardPlayUrl(activity,group){
- const q=new URLSearchParams({mode:"cardplay"});if(["collection","quiz","team","duel"].includes(activity))q.set("play",activity);
+ const q=new URLSearchParams({mode:"cardplay"});if(["collection","quiz","team","duel","coop"].includes(activity))q.set("play",activity);
  if(group==="shuffle"||Number.isInteger(group)&&group>0)q.set("round",String(group));if(course)q.set("course",course);
  return "./missions.html?"+q.toString();
 }
@@ -1720,11 +1751,65 @@ function renderCardDuel(){
  }
  draw();
 }
+function renderCardCoop(){
+ const panel=section("みんなで協力ミッション");
+ panel.append(n("p","2〜4人でも、ひとりでも遊べるよ。仕事を分担して、どの道具が役立つか話し合おう。紙の妖怪カードがあれば同じ番号のカードを机に並べてね。"),n("p","この遊びでは道具の名前と絵を使います。場面は学習用の創作で、同じ時代・地域にすべての道具があったという意味ではありません。実物で火・刃・機械を使う活動ではありません。","m-note"));
+ const task=n("div",undefined,"m-cardplay-task");panel.append(task);root.append(panel);
+ let index=0,active=0,selected=[],hinted=[],checked=null,phase="setup";
+ function init(){
+  const m=CARD_COOP[index];active=0;selected=m.jobs.map(()=>null);hinted=m.jobs.map(()=>false);checked=null;phase="select";draw("heading");
+ }
+ function draw(focus){
+  task.replaceChildren();
+  const m=CARD_COOP[index];
+  const title=n("h3",phase==="setup"?"6つのくらしを助けよう":phase==="done"?"✓ 6つの協力ミッションを達成！":(index+1)+" / "+CARD_COOP.length+"　"+m.title);title.id="cardcoop-stage";title.tabIndex=-1;task.append(title);
+  const progress=n("progress");progress.max=CARD_COOP.length;progress.value=phase==="done"?CARD_COOP.length:index+(phase==="solved"?1:0);progress.setAttribute("aria-label","解決したミッション数");task.append(progress);
+  if(phase==="setup"){
+   task.append(n("p","仕事ごとに道具を1枚選び、どうして役立つかを仲間に説明しよう。間違えても何度でも選び直せるよ。"));
+   const start=button("協力ミッションを始める",()=>{if(phase!=="setup")return;index=0;init()},"m-primary");start.id="cardcoop-start";task.append(start);
+  }else if(phase==="done"){
+   task.append(n("p","道具の形や働きについて、みんなで説明できたかな？","m-note"));
+   const again=button("もう一度遊ぶ",()=>{if(phase!=="done")return;index=0;phase="setup";draw("heading")},"m-primary");again.id="cardcoop-again";task.append(again,link("記憶コレクションへ",cardPlayUrl("collection")));
+  }else{
+   task.append(n("p",m.story,"m-cardplay-prompt"));
+   const roles=n("div",undefined,"m-cardcoop-roles");roles.setAttribute("role","group");roles.setAttribute("aria-label","担当する仕事");
+   m.jobs.forEach((job,i)=>{
+    const chosen=CARD_SET.find(c=>c.id===selected[i]),b=button("",()=>{if(phase!=="select")return;active=i;draw("role")},"m-cardcoop-role");
+    b.dataset.cardcoopRole=String(i);b.setAttribute("aria-pressed",String(i===active));b.disabled=phase==="solved";
+    b.append(n("strong",(i+1)+"．"+job.label),n("span",chosen?chosen.number+" "+chosen.tool:"道具を選ぶ"),n("small",checked?checked[i]?"✓ 仕事に合っている":"もう一度考えよう":i===active&&phase==="select"?"選択中":""));
+    roles.append(b)
+   });task.append(roles);
+   if(phase==="solved"){
+    const result=n("div",undefined,"m-cardplay-answer");result.id="cardcoop-result";result.append(n("h4","✓ みんなで解決！"),n("p","選んだ道具がどんな働きをするか、順番に説明しよう。"));
+    m.jobs.forEach((job,i)=>{const card=CARD_SET.find(c=>c.id===selected[i]);result.append(n("p",job.label+"： "+card.tool+" — "+card.clue))});task.append(result);
+    const next=button(index===CARD_COOP.length-1?"振り返りへ":"次のミッションへ →",()=>{if(phase!=="solved")return;if(index===CARD_COOP.length-1){phase="done";draw("heading")}else{index++;init()}},"m-primary");next.id="cardcoop-next";task.append(next);
+   }else{
+    task.append(n("p","選択中の仕事： "+m.jobs[active].label,"m-count"));
+    const choices=n("div",undefined,"m-cardcoop-choices");choices.setAttribute("role","group");choices.setAttribute("aria-label","道具カード");
+    for(const id of m.pool){
+     const c=CARD_SET.find(x=>x.id===id),owner=selected.indexOf(id),b=button("",()=>{if(phase!=="select")return;if(selected.includes(id)&&selected[active]!==id)return;selected[active]=selected[active]===id?null:id;checked=null;draw("card:"+id)},"m-cardcoop-choice");
+     b.dataset.cardcoopChoice=id;b.setAttribute("aria-pressed",String(owner===active));b.disabled=owner!==-1&&owner!==active;
+     const img=n("img");img.src="./assets/tool-"+id+".webp";img.alt="";img.decoding="async";img.addEventListener("error",()=>{img.hidden=true},{once:true});
+     b.append(img,n("small",c.number),n("strong",c.tool),n("span",owner===active?"✓ 選択済み":owner!==-1?"仕事 "+(owner+1)+" で使用中":""));choices.append(b);
+    }task.append(choices);
+    const hint=button(hinted[active]?"ヒントをとじる":"ヒントを見る",()=>{if(phase!=="select")return;hinted[active]=!hinted[active];draw("hint")});hint.id="cardcoop-hint";hint.setAttribute("aria-expanded",String(hinted[active]));task.append(hint);
+    if(hinted[active]){const h=n("p",m.jobs[active].hint,"m-note");h.id="cardcoop-hint-text";task.append(h)}
+    const status=n("p",checked?"もう一度考えよう。仕事に合ったカードに選び直してね。":"道具を選んだ仕事 "+selected.filter(Boolean).length+" / "+m.jobs.length,"m-note");status.id="cardcoop-status";status.setAttribute("role","status");task.append(status);
+    const check=button("みんなで答え合わせ",()=>{if(phase!=="select")return;const result=coopCheck(m,selected);if(!result.ready)return;checked=result.correct;if(checked.every(Boolean))phase="solved";draw("heading")},"m-primary");check.id="cardcoop-check";check.disabled=selected.some(id=>!id);task.append(check);
+   }
+  }
+  if(focus){
+   const target=focus==="role"?task.querySelector('[data-cardcoop-role="'+active+'"]'):focus==="hint"?task.querySelector("#cardcoop-hint"):focus.startsWith("card:")?task.querySelector('[data-cardcoop-choice="'+focus.slice(5)+'"]'):title;
+   (target||title).focus();
+  }
+ }
+ draw();
+}
 function renderCardPlay(){
  root.append(n("h1","妖怪カードで遊ぼう"),n("p","集めた妖怪の記憶を見直したり、道具のなぞや仕事のミッションに挑戦したりしよう。印刷カードがあれば一緒に使えます。カードを持っていなくても、無料で遊べるよ。"));
  const nav=n("nav",undefined,"m-cardplay-nav");nav.setAttribute("aria-label","遊び方");
- const kind=["collection","quiz","team","duel"].includes(query.get("play"))?query.get("play"):"collection";
- for(const [id,label,detail] of [["collection","記憶コレクション","27体の発見番号"],["quiz","くらしの記憶クイズ","1〜5問ずつ交代"],["team","仲間の力でミッション","道具を選んで説明"],["duel","ふたりで妖怪対戦","交互に5問ずつ"]]){
+ const kind=["collection","quiz","team","duel","coop"].includes(query.get("play"))?query.get("play"):"collection";
+ for(const [id,label,detail] of [["collection","記憶コレクション","27体の発見番号"],["quiz","くらしの記憶クイズ","1〜5問ずつ交代"],["team","仲間の力でミッション","道具を選んで説明"],["duel","ふたりで妖怪対戦","交互に5問ずつ"],["coop","みんなで協力ミッション","仕事ごとにカードを選ぶ"]]){
   const a=link("",cardPlayUrl(id),"m-card");a.dataset.cardplay=id;if(kind===id)a.setAttribute("aria-current","page");a.append(n("strong",label),n("small",detail));nav.append(a)
  }
  root.append(nav);
@@ -1743,6 +1828,7 @@ function renderCardPlay(){
   panel.append(link("冒険へ出る","./index.html","m-primary"),n("p","レア妖怪は隠し通路で出会えるよ。未発見の名前と姿は表示しません。","m-note"));root.append(panel);return
  }
  if(kind==="duel"){renderCardDuel();return}
+ if(kind==="coop"){renderCardCoop();return}
  const round=cardRound(kind,query.get("round")),quiz=kind==="quiz",panel=section(quiz?"くらしの記憶クイズ":"仲間の力でミッション"),picker=n("div",undefined,"m-cardplay-rounds");
  for(let j=1;j<=round.total;j++){const a=link("セット "+j,cardPlayUrl(kind,j));a.dataset.cardplaySet=String(j);if(round.group===j)a.setAttribute("aria-current","page");picker.append(a)}
  const randomLink=link("おまかせ5問",cardPlayUrl(kind,"shuffle"));randomLink.dataset.cardplaySet="shuffle";if(round.group==="shuffle")randomLink.setAttribute("aria-current","page");picker.append(randomLink);
