@@ -245,6 +245,43 @@ const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"htt
  await extra.locator("#cardcoop-again").click();assert.equal(await extra.locator("[data-cardcoop-choice]").count(),0);
  assert.deepEqual(await snapshot(),cardBefore);
  await extra.goto(base+"missions.html?mode=cardplay");
+ // rc.126: projected teacher-led lesson, explicit reveal, navigation and records unchanged.
+ await extra.locator("[data-cardplay='classroom']").press("Enter");
+ assert.equal(await extra.locator("[data-cardclass-scene]").count(),6);
+ assert.equal(await extra.locator("#cardclass-answer").count(),0);
+ assert.equal(await extra.locator("#cardclass-candidates").count(),0);
+ assert.ok(await extra.locator("#cardclass-prev").isDisabled());
+ await extra.locator("#cardclass-project").press("Enter");assert.ok(await extra.locator("body").evaluate(b=>b.classList.contains("m-cardclass-project")));
+ assert.equal(await extra.locator("#cardclass-project").getAttribute("aria-pressed"),"true");
+ assert.ok(!(await extra.locator(".m-cardplay-nav").isVisible()));
+ assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ await extra.locator("#cardclass-project").click();assert.ok(await extra.locator(".m-cardplay-nav").isVisible());
+ for(let i=0;i<CARD_COOP.length;i++){
+  const m=CARD_COOP[i];await extra.locator("[data-cardclass-scene='"+m.id+"']").click();
+  assert.ok((await extra.locator("#cardclass-stage").textContent()).includes(m.title));
+  assert.equal(await extra.locator("[data-cardclass-phase='think']").getAttribute("aria-current"),"step");
+  assert.equal(await extra.locator("[data-cardclass-job]").count(),m.jobs.length);
+  assert.equal(await extra.locator("#cardclass-answer").count(),0);
+  assert.equal(await extra.locator("#cardclass-candidates").count(),0);
+  await extra.locator("#cardclass-cards").press("Enter");assert.equal(await extra.locator("[data-cardclass-candidate]").count(),m.pool.length);
+  assert.deepEqual(await extra.locator("[data-cardclass-candidate]").evaluateAll(es=>es.map(e=>e.dataset.cardclassCandidate)),m.pool);
+  assert.equal(await extra.locator("#cardclass-answer").count(),0);
+  await extra.locator("#cardclass-cards").click();assert.equal(await extra.locator("#cardclass-candidates").count(),0);
+  await extra.locator("#cardclass-advance").click();assert.equal(await extra.locator("[data-cardclass-phase='share']").getAttribute("aria-current"),"step");
+  assert.equal(await extra.locator("#cardclass-answer").count(),0);
+  await extra.locator("#cardclass-advance").click();assert.equal(await extra.locator("[data-cardclass-phase='answer']").getAttribute("aria-current"),"step");
+  assert.equal(await extra.locator("[data-cardclass-answer-job]").count(),m.jobs.length);
+  for(let j=0;j<m.jobs.length;j++)for(const id of m.jobs[j].ids)assert.ok((await extra.locator("[data-cardclass-answer-job='"+j+"']").textContent()).includes(CARD_SET.find(c=>c.id===id).tool));
+  assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await extra.locator("#cardclass-rethink").click();assert.equal(await extra.locator("#cardclass-answer").count(),0);assert.equal(await extra.locator("[data-cardclass-phase='think']").getAttribute("aria-current"),"step");
+ }
+ assert.ok(await extra.locator("#cardclass-next").isDisabled());await extra.locator("#cardclass-prev").click();
+ assert.equal(await extra.locator("[data-cardclass-scene='meal']").getAttribute("aria-pressed"),"true");await extra.locator("#cardclass-next").click();
+ assert.equal(await extra.locator("[data-cardclass-scene='sound']").getAttribute("aria-pressed"),"true");
+ await extra.goto(base+"missions.html?mode=classroom");await extra.getByRole("link",{name:"妖怪カードで授業をする"}).click();assert.equal(await extra.locator("[data-cardclass-scene]").count(),6);
+ await extra.goto(base+"missions.html?mode=teacher");await extra.getByRole("link",{name:"妖怪カードで授業をする"}).click();assert.equal(await extra.locator("[data-cardclass-scene]").count(),6);
+ assert.deepEqual(await snapshot(),cardBefore);
+ await extra.goto(base+"missions.html?mode=cardplay");
  const fullCardRaw=JSON.stringify({collected:TOOLS.map(t=>t.id),rareOpened:["kasa","tsurube","bell"],rareFound:["kasa","tsurube","bell"]});
  await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),fullCardRaw);await extra.reload();assert.equal(await extra.locator("[data-card-number][data-found=true]").count(),27);assert.match(await extra.locator("#cardplay-count").textContent(),/27 \/ 27/);assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),fullCardRaw);
  await isolated.close();
