@@ -1,6 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs/promises"),path=require("node:path"),http=require("node:http"),playwright=require("playwright");
-const {MISSIONS,TOOLS,JOURNEYS,CARD_SET,CARD_TASKS,cardCollection,cardRound,THEMED_SAMPLES,LESSON_PLANS,ATLAS_MODERN,lessonThemes,atlasTools,atlasPages,CHAMBERS,chamberReady,chamberRoute,finaleRoute,KEY}=require("../missions.js");
+const {MISSIONS,TOOLS,JOURNEYS,CARD_SET,CARD_TASKS,cardCollection,cardRound,drawCards,THEMED_SAMPLES,LESSON_PLANS,ATLAS_MODERN,lessonThemes,atlasTools,atlasPages,CHAMBERS,chamberReady,chamberRoute,finaleRoute,KEY}=require("../missions.js");
 const root=path.resolve(__dirname,".."),prefix="/tsukumogami-tankentai/",engine=process.argv[2]||"chromium";
 const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".css":"text/css",".json":"application/json",".webmanifest":"application/manifest+json",".webp":"image/webp",".svg":"image/svg+xml",".png":"image/png"};
 const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"http://localhost");if(!u.pathname.startsWith(prefix)){res.writeHead(404).end();return}const file=path.resolve(root,decodeURIComponent(u.pathname.slice(prefix.length))||"index.html");if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}const body=await fs.readFile(file);res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream"}).end(body)}catch{if(!res.headersSent)res.writeHead(404);res.end()}});
@@ -180,6 +180,33 @@ const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"htt
  await extra.locator("#cardplay-reshuffle").click();assert.match(await extra.locator("#cardplay-stage").textContent(),/1 \/ 5/);assert.equal(await extra.locator("#cardplay-answer").count(),0);
  await extra.goto(base+"missions.html?mode=cardplay&play=team&round=shuffle");assert.match(await extra.locator("#cardplay-stage").textContent(),/1 \/ 5/);const teamPrompt=await extra.locator(".m-cardplay-prompt").textContent();assert.ok(CARD_TASKS.some(c=>c.title===teamPrompt));
  await extra.goto(base+"missions.html?mode=cardplay&play=quiz&round=6");assert.match(await extra.locator("#cardplay-stage").textContent(),/1 \/ 2/);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await extra.goto(base+"missions.html?mode=cardplay&play=__proto__&round=__proto__");assert.equal(await extra.locator("[data-card-number]").count(),27);assert.deepEqual(await snapshot(),cardBefore);
+ // rc.124: two-player duel, exactly five answers per player, no permanent scores.
+ const duelSample=drawCards(CARD_SET,10,()=>0.42);assert.equal(duelSample.length,10);assert.equal(new Set(duelSample).size,10);assert.ok(duelSample.every(c=>CARD_SET.includes(c)));
+ await extra.goto(base+"missions.html?mode=cardplay");await extra.locator("[data-cardplay='duel']").press("Enter");
+ assert.match(await extra.locator("#cardduel-stage").textContent(),/どちらから/);assert.equal(await extra.locator(".m-cardplay-prompt").count(),0);
+ for(const [first,expected] of [[1,"Bさんが今回の勝ち"],[0,"引き分け"],[0,"Aさんが今回の勝ち"]]){
+  await extra.locator("[data-cardduel-start='"+first+"']").click();
+  const prompts=[];
+  for(let j=0;j<10;j++){
+   const player=(first+j)%2;assert.match(await extra.locator("#cardduel-stage").textContent(),new RegExp((j+1)+" / 10.*"+(player===0?"Aさん":"Bさん")+"の番"));
+   assert.equal(await extra.locator("[data-cardduel-player='"+player+"']").getAttribute("data-active"),"true");
+   assert.equal(await extra.locator("#cardduel-answer").count(),0);prompts.push(await extra.locator(".m-cardplay-prompt").textContent());
+   await extra.locator("#cardduel-reveal").click();assert.ok(await extra.locator("#cardduel-answer").isVisible());
+   await extra.locator("[data-cardduel-judge='"+(expected==="引き分け"||player===first?"yes":"pass")+"']").click();assert.equal(await extra.locator("[data-cardduel-judge]").count(),0);
+   await extra.locator("#cardduel-next").click();
+  }
+  assert.equal(new Set(prompts).size,10);assert.ok(prompts.every(q=>CARD_SET.some(c=>c.clue===q)));
+  assert.ok((await extra.locator("#cardduel-result").textContent()).includes(expected));
+  for(let player=0;player<2;player++){
+   const score=extra.locator("[data-cardduel-player='"+player+"']");assert.match(await score.textContent(),/答え合わせ 5 \/ 5 問/);
+   assert.equal(await score.locator("span").textContent(),(expected==="引き分け"||player===first?"5":"0")+" / 5 点");
+  }
+  assert.equal(await extra.locator("#cardduel-answer").count(),0);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await extra.locator("#cardduel-again").click();assert.equal(await extra.locator("[data-cardduel-player]").count(),0);
+ }
+ assert.deepEqual(await snapshot(),cardBefore);
+ await extra.goto(base+"missions.html?mode=cardplay&play=duel&round=__proto__");assert.match(await extra.locator("#cardduel-stage").textContent(),/どちらから/);
+ await extra.goto(base+"missions.html?mode=cardplay");
  const fullCardRaw=JSON.stringify({collected:TOOLS.map(t=>t.id),rareOpened:["kasa","tsurube","bell"],rareFound:["kasa","tsurube","bell"]});
  await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),fullCardRaw);await extra.reload();assert.equal(await extra.locator("[data-card-number][data-found=true]").count(),27);assert.match(await extra.locator("#cardplay-count").textContent(),/27 \/ 27/);assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),fullCardRaw);
  await isolated.close();
