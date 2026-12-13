@@ -1395,7 +1395,7 @@ if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,J
 let storage;try{storage=window.sessionStorage}catch{}
 const store=createStore(storage), root=document.getElementById("missions-app"), storageStatus=document.getElementById("mission-storage");
 const query=new URLSearchParams(location.search);
-const WORKSHOP_RELEASE="1.0.0-rc.129";
+const WORKSHOP_RELEASE="1.0.0-rc.130";
 const mode=["parts","research","teacher","mystery","stories","showcase","chambers","afterstory","sample","lessonpack","atlas","journeys","classroom","offline","cardplay","cardguide"].includes(query.get("mode"))?query.get("mode"):"mission";
 const course=["first-tools","grade3-life-tools","tool-research"].includes(query.get("course"))?query.get("course"):"";
 const n=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
@@ -2129,7 +2129,7 @@ function renderCardGuide(){
  const info=section("カード教材について","m-panel m-cardguide");
  const status=n("p","カード教材は販売準備段階です。この画面から購入・ダウンロードはできません。","m-cardguide-status");status.id="cardguide-status";info.append(status);
  const facts=n("div",undefined,"m-cardguide-facts");
- for(const [label,value] of [["通常妖怪","24種"],["特別レア","3種"],["カードの仕上がり予定","63 × 88 mm"]]){
+ for(const [label,value] of [["通常妖怪","24種"],["特別レア","3種"],["カードの公称仕上がり","63 × 88 mm"]]){
   const item=n("div",undefined,"m-cardguide-fact");item.append(n("small",label),n("strong",value));facts.append(item)
  }info.append(facts,n("p","カード番号 M-01〜M-24・R-25〜R-27 は、無料アプリの記憶コレクションと対応しています。発見記録はカードの所有や購入を示すものではありません。"),n("p","妖怪の名前・物語・絵は学習用の創作です。伝承の妖怪図鑑や実物写真とは異なります。","m-note"));root.append(info);
  const prepare=section("紙カードが手元にあるとき","m-panel m-cardguide");
@@ -2139,15 +2139,25 @@ function renderCardGuide(){
  const play=section("使い方を選ぶ（無料）","m-panel m-cardguide"),grid=n("div",undefined,"m-mission-grid");
  const routes=[
   ["collection","コレクションを見直す","見つけた妖怪の番号を紙のカードと照合。","wash",null],
-  ["quiz","親子で5分の道具当て","ヒントを読んで道具を答え、カード番号で答え合わせ。","kama","shuffle"],
+  ["quiz","くらしの記憶クイズ","全27問・おまかせ5問・復習。手がかりから道具を当てる。","kama","shuffle"],
   ["duel","ふたりで対戦","交互に5問ずつ答える。時間制限なし。","abacus",null],
-  ["team","仕事を説明する","選んだ道具がなぜ役立つのか話す。","basket",null],
-  ["coop","グループで協力する","6場面17の仕事に適した道具を選ぶ。","senba",null],
-  ["classroom","学級でカード授業","先生が投影し、予想・発表・答え合わせを進める。","radio",null]
+  ["team","仲間の力でミッション","15題の仕事。道具を選んで理由を説明する。","basket",null],
+  ["coop","みんなで協力ミッション","6場面17の仕事に適した道具を分担して選ぶ。","senba",null],
+  ["classroom","先生のカード授業","先生が投影し、予想・理由発表・答え合わせを進める。","radio",null]
  ];
  for(const [id,title,desc,tool,group] of routes){
   const card=link("",cardPlayUrl(id,group),"m-card");card.dataset.cardguideActivity=id;card.append(picture(byTool.get(tool)),n("strong",title),n("small",desc));grid.append(card)
  }play.append(grid);root.append(play);
+ const faq=section("教材を選ぶ前に・よくある質問","m-panel m-cardguide");faq.id="cardguide-faq";
+ const questions=[
+  ["紙カードを買わないと遊べませんか？","いいえ。6つのカード活動は無料で、紙カードがなくても遊べます。紙教材は手に取って並べたり、友達に見せたりするための別教材です。"],
+  ["届く教材は何ですか？","販売候補はA4全6ページのPDFです。説明書1ページ、固定の27枚のカード面3ページ、任意の共通裏面1ページ、収集チェック表1ページです。印刷されたカードの郵送品ではありません。"],
+  ["裏面は自動両面印刷できますか？","自動両面印刷用ではありません。裏面が必要なら別に印刷し、切った表面と貼り合わせます。試し刷りで寸法を確認してください。"],
+  ["購入で妖怪が解放されますか？","いいえ。紙のカードの所有・購入とゲームの発見記録は別です。課金による解放や購入認証はありません。"],
+  ["学級で配ることはできますか？","担当学級内での活用を想定していますが、最終的な複製・配布の範囲は正式な販売時の利用条件を確認してください。校内共有や再配布を自由に認めるものではありません。"]
+ ];
+ for(const [q,a] of questions){const d=n("details",undefined,"m-note");d.append(n("summary",q),n("p",a));faq.append(d)}
+ root.append(faq);
  const support=section("授業と家庭の準備","m-panel m-cardguide");
  support.append(n("p","学級では1グループで相談し、役割を分担して説明する活動がおすすめです。家庭では気になった道具を1つ調べるだけでも十分です。紙カード・端末の数や児童の収集数で学習を制限しません。"),link("無料の授業実践パック見本",previewLink("lessonpack"),"m-primary"),link("無料の昔と今の比較図鑑",previewLink("atlas")),link("授業前のオフライン準備",url("offline")),link("先生・保護者向け教材へ",url("teacher")),n("p","氏名・購入情報・学習記録は送信しません。販売価格・販売先・利用条件は正式な案内が確認できてから別途掲載します。","m-note"));root.append(support);
 }
