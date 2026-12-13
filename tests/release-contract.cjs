@@ -22,6 +22,43 @@ function readCoreContract(root=rootDefault){
  assert(revisions&&Object.keys(revisions).length===core.length&&core.every(p=>/^[0-9a-f]{40}$/.test(revisions[p]||"")),"missing core revision table");
  return {release,core,publicFiles,revisions};
 }
+// App-side card data contract. This does not validate a separately sold PDF.
+function validateCardContract(data,assetSet){
+ const {TOOLS,CARD_SET,CARD_TASKS,CARD_COOP,readCardCollection,cardRound,drawCards,coopCheck}=data;
+ assert.equal(CARD_SET.length,27);assert.equal(new Set(CARD_SET.map(c=>c.id)).size,27);assert.equal(new Set(CARD_SET.map(c=>c.name)).size,27);
+ assert.deepEqual(CARD_SET.map(c=>c.number),Array.from({length:27},(_,i)=>(i<24?"M-":"R-")+String(i+1).padStart(2,"0")));
+ const normal=CARD_SET.filter(c=>!c.rare),rare=CARD_SET.filter(c=>c.rare),ids=new Set(CARD_SET.map(c=>c.id)),normalIds=new Set(normal.map(c=>c.id));
+ assert.equal(normal.length,24);assert.equal(rare.length,3);
+ assert.deepEqual(normal.map(c=>c.id),TOOLS.map(t=>t.id));
+ for(const c of normal){const t=TOOLS.find(t=>t.id===c.id);assert.equal(c.tool,t.name);assert.equal(c.chapter,t.chapter);assert.ok(assetSet.has("assets/tool-"+c.id+".webp"))}
+ assert.deepEqual(rare.map(c=>[c.id,c.chapter,c.friend,!!c.complete]),[["kasa",1,"andon",false],["tsurube",2,"basket",false],["bell",3,"andon",true]]);
+ for(const c of rare){assert.ok(normalIds.has(c.friend));assert.ok(assetSet.has("assets/rare-yokai-"+c.id+".webp"))}
+ for(const c of CARD_SET)for(const k of ["name","tool","clue"])assert.ok(typeof c[k]==="string"&&c[k].trim(),c.id+" "+k);
+ assert.equal(CARD_TASKS.length,15);assert.deepEqual(CARD_TASKS.map(t=>t.id),Array.from({length:15},(_,i)=>"T-"+String(i+1).padStart(2,"0")));
+ for(const t of CARD_TASKS){assert.ok(t.title.trim()&&t.hint.trim());assert.ok(t.ids.length>=2&&new Set(t.ids).size===t.ids.length&&t.ids.every(id=>ids.has(id)))}
+ assert.equal(CARD_COOP.length,6);assert.equal(new Set(CARD_COOP.map(m=>m.id)).size,6);assert.equal(CARD_COOP.reduce((n,m)=>n+m.jobs.length,0),17);
+ for(const m of CARD_COOP){
+  assert.ok(m.title.trim()&&m.story.trim());assert.ok(m.jobs.length>=2&&new Set(m.pool).size===m.pool.length&&m.pool.every(id=>normalIds.has(id)));
+  for(const j of m.jobs){assert.ok(j.label.trim()&&j.hint.trim());assert.ok(j.ids.length&&new Set(j.ids).size===j.ids.length&&j.ids.every(id=>m.pool.includes(id)))}
+  const chosen=m.jobs.map(j=>j.ids[0]);assert.deepEqual(coopCheck(m,chosen),{ready:true,correct:m.jobs.map(()=>true)});
+ }
+ for(const [kind,pool] of [["quiz",CARD_SET],["team",CARD_TASKS]]){
+  const all=[];for(let group=1;group<=Math.ceil(pool.length/5);group++)all.push(...cardRound(kind,String(group)).items);
+  assert.deepEqual(all,pool);
+  for(const r of [0,0.25,0.5,0.99]){const chosen=cardRound(kind,"shuffle",()=>r).items;assert.equal(chosen.length,5);assert.equal(new Set(chosen).size,5);assert.ok(chosen.every(c=>pool.includes(c)))}
+  assert.deepEqual(cardRound(kind,"__proto__").items,pool.slice(0,5));
+ }
+ const duel=drawCards(CARD_SET,10,()=>0.25);assert.equal(duel.length,10);assert.equal(new Set(duel).size,10);
+ const allRaw=JSON.stringify({collected:[...normalIds],rareOpened:rare.map(c=>c.id),rareFound:rare.map(c=>c.id)});
+ assert.equal(readCardCollection(allRaw).found.size,27);
+ for(const [raw,status] of [[null,"missing"],["","invalid"],["{","invalid"],["null","invalid"],['{"collected":{}}',"invalid"],['{"version":2,"collected":[]}',"unsupported"],["x".repeat(262145),"oversize"]]){
+  const result=readCardCollection(raw);assert.equal(result.status,status);assert.equal(result.found.size,0);
+ }
+ assert.equal(readCardCollection('{"collected":[]}').status,"ok");
+ assert.equal(readCardCollection('{"collected":["kama","kama","fake"],"rareOpened":["bell"],"rareFound":["bell"]}').found.size,1);
+ assert.equal(readCardCollection(JSON.stringify({collected:[...normalIds],rareOpened:[],rareFound:rare.map(c=>c.id)})).found.size,24);
+ return {cards:CARD_SET.length,cardQuizzes:CARD_SET.length,cardTasks:CARD_TASKS.length,coopScenes:CARD_COOP.length,coopJobs:CARD_COOP.reduce((n,m)=>n+m.jobs.length,0)};
+}
 function validateLocalRelease(root=rootDefault){
  const contract=readCoreContract(root),{release,core,publicFiles,revisions}=contract;
  const read=p=>{assert(safePath(p),"unsafe path "+p);const file=path.join(root,p);assert(fs.statSync(file).isFile(),"not a file "+p);const data=fs.readFileSync(file);assert(data.length>0,"empty file "+p);return data};
@@ -33,7 +70,8 @@ function validateLocalRelease(root=rootDefault){
  const worker=read("sw.js").toString("utf8");assert(worker.includes("const EXPECTED_ART_COUNT="+asset.assets.length+";"),"worker artwork count differs from catalogue");assert.equal(new Set(asset.assets).size,asset.assets.length);assert.equal(Object.keys(asset.revisions).length,asset.assets.length);
  const assetSet=new Set(asset.assets);let bytes=0;
  for(const p of asset.assets){assert(/^assets\/[a-z0-9-]+\.webp$/.test(p),"artwork path "+p);const data=read(p);assert.equal(data.toString("ascii",0,4),"RIFF",p);assert.equal(data.toString("ascii",8,12),"WEBP",p);const hash=createHash("sha1").update("blob "+data.length+"\0").update(data).digest("hex");assert.equal(hash,asset.revisions[p],"artwork revision "+p);bytes+=data.length}
- const {TOOLS,MISSIONS,JOURNEYS,LESSON_PLANS,ATLAS_MODERN,PART_HOTSPOTS,PART_ART_REVISIONS,CHAMBERS}=require(path.join(root,"missions.js"));
+ const workshopData=require(path.join(root,"missions.js"));const {TOOLS,MISSIONS,JOURNEYS,LESSON_PLANS,ATLAS_MODERN,PART_HOTSPOTS,PART_ART_REVISIONS,CHAMBERS}=workshopData;
+ const cardContract=validateCardContract(workshopData,assetSet);
  const ids=new Set(TOOLS.map(t=>t.id));assert.equal(ids.size,24);assert.equal(TOOLS.length,24);assert.equal(MISSIONS.length,6);assert.equal(CHAMBERS.length,4);assert.equal(JOURNEYS.length,3);assert.equal(Object.keys(LESSON_PLANS).length,6);assert.equal(Object.keys(ATLAS_MODERN).length,23);assert.equal(Object.keys(asset.rooms).length,24);
  for(const t of TOOLS){for(const type of ["tool","room","yokai","restored"])assert(assetSet.has("assets/"+type+"-"+t.id+".webp"),"missing "+type+" for "+t.id);
   assert.equal(PART_ART_REVISIONS[t.id],asset.revisions["assets/tool-"+t.id+".webp"]);assert.equal(PART_HOTSPOTS[t.id].length,2);
@@ -44,7 +82,7 @@ function validateLocalRelease(root=rootDefault){
  const banner=JSON.parse(read("assets/banner-media.json"));assert.equal(banner.enabled,true);assert.equal(banner.creditBakedIn,true);
  for(const [p,sha] of [[banner.poster,banner.posterSha256],[banner.video,banner.videoSha256],[banner.sourceVideo,banner.sourceSha256]])assert.equal(digest("sha256",read(p)),sha,"banner hash "+p);
  const manifest=JSON.parse(read("manifest.webmanifest"));assert.equal(manifest.scope,"./");assert.equal(manifest.start_url,"./");for(const icon of manifest.icons)assert(core.includes(icon.src),"manifest icon not cached");
- return {release,offlineCore:core.length,publicFiles:Object.keys(publicFiles).length,artwork:asset.assets.length,artworkBytes:bytes,tools:ids.size,modernArt:Object.keys(ATLAS_MODERN).length,hotspots:39,missions:MISSIONS.length,journeys:JOURNEYS.length,chambers:CHAMBERS.length,localHashes:"pass",sourceUrls:"format only; content and rights not reviewed"};
+ return {release,offlineCore:core.length,publicFiles:Object.keys(publicFiles).length,artwork:asset.assets.length,artworkBytes:bytes,tools:ids.size,modernArt:Object.keys(ATLAS_MODERN).length,hotspots:39,missions:MISSIONS.length,journeys:JOURNEYS.length,chambers:CHAMBERS.length,...cardContract,localHashes:"pass",sourceUrls:"format only; content and rights not reviewed"};
 }
 // Explicit development operation, never run by the read-only CI validator.
 function refreshCoreRevisions(root=rootDefault){
@@ -53,5 +91,5 @@ function refreshCoreRevisions(root=rootDefault){
  const next=source.replace(/^const CORE_REVISIONS=Object\.freeze\(\{[^\n]*\}\);$/m,"const CORE_REVISIONS=Object.freeze("+JSON.stringify(revisions)+");");
  assert(next.includes("const CORE_REVISIONS=Object.freeze("+JSON.stringify(revisions)+");"),"revision table missing");fs.writeFileSync(file,next);return revisions;
 }
-module.exports={readCoreContract,validateLocalRelease,refreshCoreRevisions};
+module.exports={readCoreContract,validateLocalRelease,refreshCoreRevisions,validateCardContract};
 if(require.main===module){if(process.argv.includes("--refresh-core")){refreshCoreRevisions();console.log("Refreshed core revisions")}else{const result=validateLocalRelease();console.log("PASS release contract "+JSON.stringify(result));}}

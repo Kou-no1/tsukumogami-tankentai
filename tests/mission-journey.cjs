@@ -1,6 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs/promises"),path=require("node:path"),http=require("node:http"),playwright=require("playwright");
-const {MISSIONS,TOOLS,JOURNEYS,THEMED_SAMPLES,LESSON_PLANS,ATLAS_MODERN,lessonThemes,atlasTools,atlasPages,CHAMBERS,chamberReady,chamberRoute,finaleRoute,KEY}=require("../missions.js");
+const {MISSIONS,TOOLS,JOURNEYS,CARD_SET,CARD_TASKS,cardCollection,cardRound,drawCards,CARD_COOP,coopCheck,THEMED_SAMPLES,LESSON_PLANS,ATLAS_MODERN,lessonThemes,atlasTools,atlasPages,CHAMBERS,chamberReady,chamberRoute,finaleRoute,KEY}=require("../missions.js");
 const root=path.resolve(__dirname,".."),prefix="/tsukumogami-tankentai/",engine=process.argv[2]||"chromium";
 const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".css":"text/css",".json":"application/json",".webmanifest":"application/manifest+json",".webp":"image/webp",".svg":"image/svg+xml",".png":"image/png"};
 const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"http://localhost");if(!u.pathname.startsWith(prefix)){res.writeHead(404).end();return}const file=path.resolve(root,decodeURIComponent(u.pathname.slice(prefix.length))||"index.html");if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}const body=await fs.readFile(file);res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream"}).end(body)}catch{if(!res.headersSent)res.writeHead(404);res.end()}});
@@ -147,6 +147,210 @@ const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"htt
  const freshBefore=await snapshot(),guide=extra.locator("#first-guide");assert.equal(await guide.getAttribute("open"),null);assert.ok(await extra.locator(".home-guide button.primary").isVisible());
  await guide.locator("summary").press("Enter");assert.equal(await guide.locator(".first-guide-steps li:visible").count(),3);assert.equal(await guide.locator(".first-guide-steps img").count(),0);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(await snapshot(),freshBefore);
  await guide.locator("summary").click();assert.equal(await guide.getAttribute("open"),null);assert.deepEqual(await snapshot(),freshBefore);
+ // rc.121: card companion is independent of paid files and read-only for game records.
+ assert.equal(CARD_SET.length,27);assert.equal(CARD_TASKS.length,15);assert.equal(new Set(CARD_SET.map(x=>x.number)).size,27);assert.deepEqual(CARD_SET.map(c=>c.number),Array.from({length:27},(_,i)=>(i<24?"M-":"R-")+String(i+1).padStart(2,"0")));
+ assert.equal(cardCollection('{"version":2,"collected":["kama"]}').size,0);assert.equal(cardCollection('{"collected":["kama"],"rareOpened":["kasa"],"rareFound":["kasa"]}').size,1);assert.equal(cardRound("quiz","6").items.length,2);assert.equal(cardRound("quiz","999").group,1);
+ for(const [kind,pool] of [["quiz",CARD_SET],["team",CARD_TASKS]]){
+  const original=pool.slice(),first=cardRound(kind,"shuffle",()=>0),last=cardRound(kind,"shuffle",()=>0.999999);
+  assert.equal(first.group,"shuffle");assert.equal(first.total,Math.ceil(pool.length/5));assert.equal(first.items.length,5);assert.equal(new Set(first.items).size,5);
+  assert.ok(first.items.every(item=>pool.includes(item)));assert.deepEqual(last.items,pool.slice(0,5));assert.notDeepEqual(first.items,last.items);assert.deepEqual(pool,original);
+ }
+ await extra.goto(base+"missions.html?mode=cardplay");assert.equal(await extra.locator("[data-card-number]").count(),27);assert.equal(await extra.locator("[data-card-number][data-found=true]").count(),0);assert.equal(await extra.locator("[data-card-number] img").count(),0);assert.match(await extra.locator("#cardplay-count").textContent(),/0 \/ 27/);
+ const cardBefore=await snapshot();await extra.locator("[data-cardplay='quiz']").press("Enter");assert.equal(await extra.locator("#cardplay-answer").count(),0);
+ for(let j=0;j<5;j++){await extra.locator("#cardplay-reveal").click();assert.ok(await extra.locator("#cardplay-answer").isVisible());await extra.locator("[data-cardplay-judge='"+(j===0?"pass":"yes")+"']").click();assert.equal(await extra.locator("[data-cardplay-judge]").count(),0);await extra.locator("#cardplay-next").click()}
+ assert.match(await extra.locator("#cardplay-score").textContent(),/4 \/ 5/);assert.match(await extra.locator("#cardplay-stage").textContent(),/楽しんだ/);assert.match(await extra.locator("#cardplay-review-summary").textContent(),/1 問/);
+ await extra.locator("#cardplay-review").click();assert.match(await extra.locator("#cardplay-stage").textContent(),/1 \/ 1.*復習/);assert.match(await extra.locator("#cardplay-score").textContent(),/0 \/ 1/);assert.equal(await extra.locator("#cardplay-answer").count(),0);assert.equal(await extra.locator(".m-cardplay-prompt").textContent(),CARD_SET[0].clue);
+ await extra.locator("#cardplay-reveal").click();await extra.locator("[data-cardplay-judge='pass']").click();await extra.locator("#cardplay-next").click();assert.match(await extra.locator("#cardplay-review-summary").textContent(),/1 問/);
+ await extra.locator("#cardplay-review").click();await extra.locator("#cardplay-reveal").click();await extra.locator("[data-cardplay-judge='yes']").click();await extra.locator("#cardplay-next").click();assert.match(await extra.locator("#cardplay-score").textContent(),/1 \/ 1/);assert.equal(await extra.locator("#cardplay-review").count(),0);assert.match(await extra.locator("#cardplay-review-summary").textContent(),/すべて/);
+ await extra.getByRole("button",{name:"同じセットをもう一度"}).click();assert.match(await extra.locator("#cardplay-score").textContent(),/0 \/ 5/);assert.equal(await extra.locator("#cardplay-answer").count(),0);
+ await extra.locator("[data-cardplay='team']").click();await extra.locator("#cardplay-reveal").click();assert.match(await extra.locator("#cardplay-answer").textContent(),/ほかの道具/);await extra.locator("[data-cardplay-judge='yes']").click();await extra.locator("#cardplay-next").click();assert.equal(await extra.locator("#cardplay-answer").count(),0);
+ // rc.123: shuffled rounds keep a stable five-item selection, then replay or redraw without persistence.
+ await extra.goto(base+"missions.html?mode=cardplay&play=quiz");await extra.locator("[data-cardplay-set='shuffle']").press("Enter");
+ assert.equal(await extra.locator("[data-cardplay-set='shuffle']").getAttribute("aria-current"),"page");
+ assert.match(await extra.locator("#cardplay-stage").textContent(),/1 \/ 5/);
+ const shuffledPrompts=[];
+ for(let j=0;j<5;j++){
+  shuffledPrompts.push(await extra.locator(".m-cardplay-prompt").textContent());assert.equal(await extra.locator("#cardplay-answer").count(),0);
+  await extra.locator("#cardplay-reveal").click();await extra.locator("[data-cardplay-judge='"+(j===0?"pass":"yes")+"']").click();await extra.locator("#cardplay-next").click();
+ }
+ assert.equal(new Set(shuffledPrompts).size,5);assert.ok(shuffledPrompts.every(q=>CARD_SET.some(c=>c.clue===q)));
+ await extra.locator("#cardplay-review").click();assert.equal(await extra.locator(".m-cardplay-prompt").textContent(),shuffledPrompts[0]);await extra.locator("#cardplay-reveal").click();await extra.locator("[data-cardplay-judge='yes']").click();await extra.locator("#cardplay-next").click();
+ await extra.getByRole("button",{name:"同じセットをもう一度"}).click();assert.match(await extra.locator("#cardplay-score").textContent(),/0 \/ 5/);
+ for(const prompt of shuffledPrompts){assert.equal(await extra.locator(".m-cardplay-prompt").textContent(),prompt);await extra.locator("#cardplay-reveal").click();await extra.locator("[data-cardplay-judge='yes']").click();await extra.locator("#cardplay-next").click()}
+ await extra.locator("#cardplay-reshuffle").click();assert.match(await extra.locator("#cardplay-stage").textContent(),/1 \/ 5/);assert.equal(await extra.locator("#cardplay-answer").count(),0);
+ await extra.goto(base+"missions.html?mode=cardplay&play=team&round=shuffle");assert.match(await extra.locator("#cardplay-stage").textContent(),/1 \/ 5/);const teamPrompt=await extra.locator(".m-cardplay-prompt").textContent();assert.ok(CARD_TASKS.some(c=>c.title===teamPrompt));
+ await extra.goto(base+"missions.html?mode=cardplay&play=quiz&round=6");assert.match(await extra.locator("#cardplay-stage").textContent(),/1 \/ 2/);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await extra.goto(base+"missions.html?mode=cardplay&play=__proto__&round=__proto__");assert.equal(await extra.locator("[data-card-number]").count(),27);assert.deepEqual(await snapshot(),cardBefore);
+ // rc.124: two-player duel, exactly five answers per player, no permanent scores.
+ const duelSample=drawCards(CARD_SET,10,()=>0.42);assert.equal(duelSample.length,10);assert.equal(new Set(duelSample).size,10);assert.ok(duelSample.every(c=>CARD_SET.includes(c)));
+ await extra.goto(base+"missions.html?mode=cardplay");await extra.locator("[data-cardplay='duel']").press("Enter");
+ assert.match(await extra.locator("#cardduel-stage").textContent(),/どちらから/);assert.equal(await extra.locator(".m-cardplay-prompt").count(),0);
+ for(const [first,expected] of [[1,"Bさんが今回の勝ち"],[0,"引き分け"],[0,"Aさんが今回の勝ち"]]){
+  await extra.locator("[data-cardduel-start='"+first+"']").click();
+  const prompts=[];
+  for(let j=0;j<10;j++){
+   const player=(first+j)%2;assert.match(await extra.locator("#cardduel-stage").textContent(),new RegExp((j+1)+" / 10.*"+(player===0?"Aさん":"Bさん")+"の番"));
+   assert.equal(await extra.locator("[data-cardduel-player='"+player+"']").getAttribute("data-active"),"true");
+   assert.equal(await extra.locator("#cardduel-answer").count(),0);prompts.push(await extra.locator(".m-cardplay-prompt").textContent());
+   await extra.locator("#cardduel-reveal").click();assert.ok(await extra.locator("#cardduel-answer").isVisible());
+   await extra.locator("[data-cardduel-judge='"+(expected==="引き分け"||player===first?"yes":"pass")+"']").click();assert.equal(await extra.locator("[data-cardduel-judge]").count(),0);
+   await extra.locator("#cardduel-next").click();
+  }
+  assert.equal(new Set(prompts).size,10);assert.ok(prompts.every(q=>CARD_SET.some(c=>c.clue===q)));
+  assert.ok((await extra.locator("#cardduel-result").textContent()).includes(expected));
+  for(let player=0;player<2;player++){
+   const score=extra.locator("[data-cardduel-player='"+player+"']");assert.match(await score.textContent(),/答え合わせ 5 \/ 5 問/);
+   assert.equal(await score.locator("span").textContent(),(expected==="引き分け"||player===first?"5":"0")+" / 5 点");
+  }
+  assert.equal(await extra.locator("#cardduel-answer").count(),0);assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await extra.locator("#cardduel-again").click();assert.equal(await extra.locator("[data-cardduel-player]").count(),0);
+ }
+ assert.deepEqual(await snapshot(),cardBefore);
+ await extra.goto(base+"missions.html?mode=cardplay&play=duel&round=__proto__");assert.match(await extra.locator("#cardduel-stage").textContent(),/どちらから/);
+ await extra.goto(base+"missions.html?mode=cardplay");
+ // rc.125: cooperative tool allocation, alternative rice tool, wrong answers, retry and completion.
+ assert.equal(CARD_COOP.length,6);assert.equal(new Set(CARD_COOP.map(m=>m.id)).size,6);
+ for(const m of CARD_COOP){
+  assert.ok(m.pool.every(id=>CARD_SET.some(c=>c.id===id&&!c.rare)));assert.equal(new Set(m.pool).size,m.pool.length);
+  assert.ok(m.jobs.every(j=>j.ids.every(id=>m.pool.includes(id))));
+  const solved=m.jobs.map(j=>j.ids[0]);assert.deepEqual(coopCheck(m,solved),{ready:true,correct:m.jobs.map(()=>true)});
+  assert.equal(coopCheck(m,m.jobs.map(()=>solved[0])).ready,false);
+  assert.equal(coopCheck(m,solved.slice(1)).ready,false);
+ }
+ assert.deepEqual(coopCheck(CARD_COOP[1],["thresh","tomi","kama"]),{ready:true,correct:[true,true,true]});
+ await extra.locator("[data-cardplay='coop']").press("Enter");assert.match(await extra.locator("#cardcoop-stage").textContent(),/6つ/);
+ await extra.locator("#cardcoop-start").click();
+ for(let i=0;i<CARD_COOP.length;i++){
+  const m=CARD_COOP[i];assert.ok((await extra.locator("#cardcoop-stage").textContent()).includes(m.title));
+  assert.equal(await extra.locator("[data-cardcoop-choice]").count(),m.pool.length);
+  assert.ok(await extra.locator("#cardcoop-check").isDisabled());assert.equal(await extra.locator("#cardcoop-result").count(),0);
+  const hint=extra.locator("#cardcoop-hint");await hint.press("Enter");assert.equal(await extra.locator("#cardcoop-hint-text").textContent(),m.jobs[0].hint);await hint.click();assert.equal(await extra.locator("#cardcoop-hint-text").count(),0);
+  for(let j=0;j<m.jobs.length;j++){
+   await extra.locator("[data-cardcoop-role='"+j+"']").click();
+   if(j>0)assert.ok(await extra.locator("[data-cardcoop-choice='"+(i===0?"slate":i===1?"thresh":m.jobs[0].ids[0])+"']").isDisabled());
+   const id=i===0&&j===0?"slate":i===1&&j===0?"thresh":m.jobs[j].ids[0];
+   const choice=extra.locator("[data-cardcoop-choice='"+id+"']");
+   await choice.press("Enter");assert.equal(await choice.getAttribute("aria-pressed"),"true");
+   if(j===0){await choice.click();assert.equal(await choice.getAttribute("aria-pressed"),"false");await choice.click()}
+  }
+  assert.ok(await extra.locator("#cardcoop-check").isEnabled());await extra.locator("#cardcoop-check").click();
+  if(i===0){
+   assert.equal(await extra.locator("#cardcoop-result").count(),0);assert.match(await extra.locator("#cardcoop-status").textContent(),/もう一度/);
+   await extra.locator("[data-cardcoop-role='0']").click();await extra.locator("[data-cardcoop-choice='wash']").click();await extra.locator("#cardcoop-check").click();
+  }
+  assert.match(await extra.locator("#cardcoop-result").textContent(),/みんなで解決/);assert.equal(await extra.locator("[data-cardcoop-choice]").count(),0);
+  assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await extra.locator("#cardcoop-next").click();
+ }
+ assert.match(await extra.locator("#cardcoop-stage").textContent(),/6つの協力ミッションを達成/);
+ await extra.locator("#cardcoop-again").click();assert.equal(await extra.locator("[data-cardcoop-choice]").count(),0);
+ assert.deepEqual(await snapshot(),cardBefore);
+ await extra.goto(base+"missions.html?mode=cardplay");
+ // rc.126: projected teacher-led lesson, explicit reveal, navigation and records unchanged.
+ await extra.locator("[data-cardplay='classroom']").press("Enter");
+ await extra.waitForURL(u=>u.searchParams.get("mode")==="cardplay"&&u.searchParams.get("play")==="classroom");
+ await extra.locator("#cardclass-stage").waitFor({state:"visible"});
+ assert.equal(await extra.locator("[data-cardclass-scene]").count(),6);
+ assert.equal(await extra.locator("#cardclass-answer").count(),0);
+ assert.equal(await extra.locator("#cardclass-candidates").count(),0);
+ assert.ok(await extra.locator("#cardclass-prev").isDisabled());
+ await extra.locator("#cardclass-project").press("Enter");assert.ok(await extra.locator("body").evaluate(b=>b.classList.contains("m-cardclass-project")));
+ assert.equal(await extra.locator("#cardclass-project").getAttribute("aria-pressed"),"true");
+ assert.ok(!(await extra.locator(".m-cardplay-nav").isVisible()));
+ assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ await extra.locator("#cardclass-project").click();assert.ok(await extra.locator(".m-cardplay-nav").isVisible());
+ for(let i=0;i<CARD_COOP.length;i++){
+  const m=CARD_COOP[i];await extra.locator("[data-cardclass-scene='"+m.id+"']").click();
+  assert.ok((await extra.locator("#cardclass-stage").textContent()).includes(m.title));
+  assert.equal(await extra.locator("[data-cardclass-phase='think']").getAttribute("aria-current"),"step");
+  assert.equal(await extra.locator("[data-cardclass-job]").count(),m.jobs.length);
+  assert.equal(await extra.locator("#cardclass-answer").count(),0);
+  assert.equal(await extra.locator("#cardclass-candidates").count(),0);
+  await extra.locator("#cardclass-cards").press("Enter");assert.equal(await extra.locator("[data-cardclass-candidate]").count(),m.pool.length);
+  assert.deepEqual(await extra.locator("[data-cardclass-candidate]").evaluateAll(es=>es.map(e=>e.dataset.cardclassCandidate)),m.pool);
+  assert.equal(await extra.locator("#cardclass-answer").count(),0);
+  await extra.locator("#cardclass-cards").click();assert.equal(await extra.locator("#cardclass-candidates").count(),0);
+  await extra.locator("#cardclass-advance").click();assert.equal(await extra.locator("[data-cardclass-phase='share']").getAttribute("aria-current"),"step");
+  assert.equal(await extra.locator("#cardclass-answer").count(),0);
+  await extra.locator("#cardclass-advance").click();assert.equal(await extra.locator("[data-cardclass-phase='answer']").getAttribute("aria-current"),"step");
+  assert.equal(await extra.locator("[data-cardclass-answer-job]").count(),m.jobs.length);
+  for(let j=0;j<m.jobs.length;j++)for(const id of m.jobs[j].ids)assert.ok((await extra.locator("[data-cardclass-answer-job='"+j+"']").textContent()).includes(CARD_SET.find(c=>c.id===id).tool));
+  assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await extra.locator("#cardclass-rethink").click();assert.equal(await extra.locator("#cardclass-answer").count(),0);assert.equal(await extra.locator("[data-cardclass-phase='think']").getAttribute("aria-current"),"step");
+ }
+ assert.ok(await extra.locator("#cardclass-next").isDisabled());await extra.locator("#cardclass-prev").click();
+ assert.equal(await extra.locator("[data-cardclass-scene='meal']").getAttribute("aria-pressed"),"true");await extra.locator("#cardclass-next").click();
+ assert.equal(await extra.locator("[data-cardclass-scene='sound']").getAttribute("aria-pressed"),"true");
+ await extra.goto(base+"missions.html?mode=classroom");await extra.getByRole("link",{name:"妖怪カードで授業をする"}).click();await extra.waitForURL(u=>u.searchParams.get("play")==="classroom");await extra.locator("#cardclass-stage").waitFor({state:"visible"});assert.equal(await extra.locator("[data-cardclass-scene]").count(),6);
+ await extra.goto(base+"missions.html?mode=teacher");await extra.getByRole("link",{name:"妖怪カードで授業をする"}).click();await extra.waitForURL(u=>u.searchParams.get("play")==="classroom");await extra.locator("#cardclass-stage").waitFor({state:"visible"});assert.equal(await extra.locator("[data-cardclass-scene]").count(),6);
+ assert.deepEqual(await snapshot(),cardBefore);
+ await extra.goto(base+"missions.html?mode=cardplay");
+ // rc.127: card guide is adult-facing and links to free activities, not purchase routes.
+ assert.equal(await extra.getByRole("link",{name:"紙の妖怪カード活用ガイド"}).count(),0);
+ await extra.goto(base+"missions.html?mode=teacher");await extra.getByRole("link",{name:"紙の妖怪カード活用ガイド"}).click();
+ await extra.waitForURL(u=>u.searchParams.get("mode")==="cardguide");await extra.locator("#cardguide-status").waitFor({state:"visible"});
+ assert.match(await extra.locator("#cardguide-status").textContent(),/販売準備段階/);
+ assert.equal(await extra.locator(".m-cardguide-fact").count(),3);
+ // rc.129: the candidate's back is optional and printed separately, not duplex.
+ const printGuide=await extra.locator(".m-cardguide-steps").textContent();
+ assert.ok(printGuide.includes("実際のサイズ（100%）")&&printGuide.includes("2〜4ページ")&&printGuide.includes("5ページを3部")&&printGuide.includes("貼り合わせる"));
+ assert.match(await extra.locator("#missions-app").textContent(),/自動両面印刷用ではありません/);
+ assert.equal(await extra.locator("[data-cardguide-activity]").count(),6);
+ assert.equal(await extra.locator("#missions-app a[download]").count(),0);
+ assert.ok(await extra.locator("#missions-app a").evaluateAll(es=>es.every(a=>new URL(a.href).origin===location.origin)));
+ assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ for(const [id,selector] of [["collection","#cardplay-count"],["quiz","#cardplay-stage"],["duel","#cardduel-stage"],["team","#cardplay-stage"],["coop","#cardcoop-start"],["classroom","#cardclass-stage"]]){
+  await extra.goto(base+"missions.html?mode=cardguide");await extra.locator("[data-cardguide-activity='"+id+"']").click();
+  await extra.waitForURL(u=>u.searchParams.get("mode")==="cardplay"&&u.searchParams.get("play")===id);
+  await extra.locator(selector).waitFor({state:"visible"});
+  if(id==="quiz")assert.equal(new URL(extra.url()).searchParams.get("round"),"shuffle");
+ }
+ // The page can be revisited from the browser history after projection without a stranded hidden menu.
+ await extra.locator("#cardclass-project").click();await extra.goBack();await extra.locator("#cardguide-status").waitFor({state:"visible"});
+ await extra.goForward();await extra.locator("#cardclass-stage").waitFor({state:"visible"});
+ assert.equal(await extra.locator("#cardclass-project").getAttribute("aria-pressed"),"false");
+ assert.ok(await extra.locator(".m-cardplay-nav").isVisible());
+ await extra.goto(base+"missions.html?mode=classroom");await extra.getByRole("link",{name:"紙の妖怪カード活用ガイド"}).click();
+ await extra.waitForURL(u=>u.searchParams.get("mode")==="cardguide");await extra.locator("#cardguide-status").waitFor({state:"visible"});
+ assert.deepEqual(await snapshot(),cardBefore);
+ await extra.goto(base+"missions.html?mode=cardplay");
+ const fullCardRaw=JSON.stringify({collected:TOOLS.map(t=>t.id),rareOpened:["kasa","tsurube","bell"],rareFound:["kasa","tsurube","bell"]});
+ await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),fullCardRaw);await extra.reload();assert.equal(await extra.locator("[data-card-number][data-found=true]").count(),27);assert.match(await extra.locator("#cardplay-count").textContent(),/27 \/ 27/);assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),fullCardRaw);
+ // rc.128: read errors are not zero discoveries; keep every original byte.
+ for(const [raw,label] of [["{","読み取れません"],['{"version":2,"collected":["kama"]}',"読み取れない"],["x".repeat(262145),"大きすぎる"]]){
+  await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),raw);await extra.reload();
+  await extra.locator("#cardplay-record-warning").waitFor({state:"visible"});
+  assert.match(await extra.locator("#cardplay-count").textContent(),/発見数を確認できません/);
+  assert.ok((await extra.locator("#cardplay-record-warning").textContent()).includes(label));
+  assert.equal(await extra.locator("[data-card-number]").count(),0);
+  assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),raw);
+  await extra.locator("#cardplay-record-retry").click();await extra.locator("#cardplay-record-warning").waitFor({state:"visible"});
+  assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),raw);
+ }
+ await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),fullCardRaw);await extra.reload();await extra.locator("[data-card-number]").first().waitFor({state:"visible"});
+ assert.equal(await extra.locator("[data-card-number][data-found=true]").count(),27);
+ // Full-width matrix: six activities and the adult guide, with an already populated record.
+ await extra.evaluate(()=>{localStorage.setItem("card-quality:sentinel","local");sessionStorage.setItem("card-quality:sentinel","session")});
+ const allStorage=()=>extra.evaluate(()=>[localStorage,sessionStorage].map(s=>Object.keys(s).sort().map(k=>[k,s.getItem(k)])));
+ const stable=await allStorage();
+ for(const [query,selector] of [["?mode=cardplay&play=collection","#cardplay-count"],["?mode=cardplay&play=quiz&round=shuffle","#cardplay-stage"],["?mode=cardplay&play=team","#cardplay-stage"],["?mode=cardplay&play=duel","#cardduel-stage"],["?mode=cardplay&play=coop","#cardcoop-start"],["?mode=cardplay&play=classroom","#cardclass-stage"],["?mode=cardguide","#cardguide-status"]]){
+  await extra.goto(base+"missions.html"+query);await extra.locator(selector).waitFor({state:"visible"});
+  if(query.includes("play=coop"))await extra.locator("#cardcoop-start").click();
+  if(query.includes("play=duel"))await extra.locator("[data-cardduel-start='0']").click();
+  if(query.includes("play=classroom"))await extra.locator("#cardclass-cards").click();
+  for(const [width,height] of [[320,568],[375,667],[390,844],[768,1024],[1024,768],[1440,900]]){
+   await extra.setViewportSize({width,height});
+   assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),query+" overflow at "+width);
+   assert.ok(await extra.locator("[data-cardplay], [data-cardguide-activity]").evaluateAll(es=>es.every(e=>e.getBoundingClientRect().height>=44)),query+" touch target at "+width);
+  }
+  assert.deepEqual(await allStorage(),stable,query+" changed stored data");
+ }
+ await extra.setViewportSize({width:320,height:568});
+ // Simulate a blocked localStorage read for the adventure key, not an empty save.
+ await extra.addInitScript(()=>{const original=Storage.prototype.getItem;Storage.prototype.getItem=function(k){if(this===localStorage&&k==="tsukumogami:v1")throw new DOMException("test blocked","SecurityError");return original.call(this,k)}});
+ await extra.goto(base+"missions.html?mode=cardplay");await extra.locator("#cardplay-record-warning").waitFor({state:"visible"});
+ assert.match(await extra.locator("#cardplay-record-warning").textContent(),/アクセスできません/);
+ assert.equal(await extra.locator("[data-card-number]").count(),0);
+ await extra.locator("[data-cardplay='quiz']").click();await extra.waitForURL(u=>u.searchParams.get("play")==="quiz");await extra.locator("#cardplay-stage").waitFor({state:"visible"});
  await isolated.close();
  assert.deepEqual(errors,[]);
  await context.close();console.log(engine+": mission→parts→operation→observation→research→same mission; route validation, focus and save preservation passed");
