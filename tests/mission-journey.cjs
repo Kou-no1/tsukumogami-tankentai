@@ -247,6 +247,8 @@ const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"htt
  await extra.goto(base+"missions.html?mode=cardplay");
  // rc.126: projected teacher-led lesson, explicit reveal, navigation and records unchanged.
  await extra.locator("[data-cardplay='classroom']").press("Enter");
+ await extra.waitForURL(u=>u.searchParams.get("mode")==="cardplay"&&u.searchParams.get("play")==="classroom");
+ await extra.locator("#cardclass-stage").waitFor({state:"visible"});
  assert.equal(await extra.locator("[data-cardclass-scene]").count(),6);
  assert.equal(await extra.locator("#cardclass-answer").count(),0);
  assert.equal(await extra.locator("#cardclass-candidates").count(),0);
@@ -278,8 +280,33 @@ const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"htt
  assert.ok(await extra.locator("#cardclass-next").isDisabled());await extra.locator("#cardclass-prev").click();
  assert.equal(await extra.locator("[data-cardclass-scene='meal']").getAttribute("aria-pressed"),"true");await extra.locator("#cardclass-next").click();
  assert.equal(await extra.locator("[data-cardclass-scene='sound']").getAttribute("aria-pressed"),"true");
- await extra.goto(base+"missions.html?mode=classroom");await extra.getByRole("link",{name:"妖怪カードで授業をする"}).click();assert.equal(await extra.locator("[data-cardclass-scene]").count(),6);
- await extra.goto(base+"missions.html?mode=teacher");await extra.getByRole("link",{name:"妖怪カードで授業をする"}).click();assert.equal(await extra.locator("[data-cardclass-scene]").count(),6);
+ await extra.goto(base+"missions.html?mode=classroom");await extra.getByRole("link",{name:"妖怪カードで授業をする"}).click();await extra.waitForURL(u=>u.searchParams.get("play")==="classroom");await extra.locator("#cardclass-stage").waitFor({state:"visible"});assert.equal(await extra.locator("[data-cardclass-scene]").count(),6);
+ await extra.goto(base+"missions.html?mode=teacher");await extra.getByRole("link",{name:"妖怪カードで授業をする"}).click();await extra.waitForURL(u=>u.searchParams.get("play")==="classroom");await extra.locator("#cardclass-stage").waitFor({state:"visible"});assert.equal(await extra.locator("[data-cardclass-scene]").count(),6);
+ assert.deepEqual(await snapshot(),cardBefore);
+ await extra.goto(base+"missions.html?mode=cardplay");
+ // rc.127: card guide is adult-facing and links to free activities, not purchase routes.
+ assert.equal(await extra.getByRole("link",{name:"紙の妖怪カード活用ガイド"}).count(),0);
+ await extra.goto(base+"missions.html?mode=teacher");await extra.getByRole("link",{name:"紙の妖怪カード活用ガイド"}).click();
+ await extra.waitForURL(u=>u.searchParams.get("mode")==="cardguide");await extra.locator("#cardguide-status").waitFor({state:"visible"});
+ assert.match(await extra.locator("#cardguide-status").textContent(),/販売準備段階/);
+ assert.equal(await extra.locator(".m-cardguide-fact").count(),3);
+ assert.equal(await extra.locator("[data-cardguide-activity]").count(),6);
+ assert.equal(await extra.locator("#missions-app a[download]").count(),0);
+ assert.ok(await extra.locator("#missions-app a").evaluateAll(es=>es.every(a=>new URL(a.href).origin===location.origin)));
+ assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ for(const [id,selector] of [["collection","#cardplay-count"],["quiz","#cardplay-stage"],["duel","#cardduel-stage"],["team","#cardplay-stage"],["coop","#cardcoop-start"],["classroom","#cardclass-stage"]]){
+  await extra.goto(base+"missions.html?mode=cardguide");await extra.locator("[data-cardguide-activity='"+id+"']").click();
+  await extra.waitForURL(u=>u.searchParams.get("mode")==="cardplay"&&u.searchParams.get("play")===id);
+  await extra.locator(selector).waitFor({state:"visible"});
+  if(id==="quiz")assert.equal(new URL(extra.url()).searchParams.get("round"),"shuffle");
+ }
+ // The page can be revisited from the browser history after projection without a stranded hidden menu.
+ await extra.locator("#cardclass-project").click();await extra.goBack();await extra.locator("#cardguide-status").waitFor({state:"visible"});
+ await extra.goForward();await extra.locator("#cardclass-stage").waitFor({state:"visible"});
+ assert.equal(await extra.locator("#cardclass-project").getAttribute("aria-pressed"),"false");
+ assert.ok(await extra.locator(".m-cardplay-nav").isVisible());
+ await extra.goto(base+"missions.html?mode=classroom");await extra.getByRole("link",{name:"紙の妖怪カード活用ガイド"}).click();
+ await extra.waitForURL(u=>u.searchParams.get("mode")==="cardguide");await extra.locator("#cardguide-status").waitFor({state:"visible"});
  assert.deepEqual(await snapshot(),cardBefore);
  await extra.goto(base+"missions.html?mode=cardplay");
  const fullCardRaw=JSON.stringify({collected:TOOLS.map(t=>t.id),rareOpened:["kasa","tsurube","bell"],rareFound:["kasa","tsurube","bell"]});
