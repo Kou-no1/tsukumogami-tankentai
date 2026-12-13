@@ -1395,7 +1395,7 @@ if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,J
 let storage;try{storage=window.sessionStorage}catch{}
 const store=createStore(storage), root=document.getElementById("missions-app"), storageStatus=document.getElementById("mission-storage");
 const query=new URLSearchParams(location.search);
-const WORKSHOP_RELEASE="1.0.0-rc.128";
+const WORKSHOP_RELEASE="1.0.0-rc.129";
 const mode=["parts","research","teacher","mystery","stories","showcase","chambers","afterstory","sample","lessonpack","atlas","journeys","classroom","offline","cardplay","cardguide"].includes(query.get("mode"))?query.get("mode"):"mission";
 const course=["first-tools","grade3-life-tools","tool-research"].includes(query.get("course"))?query.get("course"):"";
 const n=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
@@ -2134,8 +2134,8 @@ function renderCardGuide(){
  }info.append(facts,n("p","カード番号 M-01〜M-24・R-25〜R-27 は、無料アプリの記憶コレクションと対応しています。発見記録はカードの所有や購入を示すものではありません。"),n("p","妖怪の名前・物語・絵は学習用の創作です。伝承の妖怪図鑑や実物写真とは異なります。","m-note"));root.append(info);
  const prepare=section("紙カードが手元にあるとき","m-panel m-cardguide");
  const steps=n("ol",undefined,"m-cardguide-steps");
- for(const copy of ["入手した教材の説明書・利用条件を確認する。","印刷前に用紙・倍率・両面設定を説明書と照合する。実寸指定の場合は1枚試し刷りして、定規でサイズを確かめる。","切る作業は大人が見守り、カード番号を確認して整理する。","アプリの記憶コレクションや答え合わせに出る番号を、手元のカードと照合する。"]){steps.append(n("li",copy))}
- prepare.append(steps,n("p","印刷機・用紙によって色や寸法は変わります。未確定の販売用PDFや利用許諾はここでは配布しません。","m-note"));root.append(prepare);
+ for(const copy of ["入手した教材の説明書・利用条件を確認する。","6ページ構成の候補版は、A4・実際のサイズ（100%）で2〜4ページのカード面を片面印刷する。裏面が必要な場合は5ページを3部印刷し、切り取った表面と貼り合わせる。まず1枚試し刷りして寸法を確認する。","切る作業は大人が見守り、カード番号を確認して整理する。","アプリの記憶コレクションや答え合わせに出る番号を、手元のカードと照合する。"]){steps.append(n("li",copy))}
+ prepare.append(steps,n("p","6ページ構成の候補版には説明書、カード面3ページ、任意の共通裏面、収集チェック表が含まれます。自動両面印刷用ではありません。配布時の正式な説明書を優先してください。印刷機・用紙によって色や寸法は変わります。未確定の販売用PDFや利用許諾はここでは配布しません。","m-note"));root.append(prepare);
  const play=section("使い方を選ぶ（無料）","m-panel m-cardguide"),grid=n("div",undefined,"m-mission-grid");
  const routes=[
   ["collection","コレクションを見直す","見つけた妖怪の番号を紙のカードと照合。","wash",null],
