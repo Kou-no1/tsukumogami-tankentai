@@ -304,6 +304,12 @@ const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"htt
  assert.match(await extra.locator("[data-cardguide-activity='team']").innerText(),/15題/);
  assert.match(await extra.locator("[data-cardguide-activity='coop']").innerText(),/6場面17/);
  assert.equal(await extra.locator("#missions-app a[download]").count(),0);
+ // rc.132: no sales link even if arbitrary URL parameters request it.
+ assert.equal(await extra.locator("#cardguide-sale").count(),0);
+ await extra.goto(base+"missions.html?mode=cardguide&sale=approved&price=780&articleUrl=https%3A%2F%2Fnote.com%2Ftest_creator%2Fn%2Fn0123456789ab");
+ await extra.locator("#cardguide-status").waitFor({state:"visible"});
+ assert.match(await extra.locator("#cardguide-status").innerText(),/販売準備段階/);
+ assert.equal(await extra.locator("#cardguide-sale-link").count(),0);
  assert.ok(await extra.locator("#missions-app a").evaluateAll(es=>es.every(a=>new URL(a.href).origin===location.origin)));
  assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  for(const [id,selector] of [["collection","#cardplay-count"],["quiz","#cardplay-stage"],["duel","#cardduel-stage"],["team","#cardplay-stage"],["coop","#cardcoop-start"],["classroom","#cardclass-stage"]]){
