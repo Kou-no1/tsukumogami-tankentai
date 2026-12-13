@@ -1,6 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs/promises"),path=require("node:path"),http=require("node:http"),playwright=require("playwright");
-const {MISSIONS,TOOLS,JOURNEYS,CARD_SET,CARD_TASKS,cardCollection,cardRound,drawCards,THEMED_SAMPLES,LESSON_PLANS,ATLAS_MODERN,lessonThemes,atlasTools,atlasPages,CHAMBERS,chamberReady,chamberRoute,finaleRoute,KEY}=require("../missions.js");
+const {MISSIONS,TOOLS,JOURNEYS,CARD_SET,CARD_TASKS,cardCollection,cardRound,drawCards,CARD_COOP,coopCheck,THEMED_SAMPLES,LESSON_PLANS,ATLAS_MODERN,lessonThemes,atlasTools,atlasPages,CHAMBERS,chamberReady,chamberRoute,finaleRoute,KEY}=require("../missions.js");
 const root=path.resolve(__dirname,".."),prefix="/tsukumogami-tankentai/",engine=process.argv[2]||"chromium";
 const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".css":"text/css",".json":"application/json",".webmanifest":"application/manifest+json",".webp":"image/webp",".svg":"image/svg+xml",".png":"image/png"};
 const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"http://localhost");if(!u.pathname.startsWith(prefix)){res.writeHead(404).end();return}const file=path.resolve(root,decodeURIComponent(u.pathname.slice(prefix.length))||"index.html");if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}const body=await fs.readFile(file);res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream"}).end(body)}catch{if(!res.headersSent)res.writeHead(404);res.end()}});
@@ -206,6 +206,44 @@ const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"htt
  }
  assert.deepEqual(await snapshot(),cardBefore);
  await extra.goto(base+"missions.html?mode=cardplay&play=duel&round=__proto__");assert.match(await extra.locator("#cardduel-stage").textContent(),/どちらから/);
+ await extra.goto(base+"missions.html?mode=cardplay");
+ // rc.125: cooperative tool allocation, alternative rice tool, wrong answers, retry and completion.
+ assert.equal(CARD_COOP.length,6);assert.equal(new Set(CARD_COOP.map(m=>m.id)).size,6);
+ for(const m of CARD_COOP){
+  assert.ok(m.pool.every(id=>CARD_SET.some(c=>c.id===id&&!c.rare)));assert.equal(new Set(m.pool).size,m.pool.length);
+  assert.ok(m.jobs.every(j=>j.ids.every(id=>m.pool.includes(id))));
+  const solved=m.jobs.map(j=>j.ids[0]);assert.deepEqual(coopCheck(m,solved),{ready:true,correct:m.jobs.map(()=>true)});
+  assert.equal(coopCheck(m,m.jobs.map(()=>solved[0])).ready,false);
+  assert.equal(coopCheck(m,solved.slice(1)).ready,false);
+ }
+ assert.deepEqual(coopCheck(CARD_COOP[1],["thresh","tomi","kama"]),{ready:true,correct:[true,true,true]});
+ await extra.locator("[data-cardplay='coop']").press("Enter");assert.match(await extra.locator("#cardcoop-stage").textContent(),/6つ/);
+ await extra.locator("#cardcoop-start").click();
+ for(let i=0;i<CARD_COOP.length;i++){
+  const m=CARD_COOP[i];assert.ok((await extra.locator("#cardcoop-stage").textContent()).includes(m.title));
+  assert.equal(await extra.locator("[data-cardcoop-choice]").count(),m.pool.length);
+  assert.ok(await extra.locator("#cardcoop-check").isDisabled());assert.equal(await extra.locator("#cardcoop-result").count(),0);
+  const hint=extra.locator("#cardcoop-hint");await hint.press("Enter");assert.equal(await extra.locator("#cardcoop-hint-text").textContent(),m.jobs[0].hint);await hint.click();assert.equal(await extra.locator("#cardcoop-hint-text").count(),0);
+  for(let j=0;j<m.jobs.length;j++){
+   await extra.locator("[data-cardcoop-role='"+j+"']").click();
+   if(j>0)assert.ok(await extra.locator("[data-cardcoop-choice='"+(i===0?"slate":i===1?"thresh":m.jobs[0].ids[0])+"']").isDisabled());
+   const id=i===0&&j===0?"slate":i===1&&j===0?"thresh":m.jobs[j].ids[0];
+   const choice=extra.locator("[data-cardcoop-choice='"+id+"']");
+   await choice.press("Enter");assert.equal(await choice.getAttribute("aria-pressed"),"true");
+   if(j===0){await choice.click();assert.equal(await choice.getAttribute("aria-pressed"),"false");await choice.click()}
+  }
+  assert.ok(await extra.locator("#cardcoop-check").isEnabled());await extra.locator("#cardcoop-check").click();
+  if(i===0){
+   assert.equal(await extra.locator("#cardcoop-result").count(),0);assert.match(await extra.locator("#cardcoop-status").textContent(),/もう一度/);
+   await extra.locator("[data-cardcoop-role='0']").click();await extra.locator("[data-cardcoop-choice='wash']").click();await extra.locator("#cardcoop-check").click();
+  }
+  assert.match(await extra.locator("#cardcoop-result").textContent(),/みんなで解決/);assert.equal(await extra.locator("[data-cardcoop-choice]").count(),0);
+  assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await extra.locator("#cardcoop-next").click();
+ }
+ assert.match(await extra.locator("#cardcoop-stage").textContent(),/6つの協力ミッションを達成/);
+ await extra.locator("#cardcoop-again").click();assert.equal(await extra.locator("[data-cardcoop-choice]").count(),0);
+ assert.deepEqual(await snapshot(),cardBefore);
  await extra.goto(base+"missions.html?mode=cardplay");
  const fullCardRaw=JSON.stringify({collected:TOOLS.map(t=>t.id),rareOpened:["kasa","tsurube","bell"],rareFound:["kasa","tsurube","bell"]});
  await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),fullCardRaw);await extra.reload();assert.equal(await extra.locator("[data-card-number][data-found=true]").count(),27);assert.match(await extra.locator("#cardplay-count").textContent(),/27 \/ 27/);assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),fullCardRaw);
