@@ -311,6 +311,42 @@ const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"htt
  await extra.goto(base+"missions.html?mode=cardplay");
  const fullCardRaw=JSON.stringify({collected:TOOLS.map(t=>t.id),rareOpened:["kasa","tsurube","bell"],rareFound:["kasa","tsurube","bell"]});
  await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),fullCardRaw);await extra.reload();assert.equal(await extra.locator("[data-card-number][data-found=true]").count(),27);assert.match(await extra.locator("#cardplay-count").textContent(),/27 \/ 27/);assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),fullCardRaw);
+ // rc.128: read errors are not zero discoveries; keep every original byte.
+ for(const [raw,label] of [["{","読み取れません"],['{"version":2,"collected":["kama"]}',"読み取れない"],["x".repeat(262145),"大きすぎる"]]){
+  await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),raw);await extra.reload();
+  await extra.locator("#cardplay-record-warning").waitFor({state:"visible"});
+  assert.match(await extra.locator("#cardplay-count").textContent(),/発見数を確認できません/);
+  assert.ok((await extra.locator("#cardplay-record-warning").textContent()).includes(label));
+  assert.equal(await extra.locator("[data-card-number]").count(),0);
+  assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),raw);
+  await extra.locator("#cardplay-record-retry").click();await extra.locator("#cardplay-record-warning").waitFor({state:"visible"});
+  assert.equal(await extra.evaluate(()=>localStorage.getItem("tsukumogami:v1")),raw);
+ }
+ await extra.evaluate(raw=>localStorage.setItem("tsukumogami:v1",raw),fullCardRaw);await extra.reload();await extra.locator("[data-card-number]").first().waitFor({state:"visible"});
+ assert.equal(await extra.locator("[data-card-number][data-found=true]").count(),27);
+ // Full-width matrix: six activities and the adult guide, with an already populated record.
+ await extra.evaluate(()=>{localStorage.setItem("card-quality:sentinel","local");sessionStorage.setItem("card-quality:sentinel","session")});
+ const allStorage=()=>extra.evaluate(()=>[localStorage,sessionStorage].map(s=>Object.keys(s).sort().map(k=>[k,s.getItem(k)])));
+ const stable=await allStorage();
+ for(const [query,selector] of [["?mode=cardplay&play=collection","#cardplay-count"],["?mode=cardplay&play=quiz&round=shuffle","#cardplay-stage"],["?mode=cardplay&play=team","#cardplay-stage"],["?mode=cardplay&play=duel","#cardduel-stage"],["?mode=cardplay&play=coop","#cardcoop-start"],["?mode=cardplay&play=classroom","#cardclass-stage"],["?mode=cardguide","#cardguide-status"]]){
+  await extra.goto(base+"missions.html"+query);await extra.locator(selector).waitFor({state:"visible"});
+  if(query.includes("play=coop"))await extra.locator("#cardcoop-start").click();
+  if(query.includes("play=duel"))await extra.locator("[data-cardduel-start='0']").click();
+  if(query.includes("play=classroom"))await extra.locator("#cardclass-cards").click();
+  for(const [width,height] of [[320,568],[375,667],[390,844],[768,1024],[1024,768],[1440,900]]){
+   await extra.setViewportSize({width,height});
+   assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),query+" overflow at "+width);
+   assert.ok(await extra.locator("[data-cardplay], [data-cardguide-activity]").evaluateAll(es=>es.every(e=>e.getBoundingClientRect().height>=44)),query+" touch target at "+width);
+  }
+  assert.deepEqual(await allStorage(),stable,query+" changed stored data");
+ }
+ await extra.setViewportSize({width:320,height:568});
+ // Simulate a blocked localStorage read for the adventure key, not an empty save.
+ await extra.addInitScript(()=>{const original=Storage.prototype.getItem;Storage.prototype.getItem=function(k){if(this===localStorage&&k==="tsukumogami:v1")throw new DOMException("test blocked","SecurityError");return original.call(this,k)}});
+ await extra.goto(base+"missions.html?mode=cardplay");await extra.locator("#cardplay-record-warning").waitFor({state:"visible"});
+ assert.match(await extra.locator("#cardplay-record-warning").textContent(),/アクセスできません/);
+ assert.equal(await extra.locator("[data-card-number]").count(),0);
+ await extra.locator("[data-cardplay='quiz']").click();await extra.waitForURL(u=>u.searchParams.get("play")==="quiz");await extra.locator("#cardplay-stage").waitFor({state:"visible"});
  await isolated.close();
  assert.deepEqual(errors,[]);
  await context.close();console.log(engine+": mission→parts→operation→observation→research→same mission; route validation, focus and save preservation passed");
