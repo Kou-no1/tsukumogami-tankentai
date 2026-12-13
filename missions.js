@@ -1340,6 +1340,26 @@ function readCardCollection(raw){
  }catch{return empty("invalid")}
 }
 function cardCollection(raw){return readCardCollection(raw).found}
+// Sales information is build-time configuration, never supplied by URL or storage.
+const CARD_SALES=Object.freeze({
+ state:"preparing",creator:null,articleUrl:null,priceYen:null,productSha256:null,
+ checks:Object.freeze({releaseVerified:false,rightsApproved:false,termsApproved:false,articleVerified:false,downloadVerified:false,ownerApproved:false})
+});
+const CARD_PRODUCT_SHA256="d1a299679795c0e5399fe1ea206a11a2449dc7b47b721809f69ac589d69b568e";
+function cardSaleOffer(config=CARD_SALES){
+ if(!config||config.state!=="approved"||config.productSha256!==CARD_PRODUCT_SHA256)return null;
+ const checks=config.checks;
+ if(!checks||!["releaseVerified","rightsApproved","termsApproved","articleVerified","downloadVerified","ownerApproved"].every(k=>checks[k]===true))return null;
+ if(typeof config.creator!=="string"||!/^[A-Za-z0-9_]{1,40}$/.test(config.creator)||!Number.isSafeInteger(config.priceYen)||config.priceYen<1)return null;
+ if(typeof config.articleUrl!=="string")return null;
+ try{
+  const u=new URL(config.articleUrl);
+  if(u.origin!=="https://note.com"||u.username||u.password||u.port||u.search||u.hash)return null;
+  const m=u.pathname.match(/^\/([A-Za-z0-9_]{1,40})\/n\/(n[0-9a-f]{12})$/);
+  if(!m||m[1]!==config.creator||u.href!==config.articleUrl)return null;
+  return {url:u.href,priceYen:config.priceYen};
+ }catch{return null}
+}
 function drawCards(items,count,random=Math.random){
  const shuffled=items.slice();
  for(let i=shuffled.length-1;i>0;i--){
@@ -1391,11 +1411,11 @@ function nextMissionStep(m,record,readEvidence){
  if(!record.note.trim())return {kind:"explain"};
  return {kind:"finish"};
 }
-if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,JOURNEYS,CARD_SET,CARD_TASKS,cardCollection,readCardCollection,cardRound,drawCards,CARD_COOP,coopCheck,THEMED_SAMPLES,LESSON_PLANS,ATLAS_MODERN,lessonThemes,atlasTools,atlasPages,PART_HOTSPOTS,PART_ART_REVISIONS,QUESTS,MYSTERIES,STORIES,CHAMBERS,chamberReady,chamberRoute,finaleRoute,mysteryQuestions,normalize,createStore,KEY,SOURCES,FIELDS,nextMissionStep};return}
+if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,JOURNEYS,CARD_SET,CARD_TASKS,cardCollection,readCardCollection,cardRound,drawCards,CARD_COOP,coopCheck,CARD_SALES,CARD_PRODUCT_SHA256,cardSaleOffer,THEMED_SAMPLES,LESSON_PLANS,ATLAS_MODERN,lessonThemes,atlasTools,atlasPages,PART_HOTSPOTS,PART_ART_REVISIONS,QUESTS,MYSTERIES,STORIES,CHAMBERS,chamberReady,chamberRoute,finaleRoute,mysteryQuestions,normalize,createStore,KEY,SOURCES,FIELDS,nextMissionStep};return}
 let storage;try{storage=window.sessionStorage}catch{}
 const store=createStore(storage), root=document.getElementById("missions-app"), storageStatus=document.getElementById("mission-storage");
 const query=new URLSearchParams(location.search);
-const WORKSHOP_RELEASE="1.0.0-rc.130";
+const WORKSHOP_RELEASE="1.0.0-rc.132";
 const mode=["parts","research","teacher","mystery","stories","showcase","chambers","afterstory","sample","lessonpack","atlas","journeys","classroom","offline","cardplay","cardguide"].includes(query.get("mode"))?query.get("mode"):"mission";
 const course=["first-tools","grade3-life-tools","tool-research"].includes(query.get("course"))?query.get("course"):"";
 const n=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
@@ -2127,7 +2147,8 @@ function cardGuideEntry(){
 function renderCardGuide(){
  root.append(n("h1","紙の妖怪カード活用ガイド"),n("p","先生・保護者向け。昔の道具の形や働きを、紙のカードと無料アプリで学ぶ方法です。紙カードがなくても全てのカード遊びを楽しめます。"));
  const info=section("カード教材について","m-panel m-cardguide");
- const status=n("p","カード教材は販売準備段階です。この画面から購入・ダウンロードはできません。","m-cardguide-status");status.id="cardguide-status";info.append(status);
+ const offer=cardSaleOffer();
+ const status=n("p",offer?"紙の妖怪カード教材の案内はnoteに掲載しています。購入は任意で、無料アプリの利用には必要ありません。":"カード教材は販売準備段階です。この画面から購入・ダウンロードはできません。","m-cardguide-status");status.id="cardguide-status";info.append(status);
  const facts=n("div",undefined,"m-cardguide-facts");
  for(const [label,value] of [["通常妖怪","24種"],["特別レア","3種"],["カードの公称仕上がり","63 × 88 mm"]]){
   const item=n("div",undefined,"m-cardguide-fact");item.append(n("small",label),n("strong",value));facts.append(item)
@@ -2158,8 +2179,13 @@ function renderCardGuide(){
  ];
  for(const [q,a] of questions){const d=n("details",undefined,"m-note");d.append(n("summary",q),n("p",a));faq.append(d)}
  root.append(faq);
+ if(offer){
+  const sale=section("大人向け・紙教材の販売案内","m-panel m-cardguide m-no-print");sale.id="cardguide-sale";
+  const a=link("noteの商品案内を開く",offer.url,"m-primary");a.id="cardguide-sale-link";a.referrerPolicy="no-referrer";a.rel="noreferrer";
+  sale.append(n("p","販売価格： "+offer.priceYen+"円。最新の価格、利用条件、問い合わせ先、添付ファイルはnoteの記事でご確認ください。"),a,n("p","外部サービスのnoteへ移動します。アプリは購入認証・決済・学習情報の送信を行いません。","m-note"));root.append(sale);
+ }
  const support=section("授業と家庭の準備","m-panel m-cardguide");
- support.append(n("p","学級では1グループで相談し、役割を分担して説明する活動がおすすめです。家庭では気になった道具を1つ調べるだけでも十分です。紙カード・端末の数や児童の収集数で学習を制限しません。"),link("無料の授業実践パック見本",previewLink("lessonpack"),"m-primary"),link("無料の昔と今の比較図鑑",previewLink("atlas")),link("授業前のオフライン準備",url("offline")),link("先生・保護者向け教材へ",url("teacher")),n("p","氏名・購入情報・学習記録は送信しません。販売価格・販売先・利用条件は正式な案内が確認できてから別途掲載します。","m-note"));root.append(support);
+ support.append(n("p","学級では1グループで相談し、役割を分担して説明する活動がおすすめです。家庭では気になった道具を1つ調べるだけでも十分です。紙カード・端末の数や児童の収集数で学習を制限しません。"),link("無料の授業実践パック見本",previewLink("lessonpack"),"m-primary"),link("無料の昔と今の比較図鑑",previewLink("atlas")),link("授業前のオフライン準備",url("offline")),link("先生・保護者向け教材へ",url("teacher")),n("p",offer?"氏名・購入情報・学習記録はアプリから送信しません。販売条件はnoteの記事をご確認ください。":"氏名・購入情報・学習記録は送信しません。販売価格・販売先・利用条件は正式な案内が確認できてから別途掲載します。","m-note"));root.append(support);
 }
 function renderTeacher(){
  root.append(n("h1","先生・保護者向け授業パック"),n("p","小3社会の生活の道具・くらしの変化を中心とした補助教材です。学年は目安です。地域の具体的な歴史は地域資料などで補ってください。"));
