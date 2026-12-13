@@ -295,6 +295,14 @@ const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,"htt
  assert.ok(printGuide.includes("実際のサイズ（100%）")&&printGuide.includes("2〜4ページ")&&printGuide.includes("5ページを3部")&&printGuide.includes("貼り合わせる"));
  assert.match(await extra.locator("#missions-app").textContent(),/自動両面印刷用ではありません/);
  assert.equal(await extra.locator("[data-cardguide-activity]").count(),6);
+ // rc.130: adult FAQ and activity names match the candidate's revised instructions.
+ assert.equal(await extra.locator("#cardguide-faq details").count(),5);
+ await extra.locator("#cardguide-faq summary").first().press("Enter");
+ assert.match(await extra.locator("#cardguide-faq details").first().innerText(),/無料/);
+ assert.ok(await extra.locator("#cardguide-faq details").first().evaluate(d=>d.open));
+ assert.match(await extra.locator("[data-cardguide-activity='quiz']").innerText(),/全27問・おまかせ5問・復習/);
+ assert.match(await extra.locator("[data-cardguide-activity='team']").innerText(),/15題/);
+ assert.match(await extra.locator("[data-cardguide-activity='coop']").innerText(),/6場面17/);
  assert.equal(await extra.locator("#missions-app a[download]").count(),0);
  assert.ok(await extra.locator("#missions-app a").evaluateAll(es=>es.every(a=>new URL(a.href).origin===location.origin)));
  assert.ok(await extra.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
