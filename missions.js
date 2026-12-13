@@ -1304,16 +1304,17 @@ function cardCollection(raw){
   return found;
  }catch{return empty}
 }
+function drawCards(items,count,random=Math.random){
+ const shuffled=items.slice();
+ for(let i=shuffled.length-1;i>0;i--){
+  const j=Math.floor(random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+ }
+ return shuffled.slice(0,count);
+}
 function cardRound(kind,raw,random=Math.random){
  const items=kind==="quiz"?CARD_SET:kind==="team"?CARD_TASKS:[];
  const total=Math.ceil(items.length/5);
- if(raw==="shuffle"&&items.length){
-  const shuffled=items.slice();
-  for(let i=shuffled.length-1;i>0;i--){
-   const j=Math.floor(random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
-  }
-  return {group:"shuffle",total,items:shuffled.slice(0,5)};
- }
+ if(raw==="shuffle"&&items.length)return {group:"shuffle",total,items:drawCards(items,5,random)};
  const valid=typeof raw==="string"&&/^[1-9][0-9]?$/.test(raw)?Number(raw):1;
  const group=valid<=total?valid:1;
  return {group,total,items:items.slice((group-1)*5,group*5)};
@@ -1354,11 +1355,11 @@ function nextMissionStep(m,record,readEvidence){
  if(!record.note.trim())return {kind:"explain"};
  return {kind:"finish"};
 }
-if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,JOURNEYS,CARD_SET,CARD_TASKS,cardCollection,cardRound,THEMED_SAMPLES,LESSON_PLANS,ATLAS_MODERN,lessonThemes,atlasTools,atlasPages,PART_HOTSPOTS,PART_ART_REVISIONS,QUESTS,MYSTERIES,STORIES,CHAMBERS,chamberReady,chamberRoute,finaleRoute,mysteryQuestions,normalize,createStore,KEY,SOURCES,FIELDS,nextMissionStep};return}
+if(typeof module!=="undefined"&&module.exports){module.exports={TOOLS,MISSIONS,JOURNEYS,CARD_SET,CARD_TASKS,cardCollection,cardRound,drawCards,THEMED_SAMPLES,LESSON_PLANS,ATLAS_MODERN,lessonThemes,atlasTools,atlasPages,PART_HOTSPOTS,PART_ART_REVISIONS,QUESTS,MYSTERIES,STORIES,CHAMBERS,chamberReady,chamberRoute,finaleRoute,mysteryQuestions,normalize,createStore,KEY,SOURCES,FIELDS,nextMissionStep};return}
 let storage;try{storage=window.sessionStorage}catch{}
 const store=createStore(storage), root=document.getElementById("missions-app"), storageStatus=document.getElementById("mission-storage");
 const query=new URLSearchParams(location.search);
-const WORKSHOP_RELEASE="1.0.0-rc.123";
+const WORKSHOP_RELEASE="1.0.0-rc.124";
 const mode=["parts","research","teacher","mystery","stories","showcase","chambers","afterstory","sample","lessonpack","atlas","journeys","classroom","offline","cardplay"].includes(query.get("mode"))?query.get("mode"):"mission";
 const course=["first-tools","grade3-life-tools","tool-research"].includes(query.get("course"))?query.get("course"):"";
 const n=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
@@ -1669,15 +1670,61 @@ function renderAtlas(){
  const pack=n("div",undefined,"m-teacher-pack m-product-pack");pages.forEach((items,i)=>{const sheet=previewSheet("昔と今の道具｜比較プレート","m-atlas-sheet",i,pages.length);sheet.append(n("p","今の道具は一例。昔の道具も今なお使われることがあります。絵は学習用イラスト。","m-atlas-disclaimer"));for(const t of items)sheet.append(atlasCard(t));pack.append(sheet)});root.append(pack);
 }
 function cardPlayUrl(activity,group){
- const q=new URLSearchParams({mode:"cardplay"});if(["collection","quiz","team"].includes(activity))q.set("play",activity);
+ const q=new URLSearchParams({mode:"cardplay"});if(["collection","quiz","team","duel"].includes(activity))q.set("play",activity);
  if(group==="shuffle"||Number.isInteger(group)&&group>0)q.set("round",String(group));if(course)q.set("course",course);
  return "./missions.html?"+q.toString();
+}
+function renderCardDuel(){
+ const panel=section("ふたりで妖怪対戦");
+ panel.append(n("p","親子や友達と1台の端末で遊ぼう。27問から10問を選び、Aさん・Bさんが交互に5問ずつ答えるよ。"),n("p","紙のカードがあれば正体をかくして選ぼう。なくても声で答えられるよ。答えを開いて二人で確認しよう。時間制限はありません。点数はこの画面だけで、保存されません。","m-note"));
+ const task=n("div",undefined,"m-cardplay-task");panel.append(task);root.append(panel);
+ const names=["Aさん","Bさん"];
+ let items=[],scores=[0,0],turns=[0,0],index=0,first=0,phase="setup";
+ function start(){
+  items=drawCards(CARD_SET,10);scores=[0,0];turns=[0,0];index=0;phase="question";draw(true);
+ }
+ function draw(focus=false){
+  task.replaceChildren();
+  const player=(first+index)%2;
+  const title=n("h3",phase==="setup"?"どちらから始める？":phase==="done"?"✓ ふたりで10問に挑戦したね！":(index+1)+" / 10　"+names[player]+"の番");
+  title.id="cardduel-stage";title.tabIndex=-1;task.append(title);
+  if(phase==="setup"){
+   const choices=n("div",undefined,"m-cardplay-judge");
+   names.forEach((name,i)=>{const b=button(name+"から始める",()=>{if(phase!=="setup")return;first=i;start()},"m-primary");b.dataset.cardduelStart=String(i);choices.append(b)});
+   task.append(choices);if(focus)title.focus();return
+  }
+  const scoreGrid=n("div",undefined,"m-cardduel-scores");
+  names.forEach((name,i)=>{const box=n("div",undefined,"m-cardduel-score");box.dataset.cardduelPlayer=String(i);if(phase!=="done"&&player===i)box.dataset.active="true";box.append(n("strong",name),n("span",scores[i]+" / 5 点"),n("small","答え合わせ "+turns[i]+" / 5 問"));scoreGrid.append(box)});
+  const progress=n("progress");progress.max=10;progress.value=turns[0]+turns[1];progress.setAttribute("aria-label","答え合わせした問題数");task.append(scoreGrid,progress);
+  if(phase==="done"){
+   const result=n("p",scores[0]===scores[1]?"引き分け！ 二人ともおつかれさま。":names[scores[0]>scores[1]?0:1]+"が今回の勝ち！ 二人ともおつかれさま。","m-cardplay-answer");result.id="cardduel-result";task.append(result,n("p","知らなかった道具も、次の探検で調べてみよう。","m-note"));
+   const again=button("もう一度遊ぶ",()=>{if(phase!=="done")return;phase="setup";draw(true)},"m-primary");again.id="cardduel-again";task.append(again,link("記憶コレクションへ",cardPlayUrl("collection")));
+   if(focus)title.focus();return
+  }
+  const item=items[index];const prompt=n("p",item.clue,"m-cardplay-prompt");task.append(prompt,n("p",names[player]+"が道具の名前を答えよう。相手は答え合わせを手伝ってね。","m-note"));
+  if(phase==="question"){
+   const reveal=button("答えを見る",()=>{if(phase!=="question")return;phase="answer";draw(true)},"m-primary");reveal.id="cardduel-reveal";task.append(reveal);
+  }else{
+   const answer=n("div",undefined,"m-cardplay-answer");answer.id="cardduel-answer";answer.append(n("h4","正体"),n("p",item.tool),n("small","カード番号："+item.number));task.append(answer);
+   if(phase==="answer"){
+    const judge=n("div",undefined,"m-cardplay-judge");
+    for(const [id,label,point] of [["yes","正体が分かった",1],["pass","次に覚えよう",0]]){
+     const b=button(label,()=>{if(phase!=="answer")return;scores[player]+=point;turns[player]++;phase="judged";draw(true)});b.dataset.cardduelJudge=id;judge.append(b);
+    }
+    task.append(judge);
+   }else{
+    const next=button(index===items.length-1?"結果を見る":names[1-player]+"に交代 →",()=>{if(phase!=="judged")return;if(index===items.length-1){phase="done"}else{index++;phase="question"}draw(true)},"m-primary");next.id="cardduel-next";task.append(next);
+   }
+  }
+  if(focus)title.focus();
+ }
+ draw();
 }
 function renderCardPlay(){
  root.append(n("h1","妖怪カードで遊ぼう"),n("p","集めた妖怪の記憶を見直したり、道具のなぞや仕事のミッションに挑戦したりしよう。印刷カードがあれば一緒に使えます。カードを持っていなくても、無料で遊べるよ。"));
  const nav=n("nav",undefined,"m-cardplay-nav");nav.setAttribute("aria-label","遊び方");
- const kind=["collection","quiz","team"].includes(query.get("play"))?query.get("play"):"collection";
- for(const [id,label,detail] of [["collection","記憶コレクション","27体の発見番号"],["quiz","くらしの記憶クイズ","1〜5問ずつ交代"],["team","仲間の力でミッション","道具を選んで説明"]]){
+ const kind=["collection","quiz","team","duel"].includes(query.get("play"))?query.get("play"):"collection";
+ for(const [id,label,detail] of [["collection","記憶コレクション","27体の発見番号"],["quiz","くらしの記憶クイズ","1〜5問ずつ交代"],["team","仲間の力でミッション","道具を選んで説明"],["duel","ふたりで妖怪対戦","交互に5問ずつ"]]){
   const a=link("",cardPlayUrl(id),"m-card");a.dataset.cardplay=id;if(kind===id)a.setAttribute("aria-current","page");a.append(n("strong",label),n("small",detail));nav.append(a)
  }
  root.append(nav);
@@ -1695,6 +1742,7 @@ function renderCardPlay(){
   }
   panel.append(link("冒険へ出る","./index.html","m-primary"),n("p","レア妖怪は隠し通路で出会えるよ。未発見の名前と姿は表示しません。","m-note"));root.append(panel);return
  }
+ if(kind==="duel"){renderCardDuel();return}
  const round=cardRound(kind,query.get("round")),quiz=kind==="quiz",panel=section(quiz?"くらしの記憶クイズ":"仲間の力でミッション"),picker=n("div",undefined,"m-cardplay-rounds");
  for(let j=1;j<=round.total;j++){const a=link("セット "+j,cardPlayUrl(kind,j));a.dataset.cardplaySet=String(j);if(round.group===j)a.setAttribute("aria-current","page");picker.append(a)}
  const randomLink=link("おまかせ5問",cardPlayUrl(kind,"shuffle"));randomLink.dataset.cardplaySet="shuffle";if(round.group==="shuffle")randomLink.setAttribute("aria-current","page");picker.append(randomLink);
